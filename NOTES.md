@@ -779,6 +779,8 @@ LOGREG weights, standardised: log n +1.06, mean score +0.87, speed +0.30, std sc
 
 ## 16. Does the decomposition hold for all seven tracking classes? (10 Dec, 00:20–01:49)
 
+*Update (10 Dec): section 17 tests a learned linker built on this; it matches but does not beat the rule.*
+
 - **Folder:** `/home/local/data/friday/deca_allclass_decomposition_v1/`, containing `run.py`, `run.log`, `summary.json` and one folder per arm with its `tracking_result.json` and devkit metrics (all 7 classes).
 - **Question:** step 2 of the publication plan. Is "the headroom is mostly reach" a property of pedestrians, or of the tracker and metric?
 - **Method:**
@@ -837,3 +839,61 @@ LOGREG weights, standardised: log n +1.06, mean score +0.87, speed +0.30, std sc
   - Single runs, no intervals.
   - DROP loses one recall level for bicycle (reach −2.24). Ownership uses a per-frame Hungarian assignment at 2 m, which is not exactly the devkit's ID-aware matching, so a few "unowned" boxes are devkit true positives.
   - ID switches are the devkit's count at its best threshold.
+
+## 17. Learned gap-filling linker, selected on train, tested once on val (10 Dec, 01:57–03:51)
+
+Script `deca_gapfill_v1/run.py`, CPU only, seed 20261210. Summary: `deca_gapfill_v1/summary.json`.
+
+**Question.** Sections 12, 15 and 16 say the association lever is joining fragments, so the devkit fills the gap. Can a classifier trained on the *train* split pick better joins than the section-12 rule, and does that turn into AMOTA on all 7 classes?
+
+**Protocol (fixes the caveat of sections 12–14: no val tuning).**
+- Base tracks: the released `PubTracker(max_age=3)` on TRAIN32 (32 train scenes with PCP-MV detections) and on full val.
+- Candidates: track X ends, track Y of the same class and scene starts 0–10 frames later, centre distance ≤ 3·√(1+gap) m. 28 features (gap, constant-velocity miss, speeds, heading and size change, scores, track lengths, class, competition counts and ranks). Label: X and Y have the same majority GT owner.
+- Model: gradient-boosted trees (depth 4, 300 iterations). Out-of-fold probabilities on TRAIN32 (4 folds by scene); final model fit on all of TRAIN32.
+- Linking: Hungarian per scene and class on −log p, edges with p ≥ τ, then chains.
+- τ chosen from {0.2,…,0.8} by mean-of-7 AMOTA on TRAIN32 (out-of-fold probabilities, official devkit on the train scenes). Then **one** val run per arm.
+
+**Classifier quality** (candidate pairs, same-object positives):
+
+| | Pairs | Positives | AUC | AP |
+|---|---|---|---|---|
+| Learned, TRAIN32 out-of-fold | 3,974 | 238 | 0.895 | 0.490 |
+| Learned, val | 12,705 | 831 | 0.879 | 0.395 |
+| Section-12 rule (distance score), val | 12,705 | 831 | 0.734 | 0.180 |
+
+**Train selection** (mean-of-7 AMOTA, TRAIN32): BASE 85.44, rule 86.03, learned τ=0.2 86.22 (best), τ=0.3–0.8 85.50–85.97. Chosen τ = 0.2, the lowest value in the grid.
+
+**Val, full, one run** (AMOTA change vs released tracker, points; I0 = devkit interpolation of predictions switched off):
+
+| Arm | Mean of 7 | Bicycle | Bus | Car | Motorcycle | Pedestrian | Trailer | Truck |
+|---|---|---|---|---|---|---|---|---|
+| BASE (72.82) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Rule linker (section 12) | **+1.10** | +1.20 | +2.10 | −0.08 | +1.29 | +0.68 | +0.73 | +1.77 |
+| Learned linker, τ=0.2 | **+0.99** | +1.60 | +1.80 | +0.01 | +1.13 | +0.74 | +0.62 | +1.03 |
+| BASE, I0 | −2.24 | −2.13 | −2.05 | −1.78 | −2.94 | −4.01 | −0.75 | −2.01 |
+| Learned linker, I0 | −2.12 (+0.12 vs BASE I0) | −1.85 | −2.03 | −1.79 | −2.86 | −4.10 | −0.60 | −1.58 |
+
+**Joins on val** (a join is correct if both fragments have the same majority owner):
+
+| | Joins | Correct | Precision | Correct joins / 831 positive pairs | Gap boxes the devkit adds |
+|---|---|---|---|---|---|
+| Rule | 2,045 | 437 | 21% | 53% | 8,214 |
+| Learned τ=0.2 | 689 | 309 | 45% | 37% | 3,213 |
+
+Per class, learned precision is 41% (ped) to 67% (bicycle, motorcycle); the rule's is 10% (bicycle) to 27% (ped).
+
+### Reading it
+- **A much better classifier, no better AMOTA.** On val the learned model doubles average precision (0.18 → 0.40) and join precision (21% → 45%), but its AMOTA gain (+0.99) equals the rule's (+1.10) within single-run noise (section 14's pedestrian intervals were about ±1 point).
+- **AMOTA hardly charges for wrong joins.** The rule makes 1,356 more joins (128 more correct, 1,228 more wrong) and scores about the same. A wrong join links two same-class fragments close together, and the interpolated boxes in its gap either still land near some GT or are low-scored and cut at a higher recall threshold. So the payoff from linking scales with the **number of correct joins (recall of joins)**, not with precision. This is a sharper version of section 15: the reward is gap infilling, and the metric is lenient about infilling between wrong partners.
+- **Identity alone stays near zero.** With prediction interpolation off, the learned linker is +0.12 over BASE (rule, section 15, pedestrians: −0.09). Without the devkit filling gaps, better association brings almost nothing under AMOTA.
+- **The gain is general but small.** Both linkers help 6 of 7 classes by +0.6 to +2.1; car is flat for both (car's MERGE ceiling in section 16 was +2.5, so most of car's reach headroom is not in these 0–10 frame gaps).
+- **Selection was weak.** τ=0.2 sits at the edge of the grid, and train AMOTA differences across τ were under 0.8 points on 32 scenes. Lower τ (more joins) might do better, which agrees with the reading above.
+
+### What it means for the plan
+- As a *method* contribution, learned linking is not yet a result: it does not beat a hand-set rule on AMOTA. As an *analysis* result it is useful and publishable alongside sections 15–16: under the nuScenes metric, association precision barely matters, and gains come from the count of fragments joined plus the devkit's interpolation. A paper should report this, with the I0 control, so readers do not read such gains as better identity.
+- Next options, in order:
+  1. Select τ (or an expected-AMOTA objective) over a wider grid down to 0.05, and add the paired scene bootstrap of section 14 for the val numbers.
+  2. Score the method also with I0 and with a precision-sensitive metric (HOTA/IDF1 from the same tracks), where the learned linker's precision should show.
+  3. Explicit infill boxes (predicted, not linear), the "phase 2" idea.
+  4. For truck and trailer, track-level false-positive suppression (section 16's larger lever).
+- **Caveats:** single val run per arm, no intervals yet; TRAIN32 is small (238 positive pairs); "correct join" uses the 2 m per-frame ownership of section 16, not the devkit's matching. `oom_kill` in the workspace cgroup read 2 at the end; every eval finished and produced metrics.

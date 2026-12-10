@@ -26,7 +26,8 @@ Run order for the nuScenes val experiments: start with `deca_ped_tracking_ceilin
 Then run `deca_ped_fragment_oracle_v1`, `deca_ped_swap_repair_v1` and `deca_ped_fragment_linker_v1`, and after
 them `deca_ped_detach_oracle_v1`, `deca_ped_repair_merge_oracle_v1` and `deca_ped_track_rescore_v1`. Run
 `deca_ped_practical_bootstrap_v1` and `deca_ped_interp_mechanism_v1` last. `deca_allclass_decomposition_v1` needs
-only the released tracker output. These experiments need nothing beyond PCP-MV and nuScenes.
+only the released tracker output. `deca_gapfill_v1` needs the TRAIN32 detection caches (the same inputs as the
+`deca_train32_*` scripts) and the nuScenes train annotations. These experiments need nothing beyond PCP-MV and nuScenes.
 
 Each script runs at most 4 devkit evaluations at once (3 for the all-class one) to stay within a 50 GB memory limit.
 
@@ -54,6 +55,7 @@ are not in this repository, so these experiments can only be rerun where the cac
 | `deca_ped_practical_bootstrap_v1` | Paired scene bootstrap of the practical methods | 14 |
 | `deca_ped_interp_mechanism_v1` | Splits the linker's gain into identity, score-averaging and interpolation effects | 15 |
 | `deca_allclass_decomposition_v1` | Reach/quality decomposition for all 7 tracking classes | 16 |
+| `deca_gapfill_v1` | Learned fragment linker, trained and selected on train scenes, one val run | 17 |
 
 ## Conventions
 

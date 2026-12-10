@@ -140,9 +140,44 @@ quality, in points.
   MERGE's reach (+2 to +5 per class). Track-level false-positive suppression is a complementary lever for large
   vehicles.
 
+## 5. Learned gap-filling linker (all classes, selected on train, one val run)
+
+A gradient-boosted classifier scores candidate joins between a track that ends and a same-class track that starts
+0–10 frames later (28 motion, shape, score and competition features). It is trained on 32 nuScenes *train* scenes with
+PCP-MV detections, its threshold τ is chosen there by mean AMOTA (τ = 0.2), and it is run once on full val.
+Script: `tracking_analysis/deca_gapfill_v1/run.py`; numbers: `results/deca_gapfill_v1/summary.json`.
+
+Classifier quality on val candidate pairs (12,705 pairs, 831 same-object):
+
+| Scorer | AUC | AP |
+|---|---|---|
+| Hand-set rule (section 2's linker) | 0.734 | 0.180 |
+| Learned | 0.879 | 0.395 |
+
+AMOTA change on full val vs the released tracker (72.82), points:
+
+| Arm | Mean of 7 | Bicycle | Bus | Car | Motorcycle | Pedestrian | Trailer | Truck |
+|---|---|---|---|---|---|---|---|---|
+| Rule linker | +1.10 | +1.20 | +2.10 | −0.08 | +1.29 | +0.68 | +0.73 | +1.77 |
+| Learned linker | +0.99 | +1.60 | +1.80 | +0.01 | +1.13 | +0.74 | +0.62 | +1.03 |
+| Learned linker, prediction interpolation off (vs base, also off) | +0.12 | +0.28 | +0.02 | −0.01 | +0.08 | −0.09 | +0.15 | +0.43 |
+
+Joins made on val:
+
+| Linker | Joins | Correct | Precision | Share of the 831 true pairs joined |
+|---|---|---|---|---|
+| Rule | 2,045 | 437 | 21% | 53% |
+| Learned | 689 | 309 | 45% | 37% |
+
+**In short:** the learned model is a much better classifier (AP doubles, join precision doubles) but gives the same
+AMOTA as the rule. The rule makes 1,228 more wrong joins and 128 more correct ones, and scores the same. Under AMOTA,
+linking pays through the devkit filling gaps between joined fragments, so the number of correct joins matters and
+wrong joins cost little. With that interpolation off, the learned linker is worth only +0.12. A method claim would need
+a better selection objective (τ = 0.2 is the edge of the grid) and intervals; the analysis finding stands as it is.
+
 ## Caveats
 
 - Oracle rows, the section 3 split and section 4 are single runs without intervals. Section 2 has bootstrap intervals.
-- The linker's settings and the logistic model were selected on even *val* scenes. A paper version should select on
-  the train split.
+- The linker's settings and the logistic model of sections 2–3 were selected on even *val* scenes. Section 5 fixes this:
+  it trains and selects on train scenes. Section 5 is a single val run per arm, without intervals yet.
 - ID switches in section 1 are the devkit's count at its best threshold, so they can rise when other errors fall.
