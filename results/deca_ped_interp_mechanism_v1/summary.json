@@ -1,0 +1,248 @@
+{
+ "all": {
+  "BASE_I1": {
+   "amota": 0.7946317247092383,
+   "recall": 0.8276757267041656,
+   "motar": 0.8437211561816857,
+   "ids": 457.0,
+   "tp": 20585.0,
+   "fp": 3217.0,
+   "fn": 4381.0,
+   "levels": 34,
+   "quality": 0.9348608525991038,
+   "interp_boxes": 2223,
+   "interp_near_gt": 1839,
+   "interp_cover_miss": 706,
+   "events_no_threshold": {
+    "RAW": 448080,
+    "MATCH": 22107,
+    "FP": 7466,
+    "MISS": 2593,
+    "SWITCH": 723
+   },
+   "gt_boxes": 25423
+  },
+  "BASE_I0": {
+   "amota": 0.7545795157069591,
+   "recall": 0.8144986822955591,
+   "motar": 0.8541164658634539,
+   "ids": 787.0,
+   "tp": 19920.0,
+   "fp": 2906.0,
+   "fn": 4716.0,
+   "levels": 32,
+   "quality": 0.9432243946336989,
+   "interp_boxes": 0,
+   "interp_near_gt": 0,
+   "interp_cover_miss": 0,
+   "events_no_threshold": {
+    "RAW": 410224,
+    "MATCH": 20740,
+    "FP": 6187,
+    "MISS": 3537,
+    "SWITCH": 1146
+   },
+   "gt_boxes": 25423
+  },
+  "LINK_L_I1": {
+   "amota": 0.8013783294843474,
+   "recall": 0.8073791448688196,
+   "motar": 0.8485207685089149,
+   "ids": 279.0,
+   "tp": 20247.0,
+   "fp": 3067.0,
+   "fn": 4897.0,
+   "levels": 35,
+   "quality": 0.9158609479821114,
+   "interp_boxes": 4824,
+   "interp_near_gt": 3682,
+   "interp_cover_miss": 1211,
+   "events_no_threshold": {
+    "RAW": 492358,
+    "MATCH": 22971,
+    "FP": 9421,
+    "MISS": 1947,
+    "SWITCH": 505
+   },
+   "gt_boxes": 25423
+  },
+  "LINK_L_I0": {
+   "amota": 0.7537121923701227,
+   "recall": 0.8106045706643591,
+   "motar": 0.854434835076428,
+   "ids": 720.0,
+   "tp": 19888.0,
+   "fp": 2895.0,
+   "fn": 4815.0,
+   "levels": 32,
+   "quality": 0.9421402404626533,
+   "interp_boxes": 0,
+   "interp_near_gt": 0,
+   "interp_cover_miss": 0,
+   "events_no_threshold": {
+    "RAW": 410224,
+    "MATCH": 20870,
+    "FP": 6189,
+    "MISS": 3539,
+    "SWITCH": 1014
+   },
+   "gt_boxes": 25423
+  },
+  "LINK_F_I1": {
+   "amota": 0.8064369731741907,
+   "recall": 0.8544624945915116,
+   "motar": 0.8058566802759397,
+   "ids": 414.0,
+   "tp": 21309.0,
+   "fp": 4137.0,
+   "fn": 3700.0,
+   "levels": 35,
+   "quality": 0.921642255056218,
+   "interp_boxes": 4824,
+   "interp_near_gt": 3682,
+   "interp_cover_miss": 1211,
+   "events_no_threshold": {
+    "RAW": 492358,
+    "MATCH": 22971,
+    "FP": 9421,
+    "MISS": 1947,
+    "SWITCH": 505
+   },
+   "gt_boxes": 25423
+  },
+  "LINK_F_I0": {
+   "amota": 0.7561984650176893,
+   "recall": 0.8116666011092318,
+   "motar": 0.8590863453815262,
+   "ids": 715.0,
+   "tp": 19920.0,
+   "fp": 2807.0,
+   "fn": 4788.0,
+   "levels": 32,
+   "quality": 0.9452480812721116,
+   "interp_boxes": 0,
+   "interp_near_gt": 0,
+   "interp_cover_miss": 0,
+   "events_no_threshold": {
+    "RAW": 410224,
+    "MATCH": 20870,
+    "FP": 6189,
+    "MISS": 3539,
+    "SWITCH": 1014
+   },
+   "gt_boxes": 25423
+  }
+ },
+ "odd": {
+  "BASE_I0": {
+   "amota": 0.723235031083463,
+   "recall": 0.7904731252011586,
+   "motar": 0.8408874801901743,
+   "ids": 359.0,
+   "tp": 9465.0,
+   "fp": 1506.0,
+   "fn": 2604.0,
+   "levels": 31,
+   "quality": 0.9332064917205973,
+   "interp_boxes": 0,
+   "interp_near_gt": 0,
+   "interp_cover_miss": 0,
+   "events_no_threshold": {
+    "RAW": 185242,
+    "MATCH": 9938,
+    "FP": 3471,
+    "MISS": 1918,
+    "SWITCH": 572
+   },
+   "gt_boxes": 12428
+  },
+  "LINK_L_I0": {
+   "amota": 0.7230277064942126,
+   "recall": 0.7408271644673319,
+   "motar": 0.881965382467895,
+   "ids": 252.0,
+   "tp": 8955.0,
+   "fp": 1057.0,
+   "fn": 3221.0,
+   "levels": 31,
+   "quality": 0.9329389761215646,
+   "interp_boxes": 0,
+   "interp_near_gt": 0,
+   "interp_cover_miss": 0,
+   "events_no_threshold": {
+    "RAW": 185242,
+    "MATCH": 10020,
+    "FP": 3473,
+    "MISS": 1920,
+    "SWITCH": 488
+   },
+   "gt_boxes": 12428
+  },
+  "LINK_F_I1": {
+   "amota": 0.7899726093014103,
+   "recall": 0.7835532668168651,
+   "motar": 0.8406099853770629,
+   "ids": 164.0,
+   "tp": 9574.0,
+   "fp": 1526.0,
+   "fn": 2690.0,
+   "levels": 35,
+   "quality": 0.9028258392016119,
+   "interp_boxes": 2566,
+   "interp_near_gt": 1911,
+   "interp_cover_miss": 680,
+   "events_no_threshold": {
+    "RAW": 225508,
+    "MATCH": 11142,
+    "FP": 5153,
+    "MISS": 1034,
+    "SWITCH": 252
+   },
+   "gt_boxes": 12428
+  },
+  "LINK_F_I0": {
+   "amota": 0.7242141211139869,
+   "recall": 0.7870936594785967,
+   "motar": 0.8413202158045066,
+   "ids": 329.0,
+   "tp": 9453.0,
+   "fp": 1500.0,
+   "fn": 2646.0,
+   "levels": 31,
+   "quality": 0.9344698336954669,
+   "interp_boxes": 0,
+   "interp_near_gt": 0,
+   "interp_cover_miss": 0,
+   "events_no_threshold": {
+    "RAW": 185242,
+    "MATCH": 10020,
+    "FP": 3473,
+    "MISS": 1920,
+    "SWITCH": 488
+   },
+   "gt_boxes": 12428
+  },
+  "BASE_I1": {
+   "amota": 0.7620766771905506,
+   "recall": 0.7568393949147088,
+   "motar": 0.8747428818880589,
+   "ids": 169.0,
+   "tp": 9237.0,
+   "fp": 1157.0,
+   "fn": 3022.0,
+   "levels": 33,
+   "quality": 0.9237293056855159
+  },
+  "LINK_L_I1": {
+   "amota": 0.7866549410771448,
+   "recall": 0.7817830704859994,
+   "motar": 0.8416440642603796,
+   "ids": 130.0,
+   "tp": 9586.0,
+   "fp": 1518.0,
+   "fn": 2712.0,
+   "levels": 35,
+   "quality": 0.8990342183738799
+  }
+ }
+}

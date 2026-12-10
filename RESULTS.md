@@ -1,0 +1,112 @@
+# Results: where is the tracking headroom in PCP-MV?
+
+All numbers are on nuScenes val (150 scenes) with the official tracking devkit (`tracking_nips_2019`). AMOTA is
+reported in points. The full experiment log is in [`NOTES.md`](NOTES.md), the scripts are in
+[`tracking_analysis/`](tracking_analysis/), and every number below comes from a `summary.json` in
+[`results/`](results/).
+
+## Setup
+
+- **Baseline (BASE):** the released PCP-MV tracker output (greedy association, max_age 3). Pedestrian AMOTA is
+  79.46.
+- **Ownership:** a predicted box is *owned* by the ground-truth object of its class within 2 m, using a Hungarian
+  assignment per frame. Oracles use ownership; practical methods never see ground truth.
+- **Reach and quality:** the devkit averages MOTAR over 40 recall levels and counts unreachable levels as 0. So,
+  exactly, AMOTA = n·q̄/40, where n is the number of reachable levels and q̄ the mean MOTAR over them. Any change
+  splits into two parts that sum to the change:
+  - **reach** = (n − n₀)·q̄₀/40: more recall levels become reachable.
+  - **quality** = n·(q̄ − q̄₀)/40: better tracking at the levels already reached.
+- **Held-out protocol:** settings were chosen, and models trained, on even-numbered scenes only. Odd scenes are held
+  out.
+
+## 1. Oracle ceilings (pedestrian, full val)
+
+Each oracle uses ground truth to fix one kind of error and leaves everything else as in BASE.
+
+| Oracle | What it fixes | AMOTA | Δ | Reach | Quality | Levels | Mean MOTAR | ID switches |
+|---|---|---|---|---|---|---|---|---|
+| BASE | — | 79.46 | | | | 34 | 0.935 | 457 |
+| ORACLE_ID | every owned box gets its true identity | 87.97 | +8.51 | +7.01 | +1.50 | 37 | 0.951 | 36 |
+| MERGE | joins separate tracks of one object | 82.03 | +2.57 | +4.67 | −2.11 | 36 | 0.911 | 364 |
+| SPLIT | cuts tracks where the owner changes | 77.34 | −2.13 | −2.34 | +0.21 | 33 | 0.937 | 881 |
+| SPLIT_MERGE | SPLIT, then MERGE | 81.69 | +2.23 | +4.67 | −2.45 | 36 | 0.908 | 292 |
+| DETACH | moves unowned boxes to their own tracks | 79.42 | −0.05 | 0 | −0.05 | 34 | 0.934 | 486 |
+| Swap repair + MERGE | MERGE after the practical swap repair | 81.98 | +2.52 | +4.67 | −2.16 | 36 | 0.911 | 258 |
+| ORACLE_RESCORE | ranks every real track above every false one | 82.14 | +2.67 | 0 | +2.67 | 34 | 0.966 | 588 |
+| DROP | deletes unowned (false) boxes | 83.66 | +4.20 | 0 | +4.20 | 34 | 0.984 | 799 |
+| ORACLE_DET* | perfect detections through the same tracker | 95.47 | +16.01 | +11.69 | +4.32 | 39 | 0.979 | 67 |
+
+\* ORACLE_DET replaces the detections, so it bounds detection plus association, not association alone.
+
+**Reading it**
+
+- **Most of the identity headroom is reach.** Of ORACLE_ID's +8.51, +7.01 comes from reaching more recall levels.
+  Only +1.50 comes from better tracking at existing levels.
+- **Joining fragments is the part a method can target.** MERGE alone gives +2.57, all of it reach. Fixing
+  switches (SPLIT, DETACH, swap repair) gives nothing, or loses points.
+- **False tracks limit quality.** DROP (+4.20) and ORACLE_RESCORE (+2.67) improve quality only and leave reach
+  unchanged.
+
+## 2. Practical methods, no ground truth (pedestrian)
+
+95% intervals come from a paired scene bootstrap: 10,000 resamples, seed 20261204, with AMOTA recomputed exactly
+from per-scene counts. p is the fraction of resamples with Δ ≤ 0.
+
+| Method | Full val AMOTA | Δ [95% CI] | p | Held-out odd AMOTA | Δ [95% CI] | p |
+|---|---|---|---|---|---|---|
+| BASE | 79.46 | | | 76.21 | | |
+| Swap repair (L8, τ 0.25) | 79.57 | +0.10 [−0.03, +1.82] | 0.080 | 76.24 | +0.04 [−0.19, +1.69] | 0.345 |
+| **Fragment linker (gap ≤ 6, δ 1 m)** | **80.14** | **+0.67 [+0.13, +2.85]** | **0.011** | **78.67** | **+2.46 [+0.26, +4.51]** | **0.007** |
+| Length-weighted re-scoring (k 8) | 79.89 | +0.42 [−0.17, +0.86] | 0.074 | 75.98 | −0.23 [−1.15, +0.60] | 0.621 |
+| Logistic re-scoring† | 79.92 | +0.46 [+0.03, +0.83] | 0.017 | 76.25 | +0.04 [−0.45, +0.85] | 0.381 |
+
+† Trained on even scenes, so its full-val number includes its training scenes. Only the odd-scene column is a fair
+test.
+
+**Reading it**
+
+- **Only the fragment linker helps reliably.** Every resample reaches at least one more recall level. The size of the
+  gain depends on whether one or two levels are crossed, which is why the interval is wide.
+- **Re-scoring and swap repair give no held-out gain.**
+
+## 3. Where the linker's gain comes from (pedestrian)
+
+The devkit does two things when it builds predicted tracks. It replaces every box score with its track's mean
+score, and it linearly interpolates a box into every frame a track skips. These runs turn each step on or off for
+predictions only. The ground truth is built exactly as the devkit builds it.
+
+| Part of the linker's gain | Full val | Held-out odd |
+|---|---|---|
+| Identity change alone (no interpolation, fragment scores) | +0.16 | +0.10 |
+| Score averaging across joined fragments | −0.25 | −0.12 |
+| **Extra interpolated boxes in the joined gaps** | **+0.76** | **+2.48** |
+| **Total** | **+0.67** | **+2.46** |
+
+| Full val, no score threshold | Interpolated boxes | Misses | False positives | ID switches |
+|---|---|---|---|---|
+| BASE | 2,223 | 2,593 | 7,466 | 723 |
+| Fragment linker | 4,824 | 1,947 | 9,421 | 505 |
+
+**Reading it**
+
+- **All of the linker's gain comes from filling gaps, not from identity.** With prediction interpolation off, the
+  linker is worth −0.09 (full) and −0.02 (odd).
+- **The filled boxes do find missed pedestrians, but noisily.** They cut misses by 646 and add 1,955 false
+  positives.
+- **Gap-filling is already worth +4.0 AMOTA to BASE itself** (75.46 without prediction interpolation, 79.46 with
+  it). Reach, the dominant part of the headroom, is largely about filling frames where the detector missed a tracked
+  pedestrian.
+- **Implication:** the method worth building is learned *gap-filling*: deciding which gaps to fill, where the boxes
+  go, and how confident they are. It should be reported with prediction interpolation both on and off.
+
+## 4. All tracking classes
+
+*Running: this section is added when the all-class run (`tracking_analysis/deca_allclass_decomposition_v1`)
+finishes.*
+
+## Caveats
+
+- Oracle rows and the section 3 split are single runs without intervals. Section 2 has bootstrap intervals.
+- The linker's settings and the logistic model were selected on even *val* scenes. A paper version should select on
+  the train split.
+- ID switches in section 1 are the devkit's count at its best threshold, so they can rise when other errors fall.
