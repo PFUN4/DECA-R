@@ -1,0 +1,116 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\setlist{nosep,leftmargin=1.4em}
+\newcommand{\dmi}{$-$}
+
+\title{PCP-MV tracking analysis: progress update}
+\author{DECA-R tracking analysis}
+\date{10 December 2026, 14:30 UTC}
+
+\begin{document}
+\maketitle
+
+\noindent The full technical report, with all tables, is \texttt{report.tex} in this folder. The code, experiment
+notes and per-experiment summaries are at \url{https://github.com/PFUN4/DECA-R}. Everything below was run on CPU
+only, on nuScenes val (150 scenes), with the official tracking devkit.
+
+\section{Aim}
+Find a reproducible, publishable improvement or insight for PCP-MV's 3D multi-object tracking. It could concern
+representation, detection or association.
+
+\section{Done so far}
+\begin{enumerate}
+\item \textbf{Where the headroom is.} An exact split of AMOTA into \emph{reach} (recall levels reached) and
+\emph{quality} (MOTAR at those levels), applied to ground-truth oracles:
+\begin{itemize}
+\item In all 7 classes, the identity headroom is reach. It comes from track fragmentation, not ID switches.
+\item Truck and trailer are instead limited by false tracks. Removing them is worth $+10$ to $+16$ AMOTA.
+\end{itemize}
+\item \textbf{Mechanism.} Joining track fragments raises AMOTA almost only because the devkit then interpolates boxes
+into the joined gap. With that interpolation switched off, the gain is about zero.
+\item \textbf{A learned fragment linker}, trained and tuned on train scenes only and tested once on val:
+\begin{itemize}
+\item Every linker gives a significant $\approx +1$ AMOTA over the released tracker (95\% scene-bootstrap
+intervals, all classes).
+\item The learned linker doubles join precision but does not beat a simple hand-set rule.
+\end{itemize}
+\item \textbf{HOTA / IDF1.} Linking is a real association gain: AssA $+1.1$ to $+1.3$, IDF1 $+0.8$ to $+0.9$, HOTA
+$+0.6$ to $+0.7$, all significant. Learned and rule linkers are still equal. Most of the rule's ``wrong'' joins
+connect two \emph{false} tracks, which no metric counts.
+\item \textbf{Literature check} (preliminary). Linking fragments is not new (Offline-Poly 2026, SimpleTrack,
+Immortal Tracker). The parts that look new:
+\begin{itemize}
+\item the exact reach/quality split;
+\item the interpolation on/off control showing that linking gains are gap-filling;
+\item the join-type analysis;
+\item the per-class regimes.
+\end{itemize}
+\end{enumerate}
+
+\section{Current step (running now)}
+\textbf{Does the interpolation finding generalise beyond PCP-MV's tracker and detector?}
+\begin{itemize}
+\item \textbf{A: second tracker, same detections.} A Kalman-filter tracker with two-stage association that keeps
+tracks alive through occlusions. One variant fills its own gaps with predictions, as SimpleTrack and Immortal Tracker
+do. Run with and without the linker, devkit interpolation on/off, bootstrap intervals. Expected around 16:00 UTC.
+\item \textbf{B: second detector.} CenterPoint's published val detections (66.8 NDS), run through both trackers with the
+same checks. Expected around 17:30 UTC.
+\item Settings were fixed in advance; nothing is tuned on val.
+\end{itemize}
+
+\section{Recommended next steps}
+\subsection*{CPU (no approval needed)}
+\begin{enumerate}
+\item Finish A and B, and update the report.
+\item Read in full the closest prior work (SimpleTrack, Offline-Poly, nuScenes Revisited, Immortal Tracker), and run a
+citation search for any existing interpolation ablation.
+\item If A and B confirm the findings, draft an \textbf{analysis paper}: how nuScenes tracking gains arise, and what
+AMOTA, HOTA and IDF1 do and do not reward. Pedestrians would be a case study.
+\item Cross-check our HOTA/IDF1 port against TrackEval itself. This needs permission to run that library in the
+workspace.
+\end{enumerate}
+
+\subsection*{GPU work (each item needs supervisor approval first)}
+The current DGX approval covers only the BEV identity-cue experiment. Under the DGX rules, each new GPU experiment needs:
+\begin{itemize}
+\item approval from the supervisor and the group;
+\item a measured peak VRAM;
+\item the smallest suitable preset, as a low-priority, preemptible training workload.
+\end{itemize}
+Anything that fits in about 20\,GB of VRAM should go to Condor or Colab rather than the DGX.
+\begin{enumerate}
+\item \textbf{PCP-MV detections on more train scenes} (inference only). Learned components are trained on just 32
+train scenes, with 238 positive join pairs; this is the main limit on any learned method. Running the released
+PCP-MV checkpoint on the full nuScenes train split (700 scenes) would give a 20$\times$ larger training set. Plan:
+\begin{itemize}
+\item measure VRAM with a short run;
+\item use Condor or Colab if it is under 20\,GB.
+\end{itemize}
+\item \textbf{Track-level false-positive suppression for truck and trailer.} This is the largest lever we found
+($+10$ to $+16$ AMOTA in the oracles). A small classifier over PCP-MV's BEV features of each track needs:
+\begin{itemize}
+\item a GPU feature-extraction pass;
+\item small-scale training, which is likely under 20\,GB.
+\end{itemize}
+\item \textbf{Learned gap infill (pedestrians).} Joining pedestrian fragments improves identity (IDF1 $+2$), but the
+devkit's straight-line gap boxes cost about 3 MOTA. A small motion model trained on train trajectories could place
+better gap boxes. It is likely small enough for Colab.
+\item \textbf{Test-server submission} of the final method, once one exists. This needs PCP-MV inference on the test
+split (GPU) and one official submission.
+\end{enumerate}
+
+\section{Risks and open points}
+\begin{itemize}
+\item Our method-level gains are small (about $+1$ AMOTA). The strongest contribution is the analysis, so it must
+hold across trackers and detectors; A and B test exactly this.
+\item The training data is small (32 train scenes) until GPU item 1 is done.
+\item The literature check is preliminary: it rests on abstracts and search snippets.
+\end{itemize}
+
+\end{document}
