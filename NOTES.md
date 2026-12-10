@@ -1027,3 +1027,24 @@ Scripts `deca_hota_idf1_v1/run.py` and `join_kinds.py` (CPU only). Summaries: `s
   - Train against "two different real objects" joins specifically, as a cost-sensitive objective, and rank by expected same-object joins.
   - Or combine linking with false-track suppression, the lever for truck and trailer (section 16).
 - **Open:** a direct cross-run against TrackEval itself, once running that code is allowed.
+
+## 20. Literature check: how new are the findings? (10 Dec, ~13:45)
+
+Twelve web searches; claims come from abstracts and snippets, not full texts. Full table, links and to-do list: DECA-R `LITERATURE.md`.
+
+- **Already known, cite it:**
+  - The devkit interpolates predicted tracks and averages their scores, which shapes tracker design (SimpleTrack, arXiv 2111.09621, which also raises the online concern).
+  - ID switches mainly come from premature termination (SimpleTrack; Immortal Tracker, 2111.13672, on Waymo).
+  - Offline linking and refinement raises nuScenes AMOTA (Offline-Poly, 2602.13772, learning-free, 77.6% test; Batch3DMOT, 2203.10926).
+  - nuScenes IDS is unreliable and HOTA should be reported (InterTrack, 2208.08041).
+  - Track-confidence refinement removes false positives (2107.04327, SpOT, ShaSTA).
+- **Not found, probably new:**
+  1. The exact reach/quality split of AMOTA, with per-class oracles.
+  2. An interpolation on/off ablation showing that linking gains are almost entirely devkit gap-filling (sections 15, 18).
+  3. The join-type analysis: joins between false tracks are invisible to AMOTA, HOTA and IDF1, which is why precision does not pay (section 19).
+  4. The reach-limited vs false-track-limited class regimes (section 16).
+- **Consequences:**
+  - A linking method alone is not novel; Offline-Poly is stronger and learning-free.
+  - Frame the paper as an analysis of how nuScenes tracking gains arise.
+  - The most valuable next experiment: apply the diagnostics, especially interpolation off, to a published offline method or a second tracker.
+- **To verify before writing:** full texts of SimpleTrack, Offline-Poly, nuScenes Revisited and Immortal Tracker, plus a citation search for any existing interpolation ablation.

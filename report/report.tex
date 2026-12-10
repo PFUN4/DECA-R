@@ -324,6 +324,27 @@ DetA ($-1.6$) and show no HOTA gain under I1, because 32 train scenes pick highe
 pedestrian and motorcycle tracks. The common-threshold comparison isolates the tracks themselves.
 \end{itemize}
 
+\section{Related work (preliminary)}\label{sec:related}
+\emph{From a first literature search (abstracts and snippets); full texts still to be checked.}
+\begin{itemize}
+\item \textbf{nuScenes evaluation.} SimpleTrack (Pang et al., arXiv 2111.09621) notes that the devkit interpolates
+missing frames and replaces scores by track means. It argues that this rewards calibrated track scores and brings in
+future information. We did not find an interpolation on/off ablation or an exact AMOTA decomposition.
+\item \textbf{Fragmentation.} SimpleTrack and Immortal Tracker (arXiv 2111.13672) find that ID switches come
+mostly from premature track termination. Immortal Tracker shows this for 99.9\% of vehicle switches on Waymo.
+\item \textbf{Offline linking.} Offline-Poly (arXiv 2602.13772, learning-free, 77.6\% AMOTA on nuScenes test) and
+Batch3DMOT (arXiv 2203.10926) refine or link tracklets offline. Whether their gains survive without the devkit's
+interpolation is not reported.
+\item \textbf{Metrics.} InterTrack (arXiv 2208.08041) shows that nuScenes ID switches are unreliable and recommends HOTA;
+OptiPMB (arXiv 2503.12968) reports HOTA on nuScenes with 2\,m matching. AB3DMOT (arXiv 1907.03961) introduced the
+scaled AMOTA used by nuScenes.
+\item \textbf{Track confidence.} Score refinement (arXiv 2107.04327), SpOT (arXiv 2207.05856) and ShaSTA
+(arXiv 2211.03919) refine track confidences to remove false tracks, the lever we find for truck and trailer.
+\end{itemize}
+\noindent\textbf{Apparently new} (not found): the exact reach/quality split with per-class oracles; the
+interpolation-off control showing that linking gains are gap-filling; the join-type analysis showing that joins
+between false tracks are invisible to AMOTA, HOTA and IDF1; and the per-class regime split.
+
 \section{Discussion}
 \textbf{Candidate contributions.}
 \begin{enumerate}
