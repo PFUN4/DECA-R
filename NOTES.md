@@ -1,0 +1,776 @@
+# Tracking notes: PCP-MV tracking and the B1R pedestrian tracker
+
+Written 2026-12-04. Covers three things:
+
+1. The PCP-MV tracking reproduction.
+2. An analysis of the B1R tracker from its code and the logs of earlier B1R experiments (2–4 Dec).
+3. A new measurement of what B1R's empty-frame wipe and track expiry cost.
+
+---
+
+## 1. PCP-MV tracking reproduction (run 3 July 2026)
+
+- **Code:** `tools/nusc_tracking/`. `pub_test.py` is the entry point and `pub_tracker.py` the tracker. It is CenterPoint-style tracking-by-detection (see `docs/INFERENCE.md`).
+- **Input:** `eval_results/results_nusc.json`, covering the full nuScenes val set (150 scenes, 6019 samples).
+- **Records:** `reproducibility_records/STEP_36` to `STEP_39`. Outputs are in `tools/nusc_tracking/res/`, with metrics in `metrics_summary.json`.
+- **CPU only:** tracking needs no GPU. Only the detection step that produces the input file uses one.
+
+| | Overall AMOTA | Pedestrian AMOTA |
+|---|---|---|
+| Paper, baseline (BEVFusion) | 72.6 | 77.7 |
+| Paper, baseline + proposed (DW+RE) | 73.0 | 79.5 |
+| **Our reproduction** | **72.8** | **79.5** |
+
+Our run also scored AMOTP 0.619 and MOTA 0.651.
+
+AMOTA by class:
+
+| Car | Bus | Pedestrian | Motorcycle | Truck | Bicycle | Trailer |
+|---|---|---|---|---|---|---|
+| 85.8 | 82.8 | 79.5 | 76.9 | 71.1 | 64.9 | 48.8 |
+
+Pedestrian AMOTA matches the paper's proposed method exactly. Overall AMOTA is 0.2 below the paper and 0.2 above the baseline.
+
+---
+
+## 2. B1R tracker analysis
+
+### 2.1 What B1R is in code
+
+B1R is the released PCP-MV tracker, `tools/nusc_tracking/pub_tracker.py` (SHA256 `5e47c018…`, pinned). It runs with `hungarian=True, max_age=3`, plus one line added at load time (`rivals.load_tracker`, and the same patch in `motion.clone_step`).
+
+- **The added line:** in the released code, when the solver paired a detection with a track that is out of range, the detection started a new track but the track was silently dropped, without coasting. B1R appends that track to `unmatched_tracks` so it coasts normally. "R" presumably stands for this retention.
+- **Matching cost:** Euclidean distance on the ground. The detection centre is moved back one frame with the detector's velocity, `ct − v·dt`, and compared with the track's last centre.
+- **Gate:** a pedestrian matches only within 1 m (`NUSCENE_CLS_VELOCITY_ERROR`). Matches across classes are forbidden.
+- **What it does not use:** appearance, detection score, box size or a Kalman filter. Motion comes only from the detector's velocity.
+- **Unmatched tracks:** they coast on their last offset for up to `max_age` frames and are not output while coasting (`active=0`).
+
+Three quirks in the code:
+
+1. **Rounding hides the real distances.** A forbidden pair costs 1e18, and at that size double precision cannot represent anything finer than about 128. When the solver is forced to include any forbidden pair, the real distances (metres) vanish from the total. Inside that cluster it then picks among the allowed links arbitrarily. This explains why CARDINALITY changed 139 of 1,750 crowded clusters while using the same distances.
+2. **An empty frame deletes every track.** `if len(results)==0: self.tracks = []` drops all tracks, including ones that should still be coasting. Measured in section 3: no effect.
+3. **Coasting and the gate are rigid.** Coasting reuses the last frame's offset, and the 1 m pedestrian gate is fixed.
+
+### 2.2 Where B1R loses identities (TRAIN32: 32 training scenes, 1,272 frames)
+
+The source is the switch census (`deca_train32_b1r_switch_census_s4ginnlq`).
+
+| | Value |
+|---|---|
+| ID switches / continuations | 558 / 5,909 at 2 m (9.4%), and 513 / 5,874 at 1 m |
+| AssA-C / IDF1-C (2 m) | 76.8 / 75.5 |
+| Singapore One-North, 1 Aug 2018 | 541 of the 558 switches |
+| Boston Seaport, 21 May 2018 | 17 of the 558 switches |
+
+Switches by cause, at the moment of the decision:
+
+| Cause | Switches / continuations |
+|---|---|
+| No competing candidate | **0 / 3,112** |
+| Both the detection and the track had rivals | 310 / 1,716 |
+| Only the track had rivals | 92 / 681 |
+| Only the detection had rivals | 63 / 307 |
+| Same person moved outside the 1 m gate | 52 / 52 |
+| Track had expired (`max_age`) | 41 / 41 |
+
+Where the identity went:
+- 315 switches went to a different existing track on the next frame, which is a direct swap.
+- 104 went to a new track on the next frame.
+- The rest happened after gaps or involved out-of-range or expired tracks.
+
+On the 49 dev scenes (DEV49), B1R makes 886 switches at 2 m, with AssA-C 75.0 and IDF1-C 74.8. The 11-scene panel (PANEL11) has 421 switches in 3,264 continuations at 2 m.
+
+### 2.3 Every variant tested so far kept B1R
+
+Switches on TRAIN32 at 2 m (B1R = 558):
+
+| Variant | Folder | Switches | Fixed / added | Result |
+|---|---|---|---|---|
+| Keep as many allowed matches as possible (CARDINALITY) | `deca_train32_b1r_contested_motion_8mkwq7t2` | 538 | 70 / 50 | On DEV49 switches fell from 886 to 840, but AssA-C fell by 0.60 points and IDF1-C by 0.68 (`deca_dev49_b1r_geometry_followup_qklcybfg`). Kept B1R |
+| Two-frame motion prediction (MOTION) | same | 540 | 80 / 62 | No better than CARDINALITY (2 worse) |
+| One-frame look-ahead | `deca_train32_b1r_one_frame_g5o5nie0` | 552 | 13 / 7 | Added 59 pairs mixing two different people |
+| Support-only variant | same | 547 | 19 / 8 | Added 59 pairs mixing two different people |
+| Joining whole tracks (MERGE) | `deca_b1r_whole_track_joins_6iyj3f1v` | 555 | 3 / 0 | 6 of the 8 joins had no labelled owner, so stopped |
+| Track confirmation | `deca_b1r_track_confirmation_IHsZ4HbV` | 568 | 28 / 38 | Worse |
+| RGB and LiDAR confirmation | `deca_b1r_sensor_confirmation_X0sDPx6j` | 564 | 4 / 10 | Worse |
+| Live camera evidence | `deca_train32_b1r_live_camera_405z4w2n` | — | 0 of 315 recovered | Almost always abstains |
+| Running tracking backwards in time | `deca_train32_backward_b1r.mBiOZp2V` | 614 | 211 / 267 | Worse (AssA-C 76.1 against 76.8) |
+| Crossing-flow cue | `deca_train32_b1r_crossing_flow_hg2jun28` | — | B1R wrong on 0 of 166 labelled pairs | Not enough cases to test |
+
+**Single-decision test** (`deca_b1r_single_assignment_v1_9e4ca85bdc51`, 4 Dec): each disputed match was changed once, then the native tracker ran on. Counts by which choice was better:
+
+| Better choice | TRAIN32 (142 decisions) | PANEL11 (76 decisions) |
+|---|---|---|
+| Alternative | 42 | 24 |
+| Original (native) | 28 | 15 |
+| Tie | 27 | 6 |
+| Trade-off | 34 | 17 |
+| Other | 11 | 14 |
+
+How well each sensor cue picked the better choice (balanced accuracy, where 0.5 is chance):
+
+| Cue | TRAIN32 | PANEL11 |
+|---|---|---|
+| RGB | 0.51 | 0.43 |
+| LiDAR | 0.61 | 0.59 |
+| RGB + LiDAR together | 0.54 | 0.57 |
+
+### 2.4 What this means
+
+- **Switches only happen in crowds.** All of B1R's switches come from dense pedestrian clusters where the 1 m gate admits several rivals. A pedestrian with no rival never switched.
+- **Local changes roughly cancel out.** Each variant fixed about as many switches as it added (70/50, 80/62 and so on).
+- **The limit is the cue, not the solver.** The cues tested pick the right choice at close to chance, so the problem is missing information rather than a better way to solve the matching.
+- **The evidence is narrow.** 97% of the training switches come from one recording.
+
+---
+
+## 3. Measured: cost of the empty-frame wipe and track expiry (4 Dec)
+
+- **Folder:** `/home/local/data/friday/deca_b1r_wipe_expiry_v1/`, containing `run.py`, `console.log` and `results.json`.
+- **Method:** replayed B1R on TRAIN32 with the pinned loaders (`trainio`, `rivals`, `metrics` from `deca_train32_b1r_contested_motion_8mkwq7t2/implementation_sources`).
+- **Check:** the baseline reproduced exactly, 558 switches at 2 m and 513 at 1 m.
+- **Cost:** CPU only, about 30 s.
+
+Variants:
+- **NOWIPE:** when a frame has no detections of a tracked class, tracks keep coasting instead of being deleted.
+- **AGE*k*:** `max_age = k` instead of 3.
+- **NOWIPE_AGE*k*:** both changes together.
+
+### 3.1 Empty-frame wipe: no effect
+
+- Only 10 of the 1,272 frames have no detections of a tracked class, and only 2 pedestrian tracks were alive at those frames.
+- NOWIPE gives exactly the same results as B1R: 0 switches fixed and 0 added, at both radii.
+- NOWIPE_AGE*k* also matches AGE*k* exactly.
+- It is a real bug, but it explains none of the gap.
+
+### 3.2 Track expiry (`max_age`)
+
+| `max_age` | 2 m switches | Fixed / added | Net | 1 m switches | Fixed / added | Net |
+|---|---|---|---|---|---|---|
+| 3 (B1R) | 558 | — | — | 513 | — | — |
+| 4 | 550 | 42 / 34 | +8 | 504 | 43 / 34 | +9 |
+| **5** | **543** | 60 / 45 | **+15** | **496** | 62 / 45 | **+17** |
+| 6 | 548 | 65 / 55 | +10 | 498 | 69 / 54 | +15 |
+| 8 | 548 | 70 / 60 | +10 | 501 | 74 / 62 | +12 |
+| 10 | 552 | 72 / 66 | +6 | 504 | 77 / 68 | +9 |
+| 20 | 556 | 75 / 73 | +2 | 508 | 80 / 75 | +5 |
+
+Fixed / added at 2 m, by the cause the census gave each switch:
+
+| Census cause | Continuations / B1R switches | `max_age` 5 | `max_age` 10 | `max_age` 20 |
+|---|---|---|---|---|
+| Track had expired | 41 / 41 | 25 / 0 | 30 / 0 | 31 / 0 |
+| Only the detection had rivals | 307 / 63 | 11 / 4 | 14 / 6 | 14 / 8 |
+| Only the track had rivals | 681 / 92 | 3 / 1 | 3 / 2 | 3 / 3 |
+| Both had rivals | 1,716 / 310 | 21 / **33** | 25 / **39** | 27 / **39** |
+| No rival | 3,112 / 0 | 0 / **7** | 0 / **19** | 0 / **23** |
+| Moved outside the 1 m gate | 52 / 52 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+Switches by recording group (2 m):
+- Boston Seaport, 21 May 2018: B1R 17, `max_age` 10 gives 13.
+- Singapore One-North, 1 Aug 2018: B1R 541, `max_age` 10 gives 539.
+
+### 3.3 Conclusions
+
+- **Expiry is the clean part.** A longer `max_age` recovers up to 31 of the 41 expiry switches without breaking any of those continuations.
+- **The extra coasting tracks then cause harm.** They drift on a constant velocity and start winning crowded matches. They even create switches where B1R had none (0 before, 7 at `max_age` 5, 19 at 10, 23 at 20). That is why the gain peaks at `max_age` 5.
+- **The best setting gains little.** `max_age` 5 removes 15 of 558 switches (2.7%) at 2 m and 17 of 513 at 1 m. It does not hurt either recording group.
+- **This is not a confirmed result yet.** `max_age` 5 was chosen on TRAIN32, and only switches were counted, not AssA-C or IDF1-C. When CARDINALITY reduced switches on DEV49, those scores fell.
+- **The bulk of the switches is untouched.** About 540 of them still come from crowded matches. The 52 out-of-range switches are unaffected by these changes; only a wider gate or better motion would reach them.
+
+---
+
+## 3b. DEV49 check of `max_age` 5 (4 Dec)
+
+- **Folder:** `/home/local/data/friday/deca_b1r_max_age5_dev49_v1/`, containing `run.py`, `console.log` and `results.json`.
+- **Harness:** the pinned DEV49 code (`development.py`, the frozen evaluation and scorer).
+- **Check:** B1R reproduced the archived DEV49 identity partition on all 49 scenes. Its baseline also matched: 886 / 801 switches, AssA-C 75.0038 / 75.3204, IDF1-C 74.7949 / 73.4261.
+- **Pass rule, fixed before scoring** (same as the MOTION dev pilot): against B1R, `max_age` 5 needs fewer switches at 2 m and 1 m, higher AssA-C at both, IDF1-C not lower at 2 m, and fewer 2 m switches outside the dominant group (Singapore One-North, 11 Jul 2018).
+- `max_age` 4 and 6 were run as context only.
+
+| Radius | Variant | AssA-C | IDF1-C | Switches | Fixed / added | Net |
+|---|---|---|---|---|---|---|
+| 2 m | B1R | 75.00 | 74.79 | 886 | — | — |
+| 2 m | `max_age` 4 | 75.33 | 75.19 | 878 | 34 / 26 | +8 |
+| 2 m | **`max_age` 5** | **75.13** | **75.38** | **880** | 52 / 46 | **+6** |
+| 2 m | `max_age` 6 | 75.39 | 75.66 | 880 | 59 / 53 | +6 |
+| 1 m | B1R | 75.32 | 73.43 | 801 | — | — |
+| 1 m | `max_age` 4 | 75.64 | 73.91 | 787 | 38 / 24 | +14 |
+| 1 m | **`max_age` 5** | **75.43** | **74.01** | **787** | 57 / 43 | **+14** |
+| 1 m | `max_age` 6 | 75.70 | 74.30 | 787 | 64 / 50 | +14 |
+
+`max_age` 5 compared with B1R at 2 m, by recording group:
+
+| Group | Scenes | B1R switches → `max_age` 5 | Net |
+|---|---|---|---|
+| Boston Seaport, 30 Aug 2018 | 16 | 99 → 92 | +7 |
+| Boston Seaport, 31 Aug 2018 | 10 | 83 → 80 | +3 |
+| **Singapore One-North, 11 Jul 2018 (dominant)** | 11 | **582 → 597** | **−15** |
+| Singapore One-North, 2 Aug 2018 | 4 | 81 → 74 | +7 |
+| Singapore Queenstown, 2 Oct 2018 | 8 | 41 → 37 | +4 |
+| All groups except the dominant one | 38 | 304 → 283 | +21 (32 fixed / 11 added) |
+
+**Decision: `max_age` 5 passes the DEV49 rule.** All four checks hold. This is the first B1R variant to pass on dev.
+
+Caveats:
+- **The gains are small:** +0.13 AssA-C and +0.59 IDF1-C at 2 m, and 6 fewer switches out of 886. There is no significance test.
+- **The dominant recording gets worse:** 15 more switches. This is the same pattern as on TRAIN32, where extra coasting tracks steal matches in dense crowds. The gain comes entirely from the sparser recordings.
+- **The value of `max_age` is not sharply defined.** Values 4, 5 and 6 all help, and `max_age` 5 has the lowest AssA-C of the three. The fair reading is that "`max_age` 4–6 beats 3", not that 5 is the best setting.
+
+---
+
+## 3c. Paired scene bootstrap on DEV49 (4 Dec)
+
+- **Folder:** `/home/local/data/friday/deca_b1r_max_age5_dev49_bootstrap_v1/`, containing `run.py`, `console.log` and `results.json` (which includes the per-scene deltas).
+- **Method:** 10,000 resamples of the 49 dev scenes with replacement, seed 20261204. Both arms use the same resample (paired).
+- **Pooling:** each resample is re-pooled with the pinned scorer's own HOTA and identity `combine_sequences`.
+- **Check:** pooling the per-scene scores reproduces the section 3b numbers exactly.
+- **CPU only:** about 30 s.
+- **Columns:** "P(≤0)" is the share of resamples showing no gain, which works as a one-sided p-value.
+
+Difference from B1R. AssA-C and IDF1-C are in percentage points; switches are counted as switches prevented.
+
+| Radius | Variant | Metric | Point | 95% CI | P(≤0) |
+|---|---|---|---|---|---|
+| 2 m | `max_age` 4 | AssA-C | +0.33 | −0.25 to +0.97 | 0.13 |
+| 2 m | `max_age` 4 | IDF1-C | +0.40 | +0.12 to +0.74 | **0.002** |
+| 2 m | `max_age` 4 | Switches | +8 | −8 to +25 | 0.17 |
+| 2 m | **`max_age` 5** | AssA-C | +0.13 | −0.81 to +1.33 | 0.40 |
+| 2 m | **`max_age` 5** | IDF1-C | +0.59 | +0.08 to +1.14 | **0.013** |
+| 2 m | **`max_age` 5** | Switches | +6 | −18 to +29 | 0.31 |
+| 2 m | `max_age` 6 | AssA-C | +0.39 | −0.78 to +1.89 | 0.28 |
+| 2 m | `max_age` 6 | IDF1-C | +0.86 | +0.26 to +1.53 | **0.002** |
+| 2 m | `max_age` 6 | Switches | +6 | −18 to +30 | 0.32 |
+| 1 m | `max_age` 4 | AssA-C | +0.32 | −0.25 to +0.94 | 0.14 |
+| 1 m | `max_age` 4 | IDF1-C | +0.48 | +0.18 to +0.86 | **0.001** |
+| 1 m | `max_age` 4 | Switches | +14 | −2 to +31 | 0.055 |
+| 1 m | **`max_age` 5** | AssA-C | +0.11 | −0.83 to +1.34 | 0.42 |
+| 1 m | **`max_age` 5** | IDF1-C | +0.58 | +0.02 to +1.19 | **0.022** |
+| 1 m | **`max_age` 5** | Switches | +14 | −10 to +37 | 0.12 |
+| 1 m | `max_age` 6 | AssA-C | +0.38 | −0.79 to +1.92 | 0.29 |
+| 1 m | `max_age` 6 | IDF1-C | +0.87 | +0.21 to +1.62 | **0.005** |
+| 1 m | `max_age` 6 | Switches | +14 | −7 to +36 | 0.10 |
+
+`max_age` 5 against B1R at 2 m, counting scenes that got better / stayed the same / got worse:
+
+| Metric | Better | Same | Worse |
+|---|---|---|---|
+| AssA-C | 13 | 20 | 16 |
+| IDF1-C | 16 | 26 | 7 |
+| Switches | 14 | 27 | 8 |
+
+### What this means
+
+- **IDF1-C is the only significant gain.** It improves for every `max_age` from 4 to 6 at both radii; every confidence interval is above 0.
+- **AssA-C and switch counts are not significant.** For `max_age` 5 the intervals are wide and centred near zero (P(≤0) ≈ 0.4 for AssA-C). More AssA-C scenes got worse (16) than better (13). The "higher AssA-C" check in 3b passed on a point estimate only.
+- **The IDF1-C intervals are probably too narrow.** Scenes from the same recording are correlated: there are only 5 groups, and one of them got worse. The test also covers three `max_age` values without correction. Even so, `max_age` 4 and 6 stay well below 0.05, and `max_age` 5 would be about 0.04 at 2 m after a ×3 Bonferroni correction.
+- **Honest claim:** raising `max_age` from 3 to 4–6 gives a small, consistent IDF1-C gain of about 0.4–0.9 points. It gives no clear gain in AssA-C or ID switches, and it hurts the densest recording. This is a tuning result, not a method contribution.
+
+---
+
+## 4. Next steps (not done yet)
+
+1. ~~Compare B1R against `max_age` 5 on the 49 dev scenes~~ Done (section 3b): it passes, with a small gain. ~~Run a significance test~~ Done (section 3c): only the IDF1-C gain is significant. It still needs confirming on held-out data.
+2. Fix the rounding problem directly, by giving forbidden pairs a finite cost or solving each crowded cluster separately, and compare it with CARDINALITY.
+3. Look at the 52 out-of-range switches, by trying a wider pedestrian gate or better motion.
+4. Fix the empty-frame wipe anyway, for correctness. It costs nothing and changes no results.
+
+None of these need a GPU.
+
+---
+
+## 5. Towards a genuine tracking contribution (assessment, 4 Dec)
+
+### What the evidence rules out
+- **Local fixes to B1R's matching:** cardinality, two-frame motion, look-ahead, track merging, track confirmation, RGB and LiDAR cues, live camera evidence and backward tracking. Each one fixes about as many switches as it adds.
+- **Hand-crafted RGB and LiDAR cues:** they pick the better choice at a disputed match at close to chance (balanced accuracy 0.43–0.61).
+- **The learned feature pilot** (`deca_train32_dev49_temporal_pilot_v1_a3e634b5b298`, arms ATTN, POOL and ALWAYS_ATTN): it did not beat its own baseline F0 on DEV49 (decision RETAIN_F0).
+- **Tuning `max_age`:** only a small IDF1-C gain is significant, so it is not a contribution.
+
+### An important fact
+**The paper's AMOTA numbers do not use B1R.** `pub_test.py` runs Hungarian matching only with `--hungarian`, and the reproduction command (STEP_36) did not pass that flag. The published 72.8 / 79.5 therefore come from the *greedy* matcher with `max_age=3`.
+
+As a result, the rejected-pair bug and the 1e18 rounding problem do not affect the paper's own numbers. Any tracking claim in the paper has to be made against the greedy tracker.
+
+### Recommended first step: measure the ceiling (CPU only)
+*Done, see section 6: association headroom is +8.5 pedestrian AMOTA.*
+Before building anything, measure how much of the pedestrian tracking error association can actually remove. Run on val, with the tracker the paper uses (greedy, `max_age=3`), on the same `results_nusc.json`:
+1. **Association oracle:** detections stay fixed, and IDs come from ground truth wherever a detection matches a GT box. This gives the AMOTA / IDF1 that perfect association would reach.
+2. **Detection oracle (optional):** ground-truth boxes go through the real tracker. This gives the best tracking can do with perfect detections.
+
+How to read the result:
+- **Large association headroom** (several AMOTA points for pedestrians): a learned association method is worth building. It should be trained with an identity loss on PCP-MV's own BEV features and used only at disputed matches, which ties it to the paper's representation-learning thesis. It needs GPU training, so the DGX approval process applies.
+- **Small association headroom:** the honest tracking contribution is an *explanation*. The results table in `docs/INFERENCE.md` already shows the proposed representation lifts pedestrian AMOTA from 77.7 to 79.5 with no tracker change. Breaking that gain down into detection (recall and false positives) and association (switches, disputed matches) on the same tracker is a defensible, novel analysis. It needs the baseline model's `results_nusc.json` as well.
+
+---
+
+## 6. Pedestrian tracking ceiling on nuScenes val (run 4 Dec, 19:33–19:49)
+
+- **Folder:** `/home/local/data/friday/deca_ped_tracking_ceiling_v1/`, containing `run.py`, `console.log`, `summary.json`, and one folder per arm with its `tracking_result.json` and devkit metrics.
+- **Tracker:** the paper's own settings, i.e. `pub_test.py` defaults: greedy matching, `max_age=3`, the same score filter.
+- **Detections:** `eval_results/results_nusc.json`.
+- **Evaluation:** official nuScenes `tracking_nips_2019`, restricted to pedestrians.
+- **Environment:** `envs/pcp-mv`. CPU only, about 16 minutes in total.
+
+The three arms:
+- **BASE:** the paper's tracker as published.
+- **ORACLE_ID:** exactly the same boxes and scores as BASE. Each box takes the ID of the ground-truth person it matches within 2 m (Hungarian per sample; 22,083 of 28,084 boxes matched). Unmatched boxes keep their tracker ID. This is the best that association alone can do with these detections.
+- **ORACLE_DET:** ground-truth pedestrian boxes, with score 1 and GT velocity, fed through the same tracker. This is what the tracker does with perfect detections.
+
+| Arm | AMOTA | AMOTP | Recall | MOTA | MOTAR | IDS | Frag | TP | FP | FN |
+|---|---|---|---|---|---|---|---|---|---|---|
+| BASE | **79.5** | 0.466 | 0.828 | 0.683 | 0.844 | 457 | 130 | 20,585 | 3,217 | 4,381 |
+| ORACLE_ID | **88.0** | 0.289 | 0.870 | 0.761 | 0.876 | 36 | 49 | 22,082 | 2,738 | 3,305 |
+| ORACLE_DET | **95.5** | 0.105 | 0.992 | 0.969 | 0.979 | 67 | 92 | 25,153 | 524 | 203 |
+
+- **Check:** BASE reproduces the published pedestrian AMOTA of 79.5.
+- **Units:** the AMOTA column is shown ×100; the other rates are raw. MOTA, MOTAR, IDS, TP, FP and FN are taken at each arm's best-MOTA threshold, as nuScenes reports them.
+
+### Reading it
+
+- **Association headroom is +8.5 pedestrian AMOTA (79.5 → 88.0) with these detections.** That is about 4.7 times the entire gain from the paper's representation (77.7 → 79.5).
+- **The gain is more than fewer ID switches (457 → 36).** The nuScenes devkit (`loaders.py`) does two things that depend on identity:
+  - It replaces each box's score with the **average score of its track**.
+  - It **fills gaps in predicted tracks** by interpolation.
+
+  With consistent IDs, fragments become whole tracks, so gaps get filled and track scores become meaningful. That is why recall rises from 0.828 to 0.870, FP falls, and AMOTP improves from 0.466 to 0.289. All of this is reachable by a better associator, so it counts as genuine association headroom. It also means **AMOTA rewards track continuity much more than raw IDS counts suggest.**
+- **With perfect boxes the tracker is nearly perfect:** 67 IDS, AMOTA 95.5. Association errors come from **imperfect detections**: position and velocity noise, false positives and missed detections. They do not come from the greedy matching itself.
+- **The two oracles don't add up.** Their gaps overlap, so they are not additive. Roughly, of the 20.5 points from BASE to 100, about 8.5 can be reached through association alone and the rest needs better detections.
+
+### What this means for the contribution
+- **Association is worth pursuing.** The ceiling is large, so the "small headroom" branch of section 5 does not apply.
+- **The goal is not the matcher.** The aim should be *association that is robust to detection noise*: keeping one identity through missed detections and position/velocity errors in crowds. A learned association cue from the PCP-MV BEV features would fit the paper's thesis. It needs GPU training, so supervisor/group DGX approval comes first.
+- **Track continuity and score consistency matter, not just switch counts.** The B1R experiments optimised switch counts. The devkit's track-level score averaging and gap interpolation mean nuScenes AMOTA rewards these directly, so they are cheap CPU levers to explore first.
+
+---
+
+## 7. CPU learning-curve check for a learned identity cue (5 Dec)
+
+- **Folder:** `/home/local/data/friday/deca_assoc_learning_curve_v1/`, containing `run.py`, `console.log` and `results.json`.
+- **Runtime:** about 4 minutes on the CPU.
+- **Question:** does a learned identity cue from frozen PCP-MV features improve with more training scenes? This decides whether the GPU feature-extraction job (approved 5 Dec) is worth running.
+
+How it was run:
+- **Features:** the 256-d LiDAR pre-fusion BEV feature, bilinearly sampled at each pedestrian detection centre (lidar frame). The map is indexed `[x, y]` with 0.6 m cells from −54 m. This was checked first: feature strength at detections is 12.4, against 0.9 at random cells. Camera features were not used in this version.
+- **Labels:** the nuScenes GT pedestrian within 2 m (Hungarian per sample), using the same rule for TRAIN32 and DEV49.
+- **Decisions:** a detection at frame *t* whose GT person was also detected at *t*−1. Candidates are the pedestrian detections at *t*−1 within R of the detection's back-projected centre, mirroring the tracker's gate. A decision is "contested" if there are 2 or more candidates and the true predecessor is among them.
+- **Cue:** an MLP 256→128→64, L2-normalised, trained with InfoNCE on TRAIN (3 m candidate pool, 40 epochs).
+- **Training sizes:** k = 4, 8, 16, 32 training scenes, with 5 random subsets or seeds each. k = 0 means raw-feature cosine with no training.
+- **Combination:** geometry + cue uses a logistic weighting of [distance, cosine], fitted on the same training subset.
+
+DEV49 top-1 accuracy at contested decisions, as mean ± sd over 5 runs:
+
+| R | k | Contested decisions | Geometry only | Cue only | Geometry + cue |
+|---|---|---|---|---|---|
+| 1 m | 0 (raw) | 3,240 | **0.885** | 0.532 | 0.885 |
+| 1 m | 4 | 3,240 | 0.885 | 0.542 ± 0.010 | 0.793 ± 0.037 |
+| 1 m | 8 | 3,240 | 0.885 | 0.547 ± 0.009 | 0.811 ± 0.022 |
+| 1 m | 16 | 3,240 | 0.885 | 0.559 ± 0.009 | 0.814 ± 0.016 |
+| 1 m | 32 | 3,240 | 0.885 | 0.563 ± 0.005 | 0.826 ± 0.005 |
+| 2 m | 0 (raw) | 4,732 | **0.901** | 0.488 | 0.901 |
+| 2 m | 4 | 4,732 | 0.901 | 0.489 ± 0.007 | 0.834 ± 0.024 |
+| 2 m | 8 | 4,732 | 0.901 | 0.494 ± 0.008 | 0.838 ± 0.008 |
+| 2 m | 16 | 4,732 | 0.901 | 0.501 ± 0.007 | 0.834 ± 0.017 |
+| 2 m | 32 | 4,732 | 0.901 | 0.505 ± 0.008 | 0.834 ± 0.004 |
+
+### Reading it
+
+- **The cue does improve with data, but slowly.** It gains about +0.7 points per doubling of training scenes at 1 m (0.542 → 0.563 from 4 to 32 scenes), and about +0.5 at 2 m.
+- **Even with every train scene it would stay far behind geometry.** The full nuScenes train split is about 700 scenes, roughly 4.5 more doublings. Projecting the trend gives about 0.59 at 1 m, against 0.885 for geometry alone.
+- **Adding the cue to geometry makes the decision worse:** 0.826 against 0.885 at k = 32. The logistic weighting is a simple pointwise fit, not a ranking objective, so a better combiner might avoid the harm. But a cue this weak has little to add.
+- **This is consistent with the earlier F0 pilot**, whose learned RGB+LiDAR embedding lost badly to geometry on DEV49.
+
+### Conclusion
+- **Recommendation: don't run the GPU extraction job for this cue.** Scaling the training data is not justified for a LiDAR-BEV identity cue at detection centres; it would cost a GPU allocation for a predictable null result. Nothing was submitted.
+- **Open caveats:**
+  - Camera features were not tested. They are the most plausible source of identity information (clothing and colour), and the earlier pilot's RGB embedding also lost to geometry.
+  - The combiner was simple.
+  - TRAIN32 has only 2 recording groups.
+- **What the ceiling (section 6) says still holds:** the 8.5 points of association headroom are about **track continuity through noisy and missed detections**, not about picking between nearby candidates. Geometry already picks correctly at about 89–90% of contested decisions.
+- **More promising next steps (CPU first):**
+  - Keep tracks alive through missed detections, with better coasting and re-linking of fragments within a scene. Track-level score averaging and gap interpolation in the devkit reward this directly.
+  - Measure how much of the 8.5 points comes from fragmentation and re-linking versus switches. For example, run an oracle that only merges fragments and does not change frame-to-frame choices.
+
+**Update:** done; see section 8.
+
+---
+
+## 8. Fragment-only oracle: where do the 8.5 ceiling points come from? (5 Dec, 12:57–13:10)
+
+- **Folder:** `/home/local/data/friday/deca_ped_fragment_oracle_v1/`, containing `run.py`, `console.log`, `summary.json` and one folder per arm.
+- **Set-up:** every arm keeps BASE's boxes, scores and frame-to-frame links (BASE is the greedy tracker output from section 6). Only whole-segment IDs change. A box's GT owner is the pedestrian within 2 m (Hungarian per sample), the same rule as section 6. Boxes with no owner stay inside their segment.
+  - **MERGE:** chain temporally disjoint BASE tracks that share a majority GT person. Fixes fragmentation only.
+  - **SPLIT:** cut each BASE track wherever its matched GT person changes. Fixes impurity and switches only.
+  - **SPLIT_MERGE:** SPLIT, then MERGE the segments.
+- **Evaluation:** nuScenes val, pedestrian only, `tracking_nips_2019`.
+
+| Arm | AMOTA | AMOTP | Recall | MOTAR | MOTA | IDS | Frag | TP | FP | FN |
+|---|---|---|---|---|---|---|---|---|---|---|
+| BASE | 0.7946 | 0.466 | 0.828 | 0.844 | 0.683 | 457 | 130 | 20,585 | 3,217 | 4,381 |
+| **MERGE** | **0.8203** | 0.382 | 0.871 | 0.800 | 0.686 | 364 | 76 | 21,783 | 4,349 | 3,276 |
+| SPLIT | 0.7734 | 0.476 | 0.823 | 0.852 | 0.672 | 881 | 214 | 20,052 | 2,970 | 4,490 |
+| SPLIT_MERGE | 0.8169 | 0.358 | 0.850 | 0.808 | 0.677 | 292 | 70 | 21,309 | 4,091 | 3,822 |
+| ORACLE_ID (sec. 6) | 0.8797 | 0.289 | 0.870 | 0.876 | 0.761 | 36 | 49 | 22,082 | 2,738 | 3,305 |
+
+Structure:
+- BASE has 4,370 pedestrian tracks; SPLIT turns them into 5,303 segments.
+- **MERGE makes 341 joins.** Frames bridged: 0 → 16, 1–2 → 39, **3–5 → 167**, 6–10 → 77, 11+ → 42.
+- SPLIT_MERGE makes 1,205 joins: 0 → 574, 1–2 → 248, 3–5 → 224, 6–10 → 107, 11+ → 52.
+
+### Reading it
+- **Perfect fragment re-linking alone gives +2.6 AMOTA** (79.5 → 82.0), about 30% of the 8.5-point gap.
+  - It recovers all of the oracle's recall gain: 0.871 against 0.870. The devkit interpolates the newly joined gaps, adding about 1,200 TP and removing about 1,100 FN.
+  - It also adds about 1,130 FP. Some interpolated boxes land more than 2 m from the person, and boxes with no GT owner inside the joined tracks become part of longer, higher-scoring tracks. As a result MOTAR drops from 0.844 to 0.800.
+- **Fixing impurity alone hurts:** SPLIT scores −2.1. Cutting tracks at owner changes creates short segments, and IDS nearly doubles (A→B→A excursions become three IDs). SPLIT_MERGE (81.7) is no better than MERGE (82.0). Switch-fixing, which is what the B1R work targeted, is not where the points are.
+- **About 6 of the 8.5 points are not reached by any segment relabelling.** ORACLE_ID differs from SPLIT_MERGE mainly in **boxes with no GT owner**: in ORACLE_ID they are pulled out of the person's track and keep their tracker ID, so every person-track contains only true boxes. That changes:
+  - FP: 2,738 against 4,091.
+  - AMOTP: 0.29 against 0.36.
+  - MOTAR: 0.876 against 0.808.
+  - **Caveat (hypothesis, REFUTED in section 9):** this part of the "association ceiling" is really per-box TP/FP information (detection quality leaking through the oracle), not identity. Section 6's 8.5 points overstate what association can give.
+- **What a re-linking method must bridge:** most useful joins are short-to-medium gaps. 72% of MERGE joins are 3–10 frames (1.5–5 s at 2 Hz), and only 12% are 11+ frames. That is too long for the current `max_age=3` coasting, but within reach of motion-based fragment linking inside a scene.
+
+### What this means for the contribution
+- **Realistic target: an offline/online fragment re-linking stage worth up to ~+2.6 AMOTA**, if it gets the joins right without the extra interpolation FP. It is a concrete, CPU-only, measurable method, for example tracklet-to-tracklet association with motion extrapolation over 3–10 frames, plus a learned or geometric join score.
+- **(Superseded by section 9: detaching boxes gives nothing.)** Second lever worth measuring before building anything: detaching low-confidence or unsupported boxes from tracks (track "hygiene"). The oracle suggests that is where most of the remaining points sit.
+- **Suggested next CPU check (not run yet):** a DETACH arm that keeps BASE IDs and moves only boxes with no GT owner into separate IDs, with no identity information at all. Also try MERGE + DETACH. This would confirm how much of the ~6 points is box purity, and give an upper bound for a hygiene step.
+
+**Update:** the DETACH check was run; see section 9.
+
+---
+
+## 9. DETACH check: is the rest of the ceiling box purity? (5 Dec, 14:25–14:40)
+
+- **Folder:** `/home/local/data/friday/deca_ped_detach_oracle_v1/`, containing `run.py`, `console.log`, `summary.json` and one folder per arm.
+- **Set-up:** same rules as section 8. An "unowned" box has no GT pedestrian within 2 m (Hungarian per sample); 6,001 of 28,084 boxes are unowned.
+  - **DETACH:** keep BASE IDs; move each track's unowned boxes to a separate ID (`u:` + BASE ID), as ORACLE_ID does. No identity information.
+  - **MERGE_DETACH** and **SPLIT_MERGE_DETACH:** the section 8 labels plus DETACH.
+  - **DROP:** delete unowned boxes. This is perfect false-positive removal, a detection-side reference rather than tracking.
+
+| Arm | AMOTA | AMOTP | Recall | MOTAR | MOTA | IDS | Frag | TP | FP | FN |
+|---|---|---|---|---|---|---|---|---|---|---|
+| BASE | 0.7946 | 0.466 | 0.828 | 0.844 | 0.683 | 457 | 130 | 20,585 | 3,217 | 4,381 |
+| MERGE (sec. 8) | 0.8203 | 0.382 | 0.871 | 0.800 | 0.686 | 364 | 76 | 21,783 | 4,349 | 3,276 |
+| SPLIT_MERGE (sec. 8) | 0.8169 | 0.358 | 0.850 | 0.808 | 0.677 | 292 | 70 | 21,309 | 4,091 | 3,822 |
+| **DETACH** | **0.7942** | 0.466 | 0.788 | 0.885 | 0.680 | 486 | 137 | 19,551 | 2,257 | 5,386 |
+| MERGE_DETACH | 0.7999 | 0.428 | 0.810 | 0.850 | 0.676 | 381 | 99 | 20,208 | 3,033 | 4,834 |
+| SPLIT_MERGE_DETACH | 0.8108 | 0.352 | 0.830 | 0.818 | 0.667 | 383 | 76 | 20,725 | 3,770 | 4,315 |
+| DROP (detection reference) | 0.8366 | 0.463 | 0.894 | 0.941 | 0.811 | 799 | 242 | 21,924 | 1,301 | 2,700 |
+| ORACLE_ID (sec. 6) | 0.8797 | 0.289 | 0.870 | 0.876 | 0.761 | 36 | 49 | 22,082 | 2,738 | 3,305 |
+
+### Reading it
+- **The box-purity hypothesis from section 8 is wrong.** DETACH changes AMOTA by −0.04, and adding it to MERGE or SPLIT_MERGE makes them slightly worse. Detached unowned boxes still count against precision as their own short tracks, and the tracks they leave lose the interpolation that bridged them. So the ~6 missing points are not about which boxes belong in a track.
+- **Perfect false-positive removal (DROP) is worth +4.2**, but that is a detection-side gain, outside a tracking contribution.
+- **Where the rest really is (follow-up analysis of the label files, no extra evaluation):** SPLIT_MERGE_DETACH gives every owned box the same owner as ORACLE_ID, yet still leaves **615 of 1,611 GT pedestrians in 2 or more pieces** (692 extra labels; 10,052 owned boxes in those people). ORACLE_ID has exactly one label per person.
+  - **412 people: pieces interleave in time.** Another person's track briefly takes this person's detection and then returns. These are short swaps between neighbours: 665 track pairs, 1,462 boxes, and in all but 1 case the short track mostly belongs to someone else. Segment relabelling cannot fix them because the pieces overlap in time; only a different frame-to-frame link choice can.
+  - **203 people: pieces are disjoint, but the merge rule refused to chain them** because a track's span is stretched by its unowned boxes. This is a limitation of my merge rule, so **MERGE's +2.6 in section 8 is a slight underestimate** of what fragment re-linking could give.
+
+### What this means for the contribution
+- **Corrected decomposition of the 8.5-point gap (79.5 → 88.0):**
+  - ~2.6+ from re-linking fragments (section 8).
+  - Almost nothing from detaching boxes.
+  - The remainder from **short neighbour swaps fixed at box level**. These are the contested decisions where geometry is right about 89–90% of the time (section 7) and every local cue so far has failed.
+- **Fragment re-linking is still the clean, buildable target.**
+- **The swap part is large but hard.** Local per-frame cues have failed repeatedly (sections 2, 7). The only untried angle is to use *future* frames: an A→B→A excursion is easy to see once A's track comes back. A lagged/offline "excursion repair" that re-assigns a swapped stretch when both tracks continue would test this directly. It can be measured on CPU, first as an oracle-free heuristic on DEV49/val.
+
+**Update:** the look-ahead swap repair was tested; see section 10.
+
+---
+
+## 10. Look-ahead swap repair, no GT used (5 Dec, 14:46–15:15)
+
+- **Folder:** `/home/local/data/friday/deca_ped_swap_repair_v1/`, containing `run.py`, `console.log`, `summary.json` and one folder per arm.
+- **Method:** applied offline to BASE pedestrian tracks (greedy tracker, nuScenes val). It uses no GT.
+  - **Candidates:** every pair of tracks that are alive at the same time and come within 3 m of each other.
+  - **Exchange:** swap their boxes over a window of frames [s, e]. The window is up to L frames, or the whole rest of the track (L = 0 means only the whole-rest option).
+  - **Score:** the summed constant-velocity residual of both tracks, ‖p_j − p_i − ½(v_i+v_j)·Δt‖ over consecutive boxes. This uses frames after the window, so it looks ahead.
+  - **Acceptance:** the best exchange is accepted if it lowers the score by more than τ m. Repeat greedily per scene.
+- **Choosing settings without tuning on test:** a 12-setting grid (L ∈ {0, 4, 8} × τ ∈ {0.25, 0.5, 1, 2} m) is scored only by GT-owner switches (consecutive owned boxes in one track with different owners) plus extra pieces per person. Settings are chosen on **even** scenes; **odd** scenes are held out.
+- **Note:** this workspace has a **50 GB memory limit**. Two of six parallel devkit evaluations were OOM-killed and re-run, so run at most 4 evaluations at once.
+
+GT-owner diagnostics (lower is better). Rows with τ = 1 or 2 m make 0–5 exchanges and change nothing:
+
+| Setting | Exchanges | Even: switches / extra pieces | Odd (held out): switches / extra pieces |
+|---|---|---|---|
+| BASE | 0 | 470 / 795 | 463 / 803 |
+| L0, τ 0.25 | 288 | 398 / 740 | 406 / 749 |
+| L4, τ 0.25 | 311 | 384 / 732 | 393 / 747 |
+| **L8, τ 0.25 (chosen on even)** | 311 | **381 / 729** | **395 / 749** |
+| L8, τ 0.5 | 135 | 425 / 764 | 433 / 775 |
+
+nuScenes devkit, full val, pedestrian:
+
+| Arm | AMOTA | AMOTP | Recall | MOTAR | MOTA | IDS | Frag | TP | FP | FN |
+|---|---|---|---|---|---|---|---|---|---|---|
+| BASE | 0.7946 | 0.466 | 0.828 | 0.844 | 0.683 | 457 | 130 | 20,585 | 3,217 | 4,381 |
+| L0, τ 0.25 | 0.7953 | 0.454 | 0.829 | 0.848 | 0.688 | 455 | 142 | 20,618 | 3,130 | 4,350 |
+| L4, τ 0.25 | 0.7955 | 0.452 | 0.829 | 0.848 | 0.688 | 454 | 138 | 20,622 | 3,137 | 4,347 |
+| **L8, τ 0.25 (chosen)** | **0.7957** | 0.452 | 0.829 | 0.848 | 0.688 | 445 | 137 | 20,621 | 3,142 | 4,357 |
+| L8, τ 0.5 | 0.7948 | 0.458 | 0.826 | 0.845 | 0.684 | 441 | 130 | 20,566 | 3,181 | 4,416 |
+| L8, τ 1 / τ 2 | 0.7946 | 0.466 | 0.828 | 0.844 | 0.683 | 458 / 457 | 130 | 20,588 / 20,585 | 3,217 | 4,377 / 4,381 |
+| MERGE oracle (sec. 8) | 0.8203 | 0.382 | 0.871 | 0.800 | 0.686 | 364 | 76 | 21,783 | 4,349 | 3,276 |
+| ORACLE_ID (sec. 6) | 0.8797 | 0.289 | 0.870 | 0.876 | 0.761 | 36 | 49 | 22,082 | 2,738 | 3,305 |
+
+### Reading it
+- **The repair works mechanically and generalises.** With no labels, it removes **19% of owner switches on even scenes and 15% on held-out odd scenes** (463 → 395). It also removes 7% of the extra pieces (803 → 749 held out). So look-ahead motion consistency does find real swaps that online geometry misses.
+- **But AMOTA barely moves: +0.11 at best** (79.46 → 79.57). That is within run-to-run noise (no bootstrap was done for this). Devkit IDS falls only 457 → 445, although owner switches fall by about 157.
+  - My proxy is not what the devkit rewards. The devkit counts IDS on its own matching at the best-MOTA score threshold, and many repaired swaps probably involve low-score boxes or don't change its matches.
+  - MOTAR and FP improve slightly (FP 3,217 → 3,142), consistent with smoother tracks.
+- **This revises section 9's reading.** Fixing swaps *on their own* is not where ORACLE_ID's extra ~6 points come from. The likelier explanation: the oracle's value comes from **one long track per person**. That is what the devkit's track-score averaging and gap interpolation reward. Swaps matter mainly because they **block merges**, splitting a person's track into pieces that overlap in time.
+
+### Status of the contribution search
+- **Look-ahead swap repair alone is not a contribution** (+0.1 AMOTA). It may still help as a pre-step for fragment linking.
+- **Suggested next CPU check (~15 min):** apply the section 8 MERGE oracle **after** this repair (real repair, oracle merge). If it clearly beats MERGE alone (82.0), swaps are blocking merges, and repair + fragment linking together is the method to build. If it doesn't, fragment re-linking (+2.6 upper bound) is the target on its own.
+
+**Update:** the repair + merge check was run; see section 11.
+
+---
+
+## 11. Repair + merge oracle: does swap repair unblock merges? (5 Dec, 15:20–15:34)
+
+- **Folder:** `/home/local/data/friday/deca_ped_repair_merge_oracle_v1/`, containing `run.py`, `console_L8.log`, `console_L4.log` and one folder per arm.
+- **Set-up:** the section 8 MERGE oracle (same GT matching and chaining rule), applied to the section 10 repaired tracks instead of BASE. The repair itself uses no GT. Both repaired configs have 4,370 tracks.
+
+| Arm | Merge joins | AMOTA | AMOTP | Recall | MOTAR | MOTA | IDS | Frag | TP | FP | FN |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| BASE | — | 0.7946 | 0.466 | 0.828 | 0.844 | 0.683 | 457 | 130 | 20,585 | 3,217 | 4,381 |
+| MERGE on BASE (sec. 8) | 341 | **0.8203** | 0.382 | 0.871 | 0.800 | 0.686 | 364 | 76 | 21,783 | 4,349 | 3,276 |
+| Repair L8 τ 0.25 + MERGE | 350 | **0.8198** | 0.370 | 0.807 | 0.859 | 0.684 | 258 | 81 | 20,258 | 2,860 | 4,907 |
+| Repair L4 τ 0.25 + MERGE | 351 | **0.8196** | 0.370 | 0.872 | 0.798 | 0.685 | 345 | 74 | 21,818 | 4,401 | 3,260 |
+| ORACLE_ID (sec. 6) | — | 0.8797 | 0.289 | 0.870 | 0.876 | 0.761 | 36 | 49 | 22,082 | 2,738 | 3,305 |
+
+(The L8 row reports recall, MOTA and the counts at a different best-MOTA score threshold, so its TP/FN/FP aren't comparable row-by-row. AMOTA averages over thresholds and is comparable.)
+
+### Reading it
+- **No: swap repair does not unblock merges.** Repair + MERGE gives 82.0, the same as MERGE alone (82.03). It makes only 9–10 extra joins out of about 350. The section 10 hypothesis that swaps mainly matter by blocking merges is refuted.
+- **What is now established (sections 6–11):**
+  - **Fragment re-linking is the only reachable source of AMOTA gain found:** up to +2.6 with a perfect join decision. This is a slight underestimate, because of the span rule (section 9).
+  - These had no measurable effect: neighbour-swap fixes (online or look-ahead), detaching stray boxes, and empty-frame or expiry changes.
+  - The remaining ~6 points of ORACLE_ID come only from per-box relabelling to GT identities, applied everywhere at once. None of the segment-level or motion-based operations tried reaches it, so it should not be cited as achievable association headroom.
+
+### What this means for the contribution
+- **(Superseded by section 12: the re-linking gain is mostly a recall-level step effect.)** The target to build: a fragment re-linking stage for the pedestrian tracker, on top of the published greedy tracker.
+  - Most joins (72%) need to bridge 3–10 frames (1.5–5 s), beyond `max_age=3`.
+  - The upper bound is +2.6 AMOTA. A realistic method might keep half of that.
+  - It must avoid the extra interpolation FP that the oracle merge creates: MOTAR falls 0.844 → 0.800 under MERGE.
+- **First step (CPU):** a non-oracle tracklet linker on BASE. Score candidate joins (end of track X → start of track Y, gap 1–10 frames, same scene) with a constant-velocity extrapolation distance plus a gap penalty, then pick joins by Hungarian assignment. Tune on even scenes and report on odd and full val, as in section 10. Its distance from 82.0 shows how much of the +2.6 is realistic.
+
+**Update:** the fragment linker was run, and it changes how sections 6–11 should be read; see section 12.
+
+---
+
+## 12. Fragment linker (no GT), and what AMOTA actually rewards (5 Dec, 15:39–16:24)
+
+- **Update (10 Dec):** section 15 shows that all of this gain arrives through the devkit's interpolation of the joined gaps (temporal infilling). With prediction interpolation off, the linker is worth −0.09.
+
+- **Folder:** `/home/local/data/friday/deca_ped_fragment_linker_v1/`, containing `run.py`, `console.log`, `summary.json`, one folder per config, `BASE/{even,odd,all}` and `MERGE_ORACLE/{even,odd}`.
+- **Method:** offline post-processing of BASE pedestrian tracks (greedy tracker, nuScenes val). It uses no GT.
+  - **Candidates:** for track X ending and track Y starting later in the same scene, with gap g = 0…GMAX empty frames.
+  - **Miss distance:** d = ‖p_Y,first − (p_X,last + ½(v_X+v_Y)·Δt)‖.
+  - **Admissible** if d ≤ DELTA·√(1+g). Hungarian per scene (one successor and one predecessor per track), then chains get one ID. Boxes and scores are unchanged.
+- **Grid:** GMAX ∈ {3, 6, 10} × DELTA ∈ {0.5, 1, 1.5, 2} m.
+- **Selection:** by devkit AMOTA on **even** scenes only. The devkit is restricted to a scene subset by filtering `tracks_gt`/`tracks_pred` after loading. Results are reported on **odd** scenes (held out) and on full val. Sanity check: BASE through this path on full val gives 0.7946, identical to section 6.
+- **Join precision**, checked with GT owners (majority owner of each track). Only tracks with a GT owner on both sides count; "other" means one side has no owner.
+
+| Config | Joins | Same person | Different person | Other | Even AMOTA |
+|---|---|---|---|---|---|
+| G3, D 0.5 | 174 | 65 | 27 | 82 | 0.8239 |
+| G3, D 1 | 339 | 97 | 76 | 166 | 0.8232 |
+| G6, D 0.5 | 428 | 141 | 63 | 224 | 0.8184 |
+| **G6, D 1 (chosen)** | 666 | 180 | 137 | 349 | **0.8317** |
+| G6, D 1.5 | 805 | 189 | 172 | 444 | 0.8294 |
+| G10, D 0.5 | 548 | 167 | 91 | 290 | 0.8119 |
+| G10, D 1 | 798 | 203 | 156 | 439 | 0.8218 |
+| G10, D 2 | 1,013 | 210 | 198 | 605 | 0.8173 |
+| (BASE, even) | — | — | — | — | 0.8096 |
+| (MERGE oracle, sec. 8: all correct) | 341 | 341 | 0 | — | — |
+
+All 12 configs beat BASE on even scenes, from +0.2 to +2.2.
+
+The devkit's AMOTA is the mean of MOTAR over 40 recall levels, and a level the tracker cannot reach counts as **0**. "Levels" below is the number of reachable levels; "quality" is the mean MOTAR over those levels. AMOTA ≈ levels × quality / 40.
+
+| Run | Subset | AMOTA | Levels | Quality | AMOTP | Recall | MOTAR | IDS | TP | FP | FN |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| BASE | even | 0.8096 | 34 | 0.952 | 0.460 | 0.851 | 0.866 | 230 | 10,834 | 1,453 | 1,931 |
+| Linker G6 D1 | even | 0.8317 | 36 | 0.924 | 0.383 | 0.835 | 0.857 | 147 | 10,698 | 1,528 | 2,150 |
+| MERGE oracle | even | 0.8303 | 36 | 0.923 | 0.377 | 0.871 | 0.828 | 181 | 11,137 | 1,919 | 1,677 |
+| BASE | odd (held out) | 0.7621 | 33 | 0.924 | 0.514 | 0.757 | 0.875 | 169 | 9,237 | 1,157 | 3,022 |
+| **Linker G6 D1** | odd (held out) | **0.7867** | 35 | 0.899 | 0.434 | 0.782 | 0.842 | 130 | 9,586 | 1,518 | 2,712 |
+| MERGE oracle | odd | 0.7945 | 35 | 0.908 | 0.431 | 0.804 | 0.839 | 144 | 9,848 | 1,589 | 2,436 |
+| BASE | full val | 0.7946 | 34 | 0.935 | 0.466 | 0.828 | 0.844 | 457 | 20,585 | 3,217 | 4,381 |
+| **Linker G6 D1** | full val | **0.8014** | 35 | 0.916 | 0.430 | 0.807 | 0.849 | 279 | 20,247 | 3,067 | 4,897 |
+| MERGE oracle | full val | 0.8203 | 36 | 0.912 | 0.382 | 0.871 | 0.800 | 364 | 21,783 | 4,349 | 3,276 |
+| ORACLE_ID (sec. 6) | full val | 0.8797 | 37 | 0.951 | 0.289 | 0.870 | 0.876 | 36 | 22,082 | 2,738 | 3,305 |
+| DROP (sec. 9) | full val | 0.8366 | 34 | 0.984 | 0.463 | 0.894 | 0.941 | 799 | 21,924 | 1,301 | 2,700 |
+
+### Reading it
+- **On the face of it the linker works:** +2.2 AMOTA on even scenes, **+2.5 on the held-out odd scenes**, and AMOTP improves by 0.08 on both halves. On full val, however, it gives only **+0.7** (79.46 → 80.14).
+- **Why the halves and the full set disagree:** every AMOTA gain in this work comes in steps of reachable recall levels.
+  - The linker's joins let the devkit interpolate boxes across the gaps, which raises the highest reachable recall. On full val that is 0.862 → 0.885, **one more level, worth about +2.3** at that level's MOTAR.
+  - At the same time **quality falls at every level** (0.935 → 0.916; more FP per recall), **about −1.7**.
+  - Net +0.7. The even and odd halves each happen to gain 2 levels, so their gains look 3–4× larger. The size of the gain depends on where the recall-level boundaries fall, so it is fragile.
+- **The perfect MERGE oracle behaves the same way:** 34 → 36 levels with *lower* quality (0.935 → 0.912). A linker that is only about 55% precise on owned joins (180 same vs 137 different) matches or beats the oracle on even scenes (0.8317 vs 0.8303). AMOTA is rewarding reachable recall from interpolation, not correct identity.
+- **Re-reading the ceiling (section 6) this way:** ORACLE_ID goes from 34 to 37 levels (worth about +7.0 at BASE quality) and improves quality 0.935 → 0.951 (about +1.5). **Roughly 7 of the 8.5 "association" points are recall reachability**, which comes from interpolating along longer tracks. Only about 1.5 points are better tracking quality per operating point.
+
+### What this means for the contribution
+- **A no-GT fragment linker is a real but small and fragile AMOTA gain:** +0.7 on full val, +2.5 on held-out scenes, driven by crossing recall-level boundaries. It lowers MOTAR quality, and about 45% of its joins between owned tracks are wrong. **It is not strong enough as the paper's tracking contribution**, and the size of the effect would be hard to defend to a reviewer.
+- **The result that could be worth reporting is the analysis itself.** Sections 6–12 show that, for pedestrians with this detector:
+  1. local association choices (switches) are not where AMOTA headroom lies (sections 2, 3, 10, 11);
+  2. most of the identity-oracle ceiling is recall reachability through the devkit's gap interpolation (section 12);
+  3. a naive linker captures part of it while making tracks worse at each operating point.
+
+  This is a measurement and diagnosis contribution, not a method. Present it with MOTAR/quality-per-level alongside AMOTA.
+- **If a method contribution is required,** the evidence points to the **detection/score side**, not association. DROP (perfect FP removal) keeps BASE's 34 levels but raises quality from 0.935 to 0.984. A track-level rescoring that pushes FP tracks below TP tracks (using track length, score history, motion consistency) improves quality at *every* recall level, which AMOTA rewards without step effects. Section 11's claim that "fragment re-linking is the only reachable source" is superseded by this.
+- **Suggested next CPU check:** an oracle **track rescoring** (set each track's score to 1 if its majority owner exists, else 0, keeping IDs and boxes) to measure that ceiling. Then a no-GT version (a track score from length, mean/max detection score and motion residual), selected on even scenes and reported on odd and full val.
+
+**Update:** the track rescoring check was run; see section 13.
+
+---
+
+## 13. Track rescoring: oracle ceiling and no-GT versions (5 Dec, 16:42–17:09)
+
+- **Folder:** `/home/local/data/friday/deca_ped_track_rescore_v1/`, containing `run.py`, `console.log`, `summary.json` and one folder per arm.
+- **Set-up:** every arm keeps BASE's boxes and IDs (greedy tracker, nuScenes val, pedestrian) and changes only each track's score. The devkit replaces every box score by its track's mean before thresholding anyway.
+  - **A track is "real"** if ≥ 50% of its boxes have a GT pedestrian within 2 m (Hungarian per sample). 2,462 of 4,370 tracks are real; they hold 23,416 of 28,084 boxes.
+  - **ORACLE_RESCORE:** real tracks get 0.5 + 0.5·mean score, others 0.5·mean score. Every real track ranks above every false one, and the original order is kept within each group.
+  - **HEUR_k (no GT, no training):** mean score × (1 − e^(−n/k)), where n is the number of boxes in the track. k ∈ {1, 2, 4, 8}, chosen on **even** scenes by AMOTA.
+  - **LOGREG:** features [log n, mean / max / std score, constant-velocity residual, speed, range from the scene centre]. Trained on **even** scenes with the "real" label. This uses val GT for training, so for the paper it should be trained on train-split tracks. **Odd** scenes are held out.
+- **Ranking quality** (ROC-AUC for real vs false tracks):
+
+| Score | AUC even | AUC odd (held out) |
+|---|---|---|
+| Mean detection score (what the devkit uses) | 0.863 | 0.847 |
+| HEUR k = 2 | 0.895 | 0.868 |
+| HEUR k = 8 (chosen) | 0.896 | 0.862 |
+| LOGREG | 0.903 (train) | 0.866 |
+
+LOGREG weights, standardised: log n +1.06, mean score +0.87, speed +0.30, std score +0.26, range −0.09, motion residual −0.08, max score +0.03.
+
+| Run | Subset | AMOTA | Levels | Quality | AMOTP | Recall | MOTAR | MOTA | IDS | TP | FP | FN |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| BASE | full val | 0.7946 | 34 | 0.935 | 0.466 | 0.828 | 0.844 | 0.683 | 457 | 20,585 | 3,217 | 4,381 |
+| **ORACLE_RESCORE** | full val | **0.8214** | 34 | **0.966** | 0.465 | 0.874 | 0.908 | 0.772 | 588 | 21,624 | 1,992 | 3,211 |
+| BASE | even | 0.8096 | 34 | 0.952 | 0.460 | 0.851 | 0.866 | 0.722 | 230 | 10,834 | 1,453 | 1,931 |
+| HEUR k = 1 | even | 0.8118 | 34 | 0.955 | 0.460 | 0.851 | 0.876 | 0.730 | 217 | 10,840 | 1,350 | 1,938 |
+| HEUR k = 2 | even | 0.8148 | 34 | 0.959 | 0.460 | 0.850 | 0.881 | 0.735 | 206 | 10,839 | 1,292 | 1,950 |
+| HEUR k = 4 | even | 0.8174 | 34 | 0.962 | 0.458 | 0.847 | 0.884 | 0.736 | 188 | 10,823 | 1,258 | 1,984 |
+| **HEUR k = 8 (chosen)** | even | 0.8192 | 34 | 0.964 | 0.459 | 0.846 | 0.885 | 0.737 | 174 | 10,819 | 1,243 | 2,002 |
+| BASE | odd (held out) | 0.7621 | 33 | 0.924 | 0.514 | 0.757 | 0.875 | 0.650 | 169 | 9,237 | 1,157 | 3,022 |
+| HEUR k = 8 | odd (held out) | **0.7598** | 33 | 0.921 | 0.520 | 0.820 | 0.795 | 0.640 | 192 | 10,001 | 2,051 | 2,235 |
+| LOGREG | odd (held out) | **0.7625** | 33 | 0.924 | 0.523 | 0.777 | 0.839 | 0.641 | 158 | 9,495 | 1,533 | 2,775 |
+| HEUR k = 8 | full val | 0.7989 | 34 | 0.940 | 0.468 | 0.844 | 0.835 | 0.692 | 397 | 21,068 | 3,478 | 3,958 |
+| LOGREG | full val (includes training scenes) | 0.7992 | 34 | 0.940 | 0.470 | 0.801 | 0.870 | 0.686 | 330 | 20,043 | 2,613 | 5,050 |
+
+### Reading it
+- **The rescoring ceiling is +2.7 AMOTA (79.5 → 82.1), and it is a genuine quality gain:** the same 34 recall levels, with quality 0.935 → 0.966 at every level. It has no step effect. It is the same size as the MERGE oracle (82.0), but MERGE got there by reaching more recall levels while lowering quality.
+- **No-GT rescoring does not generalise.** On the selection half (even) the heuristic gains +1.0. On the held-out odd half it gives −0.2 (heuristic) and +0.04 (LOGREG). On full val it gives +0.4 and +0.5, half of which is the selection/training half.
+- **Why:** the devkit's own track score (mean detection score) already separates real from false tracks with AUC 0.85. Track length, score spread and motion features raise this only to about 0.87 on held-out scenes, which is not enough to move AMOTA. Track length is the strongest extra cue (weight 1.06), and it is already partly captured through `max_age` and the tracker's birth rules.
+- **Caveat:** LOGREG was trained on only about 75 even val scenes. A larger train-split set might generalise a bit better, but the held-out AUC gap (0.847 → 0.866) gives little reason to expect a large gain.
+
+### Where the tracking contribution stands (sections 2–13)
+- **Every method tried on the released pedestrian tracker gives < +1 AMOTA on held-out data:** B1R variants, `max_age`, local cues (learned and hand-made), look-ahead swap repair, a fragment linker and track rescoring.
+- **The oracle analysis is consistent and defensible:**
+  1. The 8.5-point identity-oracle ceiling is about 7 points of recall reachability (devkit gap interpolation along longer tracks) and about 1.5 of per-level quality (section 12).
+  2. Switch fixes don't move AMOTA (sections 10, 11).
+  3. Perfect track rescoring is worth +2.7 at the same recall reach, but the available track-level cues capture almost none of it, because the detector's mean score already ranks tracks well (AUC 0.85).
+- **Recommendation:**
+  - The defensible "genuine contribution" for the tracking part is this **measured decomposition of pedestrian tracking headroom** under the nuScenes protocol: recall reachability against quality, oracle bounds, and held-out tests of cheap fixes. Present it with levels/quality next to AMOTA. It explains why simple association changes (including the ones tried here) don't help, and where gains would have to come from.
+  - A method gain would most likely need **better detection scores** for pedestrians (calibration or a second-stage track classifier trained on the train split with richer features, such as PCP-MV's BEV or camera features at the track level). That is a larger piece of work and possibly GPU work, which would need its own approval.
+
+**Update:** the bootstrap for the practical methods was run; see section 14.
+
+---
+
+## 14. Paired scene bootstrap for the practical methods (5 Dec, 18:55–19:18)
+
+- **Folder:** `/home/local/data/friday/deca_ped_practical_bootstrap_v1/`, containing `run.py`, `console.log`, `summary.json` and `<ARM>/per_scene.json`.
+- **Method:** an exact per-scene decomposition of the devkit's pedestrian AMOTA.
+  - **Per-scene tables:** for each scene it stores the GT count, the matched-prediction scores at no threshold (which the devkit uses to set the 40 recall thresholds), and (matches, misses, switches, FP) at every distinct track score.
+  - **Each resample** pools these over the drawn scenes with multiplicity, recomputes the thresholds exactly as `TrackingEvaluation.compute_thresholds` does, and sums the counts to get MOTAR and AMOTA.
+  - **Validation:** with no resampling, it reproduces the official full-val AMOTA of all 5 arms to 4 decimals. The odd-subset point values also match section 12/13's subset evals.
+- **Resamples:** 10,000, seed 20261204, paired across methods.
+  - **FULL** resamples all 150 val scenes.
+  - **ODD** resamples only the held-out odd scenes. Settings were chosen and LOGREG was trained on even scenes.
+  - p is the one-sided fraction of resamples with Δ ≤ 0.
+
+| Method | Subset | BASE | Method | Δ AMOTA | 95% CI | p(Δ ≤ 0) | Δ recall levels across resamples |
+|---|---|---|---|---|---|---|---|
+| Swap repair | full val | 79.46 | 79.57 | +0.10 | [−0.03, +1.82] | 0.080 | 0: 95.4%, +1: 4.5%, −1: 0.1% |
+| Fragment linker | full val | 79.46 | 80.14 | +0.67 | [+0.13, +2.85] | 0.011 | +1: 52.4%, +2: 47.5% |
+| Length-weighted rescoring | full val | 79.46 | 79.89 | +0.42 | [−0.17, +0.86] | 0.074 | 0: 100% |
+| Logistic rescoring | full val (includes its training scenes) | 79.46 | 79.92 | +0.46 | [+0.03, +0.83] | 0.017 | 0: 100% |
+| Swap repair | odd (held out) | 76.21 | 76.24 | +0.04 | [−0.19, +1.69] | 0.345 | 0: 95.4%, +1: 3.6%, −1: 1.0% |
+| **Fragment linker** | odd (held out) | 76.21 | 78.67 | **+2.46** | **[+0.26, +4.51]** | **0.007** | +1: 27.2%, +2: 66.2%, +3: 6.5% |
+| Length-weighted rescoring | odd (held out) | 76.21 | 75.98 | −0.23 | [−1.15, +0.60] | 0.621 | 0: 100% |
+| Logistic rescoring | odd (held out) | 76.21 | 76.25 | +0.04 | [−0.45, +0.85] | 0.381 | 0: 100% |
+
+### Reading it
+- **The fragment linker's gain is real in sign and lumpy in size.** On every resample it reaches at least one more recall level (one resample in 10,000 on full val reached none), so it is significant on full val (p = 0.011) and on held-out scenes (p = 0.007).
+  - The size depends on whether a resample crosses one level boundary or two. That gives a bimodal distribution and a wide CI: [+0.13, +2.85] on full val. The full-val point value (+0.67) sits near the bottom because full val happens to cross only one.
+  - This refines section 12. The linker *reliably* buys reach, but how much AMOTA that is worth is not stable. Quality still falls (section 12).
+- **The rescoring methods give no held-out gain.** The odd-scene CIs include 0 for both. Logistic rescoring's full-val CI excludes 0 only because full val includes its training scenes.
+- **Swap repair is null.** Its upper CI tail (+1.8) comes from the roughly 4% of resamples where it happens to cross a recall level.
+- **What this means for the paper draft:** Table 2 should carry these CIs. The "single runs, no bootstrap" limitation is resolved for the practical methods; oracles remain single runs. The draft's description of the linker should say its gain is significant but bimodal in size, driven by reach.
+
+## 15. Where the fragment linker's gain comes from: interpolation, scores or identity (9 Dec 23:44 – 10 Dec 00:12)
+
+- **Folder:** `/home/local/data/friday/deca_ped_interp_mechanism_v1/`, containing `run.py`, `run.log`, `summary.log`, `summary.json` and one folder per arm (`<ARM>/{all,odd}/` with devkit metrics and `boxes.json`).
+- **Question:** step 1 of the publication plan. When building predicted tracks, the devkit does two things that change when tracks are joined:
+  - it replaces every box score with the mean score of its track (*score averaging*);
+  - it linearly interpolates a box into every frame a track skips (*interpolation*).
+
+  So the linker (section 12, G6_D1) changes identities, scores and boxes at once. Which one produces its gain?
+- **Method:** a patched track loader that switches score averaging and interpolation on or off for predictions only. GT is built exactly as the devkit does, interpolation included. Boxes and raw scores are BASE's in every arm.
+  - **Scores:** `L` averages over the linked track (as the devkit does); `F` averages over the original BASE fragment.
+  - **Interpolation:** `I1` uses the devkit's prediction interpolation; `I0` turns it off.
+  - **Arms:** BASE_I1, BASE_I0, LINK_L_I1, LINK_L_I0, LINK_F_I1 and LINK_F_I0, on full val and on the odd (held-out) scenes.
+- **Validation:** BASE_I1 and LINK_L_I1 reproduce the official runs with identical TP, FP and ID counts. AMOTA differs by ≤1e-5 because averaging fragment means instead of raw scores rounds differently in floating point.
+- **Box counts:** at no score threshold, `boxes.json` also counts interpolated pedestrian boxes, those within 2 m of a GT pedestrian, and those covering a GT pedestrian that no original prediction is within 2 m of ("covers a miss").
+
+| Arm | Full val AMOTA | Levels | Quality | IDs | Odd AMOTA | Odd levels | Odd quality |
+|---|---|---|---|---|---|---|---|
+| BASE_I1 (official BASE) | 79.46 | 34 | 0.935 | 457 | 76.21 | 33 | 0.924 |
+| BASE_I0 | 75.46 | 32 | 0.943 | 787 | 72.32 | 31 | 0.933 |
+| LINK_L_I1 (official linker) | 80.14 | 35 | 0.916 | 279 | 78.67 | 35 | 0.899 |
+| LINK_L_I0 | 75.37 | 32 | 0.942 | 720 | 72.30 | 31 | 0.933 |
+| LINK_F_I1 | 80.64 | 35 | 0.922 | 414 | 79.00 | 35 | 0.903 |
+| LINK_F_I0 | 75.62 | 32 | 0.945 | 715 | 72.42 | 31 | 0.934 |
+
+**The linker's gain, split three ways** (exact; the parts sum to the total):
+
+| Part | How it is measured | Full val | Odd (held out) |
+|---|---|---|---|
+| Identity alone | LINK_F_I0 − BASE_I0 | +0.16 | +0.10 |
+| Score averaging across joined fragments | LINK_L_I0 − LINK_F_I0 | −0.25 | −0.12 |
+| Extra interpolation in the joined gaps | (LINK_L_I1 − LINK_L_I0) − (BASE_I1 − BASE_I0) | **+0.76** | **+2.48** |
+| **Total** | LINK_L_I1 − BASE_I1 | **+0.67** | **+2.46** |
+
+**Box level** (full val, no score threshold):
+
+| | Interpolated boxes | Within 2 m of a GT pedestrian | Cover a miss | Matches | Misses | FP | Switches |
+|---|---|---|---|---|---|---|---|
+| BASE_I1 | 2,223 | 1,839 | 706 | 22,107 | 2,593 | 7,466 | 723 |
+| LINK_L_I1 | 4,824 | 3,682 | 1,211 | 22,971 | 1,947 | 9,421 | 505 |
+| Change | +2,601 | +1,843 | +505 | +864 | −646 | +1,955 | −218 |
+
+### Reading it
+- **All of the linker's gain arrives through the devkit's interpolation of the joined gaps.** With prediction interpolation off, the linker is worth −0.09 on full val and −0.02 on odd scenes. The identity change alone is worth +0.10 to +0.16, and score averaging costs about as much.
+  - This explains section 12's "reach up, quality down" signature. The interpolated boxes reach recall levels that the original boxes cannot: reach rises by +2.34 (full) and +4.62 (odd).
+  - They also bring false positives: +1,955 at no threshold, from joins between different people or with false tracks (section 12: only 180 of 666 joins link the same person).
+- **The interpolation is real recovery, not only bookkeeping.**
+  - The linker's interpolated boxes cut misses by 646.
+  - They cover a GT pedestrian with no original prediction nearby in 505 more frames.
+  - 71% of the added boxes lie within 2 m of a pedestrian.
+- **Interpolation is already the biggest single term for the baseline.** It is worth +4.01 AMOTA for BASE itself (75.46 → 79.46), almost all of it reach (+4.72), because the devkit fills BASE's own internal gaps.
+  - So "reach", the dominant part of the headroom in sections 6–13, is largely about **filling frames where the detector missed a tracked pedestrian**.
+- **Score averaging works against joining.** A join mixes a fragment's score with its partner's. Without that, the same joins would give +1.18 (full) and +2.79 (odd).
+  - This is not achievable under the official devkit, which always averages per ID. But a method that decides which joins to make should account for it.
+- **Answer to step 1:** the linker's gain is a real temporal infilling effect under the official protocol, not an identity effect.
+  - It is legitimate, since interpolation is part of the devkit and a tracker may also output gap boxes itself.
+  - But it must be described as infilling. The paper should report AMOTA with prediction interpolation off alongside the official number, so the source of a gain is visible.
+- **What it means for step 3:** the method to build is learned **infilling**: deciding which gaps to fill, where the boxes go, and with what confidence.
+  - Current linking is noisy: of 2,601 added boxes, about 760 lie far from any pedestrian, and many near-GT ones duplicate frames that another track already covers.
+  - A learned stage on PCP-MV features that predicts boxes through occlusion, and only where nothing else covers the person, targets exactly the measured bottleneck. It should be evaluated with interpolation on and off.
+- **Caveats:**
+  - These are single runs with no bootstrap; section 14's CIs apply to the total only.
+  - LINK_F is a diagnostic, not a submittable method.
+  - "Cover a miss" uses a simple 2 m proximity rule, not the devkit's matching.
