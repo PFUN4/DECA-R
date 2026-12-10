@@ -12,7 +12,7 @@
 
 \title{PCP-MV tracking analysis: progress update}
 \author{DECA-R tracking analysis}
-\date{10 December 2026, 15:00 UTC}
+\date{10 December 2026, 16:00 UTC}
 
 \begin{document}
 \maketitle
@@ -69,8 +69,13 @@ same checks. Expected around 17:30 UTC.
 \subsection*{CPU (no approval needed)}
 \begin{enumerate}
 \item Finish A and B, and update the report.
-\item Read in full the closest prior work (SimpleTrack, Offline-Poly, nuScenes Revisited, Immortal Tracker), and run a
-citation search for any existing interpolation ablation.
+\item \textbf{Literature, revised for top venues and recent work} (done 16:00; see \texttt{LITERATURE.md} on GitHub).
+Recent methods report AMOTA gains without an interpolation control: GRAE-3DMOT (CVPR 2025), ADA-Track (CVPR 2024),
+JDT3D (ECCV 2024), 3DMOTFormer and DQTrack (ICCV 2023). Offline track completion is an explicit goal in DetZero and
+CTRL (ICCV 2023) and in Offline Tracking with Object Permanence (IV 2024). No top-venue work analyses what AMOTA
+rewards, so the gap is current.
+\item Apply the interpolation-off check to \textbf{3DMOTFormer (ICCV 2023)}. It has public code and runs on the
+CenterPoint detections we now have, but running its code needs permission for third-party code in the workspace.
 \item If A and B confirm the findings, draft an \textbf{analysis paper}: how nuScenes tracking gains arise, and what
 AMOTA, HOTA and IDF1 do and do not reward. Pedestrians would be a case study.
 \item Cross-check our HOTA/IDF1 port against TrackEval itself. This needs permission to run that library in the

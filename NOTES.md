@@ -1048,3 +1048,17 @@ Twelve web searches; claims come from abstracts and snippets, not full texts. Fu
   - Frame the paper as an analysis of how nuScenes tracking gains arise.
   - The most valuable next experiment: apply the diagnostics, especially interpolation off, to a published offline method or a second tracker.
 - **To verify before writing:** full texts of SimpleTrack, Offline-Poly, nuScenes Revisited and Immortal Tracker, plus a citation search for any existing interpolation ablation.
+
+## 21. Literature check, revised for top venues and recent work (10 Dec, ~16:00)
+
+The user asked that the literature mostly target top venues and recent work. DECA-R `LITERATURE.md` was rewritten accordingly (venue and year per paper; ✓ = confirmed on the proceedings page).
+
+- **Recent top-venue methods** (all report AMOTA gains, none with an interpolation control):
+  - GRAE-3DMOT (CVPR 2025), ADA-Track (CVPR 2024), JDT3D (ECCV 2024), 3DMOTFormer (ICCV 2023), DQTrack (ICCV 2023).
+  - Learning-free Poly-MOT / Fast-Poly (IROS 2023 / RA-L 2024, venues to verify).
+- **Offline track completion is an explicit top-venue goal:**
+  - DetZero and CTRL (both ICCV 2023) link fragments and fill gaps, but are evaluated by detection AP.
+  - Offline Tracking with Object Permanence (IEEE IV 2024, Liu and Caesar) re-identifies across occlusions and completes tracks: the closest method to ours.
+- **Evaluation:** HOTA (IJCV 2021) is the only top-venue metric work. Nothing recent at a top venue analyses what AMOTA rewards, ablates the devkit's interpolation, or splits AMOTA exactly. The gap is current.
+- **Next:** the most convincing experiment is the interpolation-off check on 3DMOTFormer (ICCV 2023). It has public code and runs on the CenterPoint detections we now have. Running it needs the user's permission for third-party code.
+- **Venue fit for an analysis paper:** RA-L, T-ITS, IV/ITSC, ICRA/IROS, or a CVPR/ICCV workshop. The main track needs several top-venue trackers analysed, plus a method.

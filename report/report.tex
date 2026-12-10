@@ -324,26 +324,29 @@ DetA ($-1.6$) and show no HOTA gain under I1, because 32 train scenes pick highe
 pedestrian and motorcycle tracks. The common-threshold comparison isolates the tracks themselves.
 \end{itemize}
 
-\section{Related work (preliminary)}\label{sec:related}
-\emph{From a first literature search (abstracts and snippets); full texts still to be checked.}
+\section{Related work (recent, top venues)}\label{sec:related}
+\emph{From abstracts and proceedings pages; full texts still to be read. Venues in brackets are confirmed on the
+proceedings page unless marked (v).}
 \begin{itemize}
-\item \textbf{nuScenes evaluation.} SimpleTrack (Pang et al., arXiv 2111.09621) notes that the devkit interpolates
-missing frames and replaces scores by track means. It argues that this rewards calibrated track scores and brings in
-future information. We did not find an interpolation on/off ablation or an exact AMOTA decomposition.
-\item \textbf{Fragmentation.} SimpleTrack and Immortal Tracker (arXiv 2111.13672) find that ID switches come
-mostly from premature track termination. Immortal Tracker shows this for 99.9\% of vehicle switches on Waymo.
-\item \textbf{Offline linking.} Offline-Poly (arXiv 2602.13772, learning-free, 77.6\% AMOTA on nuScenes test) and
-Batch3DMOT (arXiv 2203.10926) refine or link tracklets offline. Whether their gains survive without the devkit's
-interpolation is not reported.
-\item \textbf{Metrics.} InterTrack (arXiv 2208.08041) shows that nuScenes ID switches are unreliable and recommends HOTA;
-OptiPMB (arXiv 2503.12968) reports HOTA on nuScenes with 2\,m matching. AB3DMOT (arXiv 1907.03961) introduced the
-scaled AMOTA used by nuScenes.
-\item \textbf{Track confidence.} Score refinement (arXiv 2107.04327), SpOT (arXiv 2207.05856) and ShaSTA
-(arXiv 2211.03919) refine track confidences to remove false tracks, the lever we find for truck and trailer.
+\item \textbf{Recent 3D MOT methods} report AMOTA gains, none with an interpolation control:
+\begin{itemize}
+\item learned association: GRAE-3DMOT [CVPR 2025] and 3DMOTFormer [ICCV 2023];
+\item end-to-end camera tracking: ADA-Track [CVPR 2024], DQTrack [ICCV 2023] and PF-Track [CVPR 2023 (v)];
+\item LiDAR tracking-by-attention: JDT3D [ECCV 2024];
+\item strong learning-free trackers: Poly-MOT and Fast-Poly [IROS 2023, RA-L 2024 (v)].
 \end{itemize}
-\noindent\textbf{Apparently new} (not found): the exact reach/quality split with per-class oracles; the
-interpolation-off control showing that linking gains are gap-filling; the join-type analysis showing that joins
-between false tracks are invisible to AMOTA, HOTA and IDF1; and the per-class regime split.
+\item \textbf{Offline track completion is an explicit goal at top venues.} DetZero and CTRL [both ICCV 2023] link
+fragmented tracks and fill gaps, but are evaluated by detection AP. Offline Tracking with Object Permanence [IEEE IV
+2024] re-identifies across occlusions and completes tracks; it is the closest method to our linker. Offline-Poly
+[arXiv 2026] and SimpleTrack [ECCV-W 2022] are also relevant. SimpleTrack notes the devkit's interpolation but does not
+quantify it.
+\item \textbf{Metrics.} HOTA [IJCV 2021] splits detection and association. InterTrack [arXiv 2022] shows that
+nuScenes ID switches are unreliable. MCTrack [2024 (v)] adds motion metrics.
+\end{itemize}
+\noindent\textbf{Gap.} We found no recent top-venue work that analyses what AMOTA rewards, ablates the devkit's
+interpolation of predictions, splits AMOTA exactly into reach and quality, or shows that joins between false tracks are
+invisible to AMOTA, HOTA and IDF1. Applying these diagnostics to recent top-venue trackers (first 3DMOTFormer, which has
+public code and runs on CenterPoint detections) is the natural next step.
 
 \section{Discussion}
 \textbf{Candidate contributions.}
