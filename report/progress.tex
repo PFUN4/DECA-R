@@ -12,7 +12,7 @@
 
 \title{PCP-MV tracking analysis: progress update}
 \author{DECA-R tracking analysis}
-\date{10 December 2026, 14:30 UTC}
+\date{10 December 2026, 15:00 UTC}
 
 \begin{document}
 \maketitle
@@ -105,6 +105,33 @@ better gap boxes. It is likely small enough for Colab.
 \item \textbf{Test-server submission} of the final method, once one exists. This needs PCP-MV inference on the test
 split (GPU) and one official submission.
 \end{enumerate}
+
+\section{Assessment: is there a publishable contribution?}
+\textbf{Yes, but as an analysis paper, not as a new tracking method.}
+
+\smallskip\noindent\textbf{Publishable parts.}
+\begin{itemize}
+\item \emph{A new diagnostic:} an exact reach/quality split of AMOTA with ground-truth oracles per class. We found no
+published equivalent.
+\item \emph{A finding that changes how nuScenes results are read:} fragment linking raises AMOTA almost only through
+the devkit's gap interpolation. The gain is $\approx +1.0$ with it and $\approx +0.1$ without, with intervals, over 7
+classes. Offline methods such as Offline-Poly report gains without this control.
+\item \emph{A metric finding:} most ``wrong'' joins connect two false tracks, which AMOTA, HOTA and IDF1 all ignore.
+This is why a learned linker with twice the precision scores no better than a simple rule.
+\item \emph{Rigour:} train-only selection, 10{,}000-resample paired intervals, exact reproduction checks, public code.
+\end{itemize}
+
+\noindent\textbf{Still weak.}
+\begin{itemize}
+\item All of it is so far on one detector and one tracker; runs A and B test this. If the interpolation effect holds
+there, the paper is much stronger. If not, the claim narrows to PCP-MV.
+\item No method gain beyond $\approx +1$ AMOTA, which is not enough for a method paper.
+\item The literature check rests on abstracts, so the full papers may show overlap.
+\end{itemize}
+
+\noindent\textbf{Realistic target.} If A and B confirm the findings: an analysis paper for a workshop, a journal
+(e.g.\ IEEE T-ITS or RA-L), or an evaluation-focused conference track. Adding false-track suppression for truck and
+trailer (GPU work item 2; $+10$ to $+16$ AMOTA in the oracles) is the best route to a method contribution on top.
 
 \section{Risks and open points}
 \begin{itemize}
