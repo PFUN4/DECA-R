@@ -713,6 +713,8 @@ LOGREG weights, standardised: log n +1.06, mean score +0.87, speed +0.30, std sc
 
 ## 15. Where the fragment linker's gain comes from: interpolation, scores or identity (9 Dec 23:44 – 10 Dec 00:12)
 
+- **Update (10 Dec):** section 16 shows the same pattern for all seven classes: the identity headroom is reach (that is, gap-filling across fragments) in every class.
+
 - **Folder:** `/home/local/data/friday/deca_ped_interp_mechanism_v1/`, containing `run.py`, `run.log`, `summary.log`, `summary.json` and one folder per arm (`<ARM>/{all,odd}/` with devkit metrics and `boxes.json`).
 - **Question:** step 1 of the publication plan. When building predicted tracks, the devkit does two things that change when tracks are joined:
   - it replaces every box score with the mean score of its track (*score averaging*);
@@ -774,3 +776,64 @@ LOGREG weights, standardised: log n +1.06, mean score +0.87, speed +0.30, std sc
   - These are single runs with no bootstrap; section 14's CIs apply to the total only.
   - LINK_F is a diagnostic, not a submittable method.
   - "Cover a miss" uses a simple 2 m proximity rule, not the devkit's matching.
+
+## 16. Does the decomposition hold for all seven tracking classes? (10 Dec, 00:20–01:49)
+
+- **Folder:** `/home/local/data/friday/deca_allclass_decomposition_v1/`, containing `run.py`, `run.log`, `summary.json` and one folder per arm with its `tracking_result.json` and devkit metrics (all 7 classes).
+- **Question:** step 2 of the publication plan. Is "the headroom is mostly reach" a property of pedestrians, or of the tracker and metric?
+- **Method:**
+  - **BASE** is the released multi-class tracker output (`tools/nusc_tracking/res/tracking_result.json`). Its pedestrian boxes are identical to section 6's BASE, and its official metrics are used as they are.
+  - **Ownership** is per class: a box is owned by the GT object of the same class within 2 m (Hungarian per sample).
+  - **Four oracles**, built exactly as for pedestrians, each evaluated once with the official config over all 7 classes:
+    - ORACLE_ID (section 6)
+    - MERGE (section 8)
+    - DROP (section 9)
+    - ORACLE_RESCORE (section 13)
+  - **Split:** reach and quality per class, exact as before.
+- **Check:** the pedestrian rows reproduce the earlier pedestrian-only runs exactly (+8.51, +2.57, +4.20, +2.67).
+
+**ΔAMOTA = reach + quality, per class** (points; BASE levels of 40 and mean MOTAR in brackets):
+
+| Class | BASE | ORACLE_ID | MERGE | DROP | ORACLE_RESCORE |
+|---|---|---|---|---|---|
+| Car | 85.76 (36, 0.953) | +6.23 = +4.76 + 1.46 | +1.96 = +2.38 − 0.43 | +3.63 = 0 + 3.63 | +1.28 = 0 + 1.28 |
+| Pedestrian | 79.46 (34, 0.935) | +8.51 = +7.01 + 1.50 | +2.57 = +4.67 − 2.11 | +4.20 = 0 + 4.20 | +2.67 = 0 + 2.67 |
+| Bus | 82.83 (34, 0.974) | +2.39 = +4.87 − 2.48 | +1.08 = +2.44 − 1.35 | +1.67 = 0 + 1.67 | +1.22 = 0 + 1.22 |
+| Motorcycle | 76.91 (33, 0.932) | +10.31 = +6.99 + 3.32 | +3.63 = +2.33 + 1.30 | +3.39 = 0 + 3.39 | +2.11 = 0 + 2.11 |
+| Truck | 71.05 (33, 0.861) | +5.91 = +6.46 − 0.55 | +3.49 = +4.31 − 0.82 | +10.85 = 0 + 10.85 | +9.87 = 0 + 9.87 |
+| Bicycle | 64.89 (29, 0.895) | +6.64 = +4.48 + 2.16 | +2.54 = +2.24 + 0.30 | +4.79 = −2.24 + 7.03 | +4.97 = 0 + 4.97 |
+| Trailer | 48.84 (26, 0.752) | +4.90 = +7.51 − 2.62 | +0.18 = +3.76 − 3.58 | +15.78 = 0 + 15.78 | +14.10 = 0 + 14.10 |
+| **Mean of 7 (nuScenes AMOTA)** | **72.82** | **+6.41** (reach +6.01, quality +0.40) | **+2.21** (reach +3.16, quality −0.95) | **+6.33** (reach −0.32, quality +6.65) | **+5.17** (quality +5.17) |
+
+**Structure** (BASE tracks; a track is "real" if ≥ 50% of its boxes are owned):
+
+| Class | Boxes | Owned | Tracks | Real tracks | MERGE joins | BASE ID switches |
+|---|---|---|---|---|---|---|
+| Car | 71,907 | 53,462 (74%) | 10,594 | 4,118 (39%) | 342 | 312 |
+| Pedestrian | 28,084 | 22,083 (79%) | 4,370 | 2,462 (56%) | 341 | 457 |
+| Truck | 14,521 | 8,112 (56%) | 3,045 | 638 (21%) | 82 | 29 |
+| Trailer | 4,002 | 1,659 (41%) | 1,083 | 159 (15%) | 28 | 10 |
+| Bicycle | 3,372 | 1,451 (43%) | 1,330 | 154 (12%) | 13 | 1 |
+| Motorcycle | 2,607 | 1,666 (64%) | 728 | 136 (19%) | 10 | 27 |
+| Bus | 2,433 | 1,851 (76%) | 424 | 130 (31%) | 14 | 10 |
+
+### Reading it
+- **The identity headroom is reach in every class.** ORACLE_ID's reach term is +4.5 to +7.5 for all 7 classes, and its quality term is small or negative: averaged, +6.01 reach against +0.40 quality.
+  - So "the headroom is mostly reach" is a property of this tracker under AMOTA, not of pedestrians. That makes it a general finding.
+- **"Identity" headroom is not about ID switches.**
+  - Bicycle has 1 ID switch and motorcycle 27, yet ORACLE_ID is worth +6.64 and +10.31 for them.
+  - What the oracle fixes is fragmentation. Giving all of an object's boxes one ID makes the devkit interpolate across the gaps, which is the infilling effect of section 15.
+  - MERGE, which only joins disjoint fragments, gains reach in every class (+2.2 to +4.7).
+  - Conclusion: across classes, the association-side lever is **gap-filling across fragments**, as section 15 found for pedestrians.
+- **Two regimes.**
+  - **Reach-limited** (car, pedestrian, motorcycle, bus, bicycle): reach-side headroom from identity, and with it gap-filling, is about as large as or larger than the false-positive (quality) headroom.
+  - **Quality-limited** (truck, trailer): false tracks dominate. Only 21% and 15% of their tracks are real, and DROP and ORACLE_RESCORE are worth +10 to +16 points, two to three times their identity headroom.
+  - For these classes the lever is **false-track suppression and calibrated track scores**, a detection or scoring problem.
+- **What it means for the plan:**
+  - The step 3 method (learned gap-filling across fragments) is well-motivated for every class, not just pedestrians. Its ceiling here is roughly MERGE's reach (+2 to +5 points per class), short of ORACLE_ID's.
+  - A second, complementary contribution would be track-level false-positive suppression for the large-vehicle classes. Section 13 found practical re-scoring null for pedestrians, so that needs richer features, such as PCP-MV's own BEV features, trained on the train split.
+  - The reach/quality decomposition, plus the "prediction interpolation off" control of section 15, is a reusable diagnostic that holds across classes. It can be a contribution of the paper in its own right.
+- **Caveats:**
+  - Single runs, no intervals.
+  - DROP loses one recall level for bicycle (reach −2.24). Ownership uses a per-frame Hungarian assignment at 2 m, which is not exactly the devkit's ID-aware matching, so a few "unowned" boxes are devkit true positives.
+  - ID switches are the devkit's count at its best threshold.

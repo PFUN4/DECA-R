@@ -101,12 +101,48 @@ predictions only. The ground truth is built exactly as the devkit builds it.
 
 ## 4. All tracking classes
 
-*Running: this section is added when the all-class run (`tracking_analysis/deca_allclass_decomposition_v1`)
-finishes.*
+The same oracles for all seven nuScenes tracking classes. Ownership is per class. Each cell is ΔAMOTA = reach +
+quality, in points.
+
+| Class | BASE | ORACLE_ID | MERGE | DROP | ORACLE_RESCORE |
+|---|---|---|---|---|---|
+| Car | 85.76 | +6.23 = +4.76 + 1.46 | +1.96 = +2.38 − 0.43 | +3.63 = 0 + 3.63 | +1.28 = 0 + 1.28 |
+| Pedestrian | 79.46 | +8.51 = +7.01 + 1.50 | +2.57 = +4.67 − 2.11 | +4.20 = 0 + 4.20 | +2.67 = 0 + 2.67 |
+| Bus | 82.83 | +2.39 = +4.87 − 2.48 | +1.08 = +2.44 − 1.35 | +1.67 = 0 + 1.67 | +1.22 = 0 + 1.22 |
+| Motorcycle | 76.91 | +10.31 = +6.99 + 3.32 | +3.63 = +2.33 + 1.30 | +3.39 = 0 + 3.39 | +2.11 = 0 + 2.11 |
+| Truck | 71.05 | +5.91 = +6.46 − 0.55 | +3.49 = +4.31 − 0.82 | +10.85 = 0 + 10.85 | +9.87 = 0 + 9.87 |
+| Bicycle | 64.89 | +6.64 = +4.48 + 2.16 | +2.54 = +2.24 + 0.30 | +4.79 = −2.24 + 7.03 | +4.97 = 0 + 4.97 |
+| Trailer | 48.84 | +4.90 = +7.51 − 2.62 | +0.18 = +3.76 − 3.58 | +15.78 = 0 + 15.78 | +14.10 = 0 + 14.10 |
+| **Mean (nuScenes AMOTA)** | **72.82** | **+6.41** (reach +6.01) | **+2.21** (reach +3.16) | **+6.33** (quality +6.65) | **+5.17** (quality +5.17) |
+
+| Class | Tracks | Real tracks (≥ 50% of boxes owned) | ID switches (BASE) |
+|---|---|---|---|
+| Car | 10,594 | 39% | 312 |
+| Pedestrian | 4,370 | 56% | 457 |
+| Truck | 3,045 | 21% | 29 |
+| Trailer | 1,083 | 15% | 10 |
+| Bicycle | 1,330 | 12% | 1 |
+| Motorcycle | 728 | 19% | 27 |
+| Bus | 424 | 31% | 10 |
+
+**Reading it**
+
+- **The identity headroom is reach in every class** (+4.5 to +7.5 per class), so the pedestrian finding is general.
+- **It is fragmentation, not ID switches.** Bicycle has 1 ID switch and motorcycle 27, yet perfect identities are
+  worth +6.6 and +10.3 for them. Giving an object one ID lets the devkit fill the gaps between its fragments, as in
+  section 3. Joining fragments (MERGE) gains reach in every class.
+- **There are two regimes.**
+  - **Car, pedestrian, motorcycle, bus and bicycle are reach-limited.** Gap-filling across fragments is a lever as
+    large as false-positive removal.
+  - **Truck and trailer are quality-limited.** Only 21% and 15% of their tracks are real, and removing false tracks
+    or re-scoring them is worth +10 to +16 points. That is a detection and scoring problem, not an association one.
+- **Implication:** learned gap-filling across fragments targets every class, with a realistic ceiling of about
+  MERGE's reach (+2 to +5 per class). Track-level false-positive suppression is a complementary lever for large
+  vehicles.
 
 ## Caveats
 
-- Oracle rows and the section 3 split are single runs without intervals. Section 2 has bootstrap intervals.
+- Oracle rows, the section 3 split and section 4 are single runs without intervals. Section 2 has bootstrap intervals.
 - The linker's settings and the logistic model were selected on even *val* scenes. A paper version should select on
   the train split.
 - ID switches in section 1 are the devkit's count at its best threshold, so they can rise when other errors fall.
