@@ -1,0 +1,312 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.4em}
+\newcommand{\dmi}{$-$}
+\newcommand{\best}[1]{\textbf{#1}}
+
+\title{Where is the tracking headroom in PCP-MV?\\[2pt]
+\large Fragmentation, devkit interpolation, and what tracking metrics reward}
+\author{DECA-R tracking analysis}
+\date{10 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We analyse the 3D multi-object tracking of PCP-MV on nuScenes to find where its remaining AMOTA headroom lies and
+whether association methods can recover it. An exact decomposition of AMOTA into \emph{reach} (recall levels
+reached) and \emph{quality} (MOTAR at the levels reached), applied to ground-truth oracles, shows that the
+identity headroom is almost entirely reach in all seven tracking classes, and that it comes from track
+fragmentation rather than identity switches. A control that switches off the devkit's interpolation of predicted
+tracks shows that the gain from joining fragments comes from the devkit filling the gap between them: with that
+interpolation off, joining fragments is worth $\approx 0$ AMOTA. A learned fragment linker, trained and tuned on
+train scenes only, doubles the precision of joins over a hand-set rule (AP $0.18 \to 0.40$) but gives the same
+AMOTA ($+0.99$ vs $+1.10$), and the same HOTA, AssA and IDF1. Joining fragments does improve association metrics
+significantly (AssA $+1.3$, IDF1 $+0.9$, HOTA $+0.7$ points, 95\% intervals above zero), but most of the rule's extra
+``wrong'' joins connect two false tracks, which no standard metric penalises. Truck and trailer are instead limited
+by false tracks, where suppression is worth $+10$ to $+16$ AMOTA.
+\end{abstract}
+
+\section{Setup}
+\begin{itemize}
+\item \textbf{Data and metric.} nuScenes val (150 scenes), official tracking devkit (\texttt{tracking\_nips\_2019}).
+AMOTA and all other metrics are in points (0--100). ``Mean of 7'' is the nuScenes AMOTA averaged over bicycle,
+bus, car, motorcycle, pedestrian, trailer and truck.
+\item \textbf{Baseline (BASE).} The released PCP-MV tracker output (greedy centre-distance association,
+\texttt{max\_age}~3). Mean-of-7 AMOTA 72.82; pedestrian 79.46.
+\item \textbf{Ownership.} A predicted box is \emph{owned} by the ground-truth (GT) object of its class within 2\,m,
+by a Hungarian assignment per frame. A track is \emph{real} if at least half its boxes are owned. Only oracles and
+diagnostics use ownership; practical methods never see GT.
+\item \textbf{Reach and quality.} The devkit averages MOTAR over 40 recall levels and counts unreachable levels as 0.
+Hence, exactly, $\text{AMOTA} = n\bar q/40$, with $n$ the number of reachable levels and $\bar q$ the mean MOTAR over
+them. Any change splits exactly into
+\[
+\Delta\text{AMOTA} = \underbrace{(n-n_0)\,\bar q_0/40}_{\text{reach}} + \underbrace{n\,(\bar q-\bar q_0)/40}_{\text{quality}} .
+\]
+\item \textbf{Devkit track construction.} When it builds predicted tracks, the devkit (i) replaces every box score
+by its track's mean score and (ii) linearly interpolates a box into every frame a track skips. Our control
+``interpolation off'' (I0) disables (ii) for predictions only; GT is built unchanged. I1 is the official setting.
+\item \textbf{Protocols.} Sections~\ref{sec:oracles}--\ref{sec:practical}: settings chosen on even val scenes, odd
+scenes held out. Sections~\ref{sec:learned}--\ref{sec:hota}: everything is trained and selected on 32 nuScenes
+\emph{train} scenes with PCP-MV detections (TRAIN32) and tested once on full val.
+\item \textbf{Intervals.} Paired scene bootstrap: 10{,}000 resamples of val scenes, the same resamples for every
+method; AMOTA is recomputed exactly from per-scene counts (validated against the devkit to $10^{-4}$).
+\end{itemize}
+
+\section{Oracle headroom (pedestrian)}\label{sec:oracles}
+Each oracle uses GT to fix one kind of error and leaves everything else as in BASE (Table~\ref{tab:oracles}).
+
+\begin{table}[h]
+\centering\small
+\caption{Pedestrian oracles, full val. $\Delta$ = reach + quality.}\label{tab:oracles}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+Oracle & Fixes & AMOTA & $\Delta$ & Reach & Quality & Levels & IDS \\
+\midrule
+BASE & -- & 79.46 & & & & 34 & 457 \\
+ORACLE\_ID & every owned box gets its true ID & 87.97 & $+8.51$ & $+7.01$ & $+1.50$ & 37 & 36 \\
+MERGE & joins tracks of one object & 82.03 & $+2.57$ & $+4.67$ & \dmi2.11 & 36 & 364 \\
+SPLIT & cuts tracks where owner changes & 77.34 & \dmi2.13 & \dmi2.34 & $+0.21$ & 33 & 881 \\
+DETACH & unowned boxes to own tracks & 79.42 & \dmi0.05 & 0 & \dmi0.05 & 34 & 486 \\
+ORACLE\_RESCORE & real tracks above false ones & 82.14 & $+2.67$ & 0 & $+2.67$ & 34 & 588 \\
+DROP & deletes unowned boxes & 83.66 & $+4.20$ & 0 & $+4.20$ & 34 & 799 \\
+ORACLE\_DET$^*$ & perfect detections, same tracker & 95.47 & $+16.01$ & $+11.69$ & $+4.32$ & 39 & 67 \\
+\bottomrule
+\end{tabular}}\\[2pt]
+\footnotesize $^*$Bounds detection plus association. IDS: devkit ID switches at its best threshold.
+\end{table}
+
+\noindent\textbf{Findings.} Of ORACLE\_ID's $+8.51$, $+7.01$ is reach. Joining fragments (MERGE) gives $+2.57$, all
+reach; fixing switches (SPLIT, DETACH) gives nothing. False tracks limit quality only (DROP $+4.20$).
+
+\section{Why joining fragments pays: devkit interpolation}\label{sec:mechanism}
+We split the gain of a no-GT fragment linker (join a track end to a track start $\le 6$ frames later if the
+constant-velocity miss is $\le 1\,\text{m}\cdot\sqrt{1+g}$) into its parts by toggling score averaging and
+prediction interpolation (Table~\ref{tab:mech}).
+
+\begin{table}[h]
+\centering\small
+\caption{Parts of the fragment linker's pedestrian AMOTA gain.}\label{tab:mech}
+\begin{tabular}{lrr}
+\toprule
+Part & Full val & Held-out odd \\
+\midrule
+Identity change alone (no interpolation, fragment scores) & $+0.16$ & $+0.10$ \\
+Score averaging across joined fragments & \dmi0.25 & \dmi0.12 \\
+Extra interpolated boxes in the joined gaps & \best{$+0.76$} & \best{$+2.48$} \\
+\midrule
+Total & $+0.67$ & $+2.46$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Findings.} With prediction interpolation off, the linker is worth \dmi0.09 (full) and \dmi0.02
+(odd). The joined gaps add 2{,}601 interpolated boxes: 646 fewer misses, 1{,}955 more false positives, 218 fewer
+switches. Interpolation is worth $+4.01$ to BASE itself (75.46 without, 79.46 with).
+
+\section{All seven classes}\label{sec:allclass}
+\begin{table}[h]
+\centering\small
+\caption{Oracles per class, full val. Each cell: $\Delta$AMOTA = reach + quality.}\label{tab:allclass}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrllll}
+\toprule
+Class & BASE & ORACLE\_ID & MERGE & DROP & ORACLE\_RESCORE \\
+\midrule
+Car & 85.76 & $+6.23 = +4.76 + 1.46$ & $+1.96 = +2.38 - 0.43$ & $+3.63$ & $+1.28$ \\
+Pedestrian & 79.46 & $+8.51 = +7.01 + 1.50$ & $+2.57 = +4.67 - 2.11$ & $+4.20$ & $+2.67$ \\
+Bus & 82.83 & $+2.39 = +4.87 - 2.48$ & $+1.08 = +2.44 - 1.35$ & $+1.67$ & $+1.22$ \\
+Motorcycle & 76.91 & $+10.31 = +6.99 + 3.32$ & $+3.63 = +2.33 + 1.30$ & $+3.39$ & $+2.11$ \\
+Truck & 71.05 & $+5.91 = +6.46 - 0.55$ & $+3.49 = +4.31 - 0.82$ & $+10.85$ & $+9.87$ \\
+Bicycle & 64.89 & $+6.64 = +4.48 + 2.16$ & $+2.54 = +2.24 + 0.30$ & $+4.79$ & $+4.97$ \\
+Trailer & 48.84 & $+4.90 = +7.51 - 2.62$ & $+0.18 = +3.76 - 3.58$ & $+15.78$ & $+14.10$ \\
+\midrule
+Mean of 7 & 72.82 & $+6.41$ (reach $+6.01$) & $+2.21$ (reach $+3.16$) & $+6.33$ & $+5.17$ \\
+\bottomrule
+\end{tabular}}\\[2pt]
+\footnotesize DROP and ORACLE\_RESCORE are all quality (DROP loses one level for bicycle: reach \dmi2.24).
+\end{table}
+
+\noindent\textbf{Findings.}
+\begin{itemize}
+\item The identity headroom is reach in every class ($+4.5$ to $+7.5$).
+\item It is fragmentation, not switches: bicycle has 1 devkit ID switch and motorcycle 27, yet ORACLE\_ID is worth
+$+6.64$ and $+10.31$.
+\item Two regimes. Car, pedestrian, motorcycle, bus and bicycle are reach-limited. Truck and trailer are
+quality-limited: only 21\% and 15\% of their tracks are real, and removing false tracks is worth $+10.9$ and
+$+15.8$.
+\end{itemize}
+
+\section{Practical methods with intervals (pedestrian)}\label{sec:practical}
+\begin{table}[h]
+\centering\small
+\caption{No-GT methods, pedestrian AMOTA, 95\% paired scene-bootstrap intervals; $p = P(\Delta \le 0)$.}\label{tab:practical}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrlrrlr}
+\toprule
+& \multicolumn{3}{c}{Full val} & \multicolumn{3}{c}{Held-out odd scenes} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Method & AMOTA & $\Delta$ [95\% CI] & $p$ & AMOTA & $\Delta$ [95\% CI] & $p$ \\
+\midrule
+BASE & 79.46 & & & 76.21 & & \\
+Swap repair & 79.57 & $+0.10$ [\dmi0.03, $+1.82$] & 0.080 & 76.24 & $+0.04$ [\dmi0.19, $+1.69$] & 0.345 \\
+Fragment linker & 80.14 & \best{$+0.67$} [$+0.13$, $+2.85$] & 0.011 & 78.67 & \best{$+2.46$} [$+0.26$, $+4.51$] & 0.007 \\
+Length re-scoring & 79.89 & $+0.42$ [\dmi0.17, $+0.86$] & 0.074 & 75.98 & \dmi0.23 [\dmi1.15, $+0.60$] & 0.621 \\
+Logistic re-scoring$^\dagger$ & 79.92 & $+0.46$ [$+0.03$, $+0.83$] & 0.017 & 76.25 & $+0.04$ [\dmi0.45, $+0.85$] & 0.381 \\
+\bottomrule
+\end{tabular}}\\[2pt]
+\footnotesize $^\dagger$Trained on even scenes; only the odd column is a fair test.
+\end{table}
+
+\noindent Only the fragment linker helps reliably: every resample reaches at least one more recall level, and the
+interval is wide because the gain is one or two levels.
+
+\section{A learned fragment linker, selected on train}\label{sec:learned}
+\textbf{Method.} Candidates: track $X$ ends, track $Y$ of the same class and scene starts $g\in[0,10]$ frames later,
+constant-velocity miss $\le 3\sqrt{1+g}$\,m. 28 features (gap, motion consistency, speeds, heading and size change,
+scores, track lengths, class, competition counts and ranks). Label on train: $X$ and $Y$ have the same majority GT
+owner. Gradient-boosted trees (depth 4, 300 iterations); out-of-fold probabilities on TRAIN32 (4 folds by scene) for
+threshold selection; final model on all TRAIN32. Linking: Hungarian per scene and class on $-\log p$ for
+$p \ge \tau$, then chaining. $\tau = 0.2$ chosen by mean-of-7 AMOTA on TRAIN32; one val run.
+
+\begin{table}[h]
+\centering\small
+\caption{Join classifier quality on val candidate pairs (12{,}705 pairs, 831 same-object).}\label{tab:clf}
+\begin{tabular}{lrr}
+\toprule
+Scorer & AUC & AP \\
+\midrule
+Hand-set rule (Section~\ref{sec:mechanism}) & 0.734 & 0.180 \\
+Learned (trained on TRAIN32) & \best{0.879} & \best{0.395} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{AMOTA change on full val vs BASE (72.82), one run per arm.}\label{tab:learned}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Arm & Mean & Bicycle & Bus & Car & Moto & Ped & Trailer & Truck \\
+\midrule
+Rule linker & $+1.10$ & $+1.20$ & $+2.10$ & \dmi0.08 & $+1.29$ & $+0.68$ & $+0.73$ & $+1.77$ \\
+Learned linker ($\tau=0.2$) & $+0.99$ & $+1.60$ & $+1.80$ & $+0.01$ & $+1.13$ & $+0.74$ & $+0.62$ & $+1.03$ \\
+Learned, interpolation off$^\ddagger$ & $+0.12$ & $+0.28$ & $+0.02$ & \dmi0.01 & $+0.08$ & \dmi0.09 & $+0.15$ & $+0.43$ \\
+\bottomrule
+\end{tabular}\\[2pt]
+\footnotesize $^\ddagger$Against BASE with interpolation also off (70.58).
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{Val joins by the majority GT owners of the two fragments joined.}\label{tab:joins}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Linker & Joins & Same object & Two objects & One false & Both false & Same-object share of 831 \\
+\midrule
+Rule & 2{,}045 & 437 & 156 & 351 & 1{,}101 & 53\% \\
+Learned ($\tau=0.2$) & 689 & 309 & 88 & 133 & 159 & 37\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent\textbf{Findings.} The learned model doubles AP and join precision (21\% $\to$ 45\%) yet matches the rule's
+AMOTA. Under AMOTA, linking pays through the boxes the devkit interpolates into joined gaps; the rule's 128 extra
+correct joins offset its 1{,}228 extra wrong ones. With interpolation off, the learned linker is worth $+0.12$.
+Table~\ref{tab:joins} shows why precision is a misleading yardstick: 1{,}101 of the rule's 1{,}608 wrong joins link
+two \emph{false} fragments. Joins that merge two different real objects, the ones that hurt identity, are 156 for
+the rule and 88 for the learned linker.
+
+\section{HOTA, IDF1 and MOTA}\label{sec:hota}
+\textbf{Protocol.} Same GT and predicted tracks as the devkit (class ranges, point filter, GT interpolation,
+track-mean scores), I1 and I0. HOTA, IDF1 and MOTA are computed by a port of TrackEval's algorithms (commit
+\texttt{12c8791b}) with similarity $S = \max(0, 1-d/4\,\text{m})$ on BEV centre distance $d$, so the usual 0.5
+threshold for IDF1 and MOTA is the devkit's 2\,m; HOTA averages $\alpha = 0.05,\dots,0.95$ ($d \le 3.8$ to
+$0.2$\,m). A score threshold per class is chosen on TRAIN32 by HOTA; the \emph{common} protocol applies BASE's
+train-chosen thresholds to every arm, so arms differ only in their tracks.
+
+\begin{table}[h]
+\centering\small
+\caption{Val, mean of 7 classes, common thresholds.}\label{tab:hota}
+\begin{tabular}{llrrrrrr}
+\toprule
+Interp. & Arm & HOTA & DetA & AssA & IDF1 & MOTA & IDSW/class \\
+\midrule
+\multirow{3}{*}{I1} & BASE & 71.80 & 63.01 & 82.55 & 77.75 & 63.08 & 122.0 \\
+& Rule linker & 72.48 & 63.21 & 83.82 & 78.66 & 63.14 & 97.0 \\
+& Learned linker & 72.40 & 63.25 & 83.60 & 78.52 & 63.19 & 100.1 \\
+\midrule
+\multirow{3}{*}{I0} & BASE & 71.02 & 62.73 & 81.13 & 77.35 & 62.63 & 186.1 \\
+& Rule linker & 71.33 & 62.85 & 81.68 & 77.93 & 62.77 & 176.3 \\
+& Learned linker & 71.33 & 62.90 & 81.61 & 77.88 & 62.83 & 177.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{Paired differences, val, mean of 7, common thresholds; 95\% scene-bootstrap intervals.}\label{tab:hotaboot}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llllll}
+\toprule
+Interp. & Comparison & HOTA & AssA & IDF1 & MOTA \\
+\midrule
+I1 & Rule $-$ BASE & $+0.69$ [$+0.30$, $+1.09$] & $+1.27$ [$+0.77$, $+1.78$] & $+0.91$ [$+0.57$, $+1.26$] & $+0.06$ [\dmi0.43, $+0.56$] \\
+I1 & Learned $-$ BASE & $+0.60$ [$+0.26$, $+0.99$] & $+1.05$ [$+0.63$, $+1.50$] & $+0.77$ [$+0.44$, $+1.13$] & $+0.11$ [\dmi0.38, $+0.61$] \\
+I1 & Learned $-$ Rule & \dmi0.08 [\dmi0.31, $+0.15$] & \dmi0.22 [\dmi0.49, $+0.03$] & \dmi0.13 [\dmi0.37, $+0.10$] & $+0.05$ [\dmi0.35, $+0.42$] \\
+I0 & Rule $-$ BASE & $+0.32$ [$+0.16$, $+0.51$] & $+0.55$ [$+0.33$, $+0.81$] & $+0.58$ [$+0.39$, $+0.79$] & $+0.14$ [\dmi0.09, $+0.40$] \\
+I0 & Learned $-$ BASE & $+0.31$ [$+0.16$, $+0.50$] & $+0.48$ [$+0.25$, $+0.73$] & $+0.53$ [$+0.35$, $+0.74$] & $+0.20$ [$+0.00$, $+0.43$] \\
+I0 & Learned $-$ Rule & \dmi0.01 [\dmi0.09, $+0.06$] & \dmi0.07 [\dmi0.18, $+0.03$] & \dmi0.05 [\dmi0.15, $+0.05$] & $+0.06$ [\dmi0.11, $+0.22$] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent\textbf{Findings.}
+\begin{itemize}
+\item \textbf{Joining fragments is a real association gain} under metrics that measure association: AssA $+1.3$,
+IDF1 $+0.9$, HOTA $+0.7$ (I1), all intervals above zero; MOTA is unchanged. Even without interpolation (I0) the gain
+is significant (HOTA $+0.3$, IDF1 $+0.6$), unlike AMOTA ($+0.12$).
+\item \textbf{The learned linker is not better than the rule on any metric}; every learned$-$rule interval contains
+zero. This matches Table~\ref{tab:joins}: joins between false fragments are invisible to HOTA and IDF1 as to AMOTA,
+and the rule's 128 extra same-object joins balance its 68 extra joins of two different objects.
+\item \textbf{Threshold choice matters.} When each arm uses its own train-chosen thresholds, both linkers lose
+DetA ($-1.6$) and show no HOTA gain under I1, because 32 train scenes pick higher thresholds for the linked
+pedestrian and motorcycle tracks. The common-threshold comparison isolates the tracks themselves.
+\end{itemize}
+
+\section{Discussion}
+\textbf{Candidate contributions.}
+\begin{enumerate}
+\item \emph{A diagnostic.} The exact reach/quality split of AMOTA, with GT oracles and an interpolation-off
+control, locates a tracker's headroom and separates association gains from devkit gap-filling. It is general
+across classes.
+\item \emph{A finding about the benchmark.} In this strong tracker the association headroom is fragmentation, and
+under AMOTA linking pays almost only through the devkit's interpolation of joined gaps. Association quality beyond
+``how many true fragments were joined'' is close to invisible to AMOTA; joins among false tracks are invisible to
+HOTA and IDF1 as well.
+\item \emph{A lever for large vehicles.} Truck and trailer are limited by false tracks (+10 to +16 AMOTA headroom),
+a detection and scoring problem rather than association.
+\end{enumerate}
+
+\noindent\textbf{Limitations.} Oracles and the class decomposition are single runs. TRAIN32 is small (238 positive
+pairs), and the learned linker's $\tau$ was at the edge of its first grid (a wider grid is being evaluated).
+Ownership uses a per-frame 2\,m Hungarian assignment, not the devkit's ID-aware matching. HOTA/IDF1 use a port of
+TrackEval, checked on hand-made sequences but not yet cross-run against TrackEval itself.
+
+\section*{Reproducibility}
+All scripts take \texttt{--root}; each experiment writes a \texttt{summary.json}. Code, notes and per-experiment
+summaries are in \texttt{tracking\_analysis/}, \texttt{results/}, \texttt{NOTES.md} and \texttt{RESULTS.md}
+of the repository \url{https://github.com/PFUN4/DECA-R}. Seeds: bootstrap 20261204 and 20261212; model 20261210.
+
+\end{document}
