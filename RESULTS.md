@@ -172,12 +172,82 @@ Joins made on val:
 **In short:** the learned model is a much better classifier (AP doubles, join precision doubles) but gives the same
 AMOTA as the rule. The rule makes 1,228 more wrong joins and 128 more correct ones, and scores the same. Under AMOTA,
 linking pays through the devkit filling gaps between joined fragments, so the number of correct joins matters and
-wrong joins cost little. With that interpolation off, the learned linker is worth only +0.12. A method claim would need
-a better selection objective (τ = 0.2 is the edge of the grid) and intervals; the analysis finding stands as it is.
+wrong joins cost little. With that interpolation off, the learned linker is worth only +0.12. Sections 6 and 7 add a wider τ
+grid, intervals and association metrics.
+
+## 6. Wider threshold grid and intervals for the linkers (all classes)
+
+τ = 0.2 was the lowest value of section 5's grid, so τ ∈ {0.02, …, 0.16} was added on the train scenes. The rebuild
+reproduces section 5's linked tracks exactly. Train AMOTA is flat from τ 0.08 to 0.2 (86.08–86.23); τ = 0.13 is
+picked and run once on val. Intervals come from a paired scene bootstrap over the 150 val scenes (10,000 resamples)
+using an exact per-scene AMOTA decomposition. It reproduces all 49 official per-class AMOTAs to 2e-16.
+Script: `tracking_analysis/deca_gapfill_v2/run.py`; numbers: `results/deca_gapfill_v2/summary.json`.
+
+| Comparison (val, mean of 7) | ΔAMOTA | 95% CI | p(Δ ≤ 0) |
+|---|---|---|---|
+| Rule linker − BASE | +1.10 | [+0.67, +1.90] | < 0.0001 |
+| Learned τ 0.2 − BASE | +0.99 | [+0.30, +1.35] | 0.0005 |
+| Learned τ 0.13 − BASE | +0.99 | [+0.37, +1.55] | 0.0002 |
+| Learned τ 0.2 − rule | −0.11 | [−0.99, −0.03] | 0.98 |
+| Learned τ 0.13 − rule | −0.11 | [−0.81, +0.08] | 0.94 |
+| Learned τ 0.13, interpolation off − BASE, off | +0.12 | [+0.00, +0.62] | 0.02 |
+
+**In short:**
+- **Every linker helps significantly.** Each gives about +1 AMOTA over the released tracker, with settings chosen on
+  train only.
+- **The learned linker does not beat the rule, at either τ.** The rule is slightly ahead, mostly on truck
+  (−0.73 [−1.62, −0.01]).
+- **Why:** across resamples, the rule reaches more recall levels. More joins buy more reach.
+- **Without the devkit's interpolation, the gain is about +0.1.**
+
+## 7. HOTA, IDF1 and MOTA for the linkers (all classes)
+
+The same GT and predicted tracks as the devkit are scored with HOTA, IDF1 and MOTA:
+- **Implementation:** a port of TrackEval's code (commit 12c8791b).
+- **Similarity:** 1 − d/4 m on centre distance, so IDF1 and MOTA match at the devkit's 2 m.
+- **Score threshold:** one per class, chosen on the train scenes by HOTA. BASE's choice is applied to every arm
+  ("common" thresholds), so the arms differ only in their tracks.
+- Script: `tracking_analysis/deca_hota_idf1_v1/`; numbers: `results/deca_hota_idf1_v1/`.
+
+Val, mean of 7, paired differences with 95% CIs (I1: devkit interpolation on; I0: off):
+
+| | Comparison | HOTA | AssA | IDF1 | MOTA |
+|---|---|---|---|---|---|
+| I1 | Rule − BASE | +0.69 [+0.30, +1.09] | +1.27 [+0.77, +1.78] | +0.91 [+0.57, +1.26] | +0.06 [−0.43, +0.56] |
+| I1 | Learned τ 0.13 − BASE | +0.59 [+0.22, +0.99] | +1.10 [+0.66, +1.59] | +0.80 [+0.43, +1.20] | −0.01 [−0.54, +0.52] |
+| I1 | Learned τ 0.13 − rule | −0.10 [−0.33, +0.13] | −0.17 [−0.44, +0.09] | −0.11 [−0.35, +0.14] | −0.08 [−0.47, +0.31] |
+| I0 | Rule − BASE | +0.32 [+0.16, +0.51] | +0.55 [+0.33, +0.81] | +0.58 [+0.39, +0.79] | +0.14 [−0.09, +0.40] |
+| I0 | Learned τ 0.13 − BASE | +0.29 [+0.13, +0.48] | +0.49 [+0.25, +0.75] | +0.53 [+0.34, +0.75] | +0.12 [−0.11, +0.36] |
+| I0 | Learned τ 0.13 − rule | −0.03 [−0.11, +0.04] | −0.06 [−0.18, +0.04] | −0.05 [−0.16, +0.06] | −0.02 [−0.17, +0.11] |
+
+What the val joins connect (majority GT owner of each fragment):
+
+| Linker | Joins | Same object | Two different objects | One false | Both false |
+|---|---|---|---|---|---|
+| Rule | 2,045 | 437 | 156 | 351 | 1,101 |
+| Learned τ 0.2 | 689 | 309 | 88 | 133 | 159 |
+| Learned τ 0.13 | 855 | 359 | 119 | 168 | 209 |
+
+**In short:**
+- **Joining fragments is a real association gain that AMOTA hides.** All of these gains are significant:
+
+  | Gain | Interpolation on | Interpolation off |
+  |---|---|---|
+  | AssA | +1.1 to +1.3 | +0.5 to +0.55 |
+  | IDF1 | +0.8 to +0.9 | +0.5 to +0.6 |
+  | HOTA | +0.6 to +0.7 | +0.3 |
+- **The learned linker is not better than the rule on any metric.**
+- **Why:** most of its higher "precision" comes from avoiding joins between two false fragments (1,101 of the
+  rule's). No metric counts those joins. On the joins that do matter, the rule's extra correct joins (same object)
+  outweigh its extra harmful ones (two different objects).
+- **Compared methods should share a score threshold.** With thresholds chosen per arm on 32 train scenes, the linked
+  arms lose about 1.6 DetA.
 
 ## Caveats
 
 - Oracle rows, the section 3 split and section 4 are single runs without intervals. Section 2 has bootstrap intervals.
 - The linker's settings and the logistic model of sections 2–3 were selected on even *val* scenes. Section 5 fixes this:
-  it trains and selects on train scenes. Section 5 is a single val run per arm, without intervals yet.
+  it trains and selects on train scenes; sections 6–7 add intervals.
+- HOTA/IDF1/MOTA come from a port of TrackEval, checked on hand-made sequences but not yet cross-run against
+  TrackEval itself.
 - ID switches in section 1 are the devkit's count at its best threshold, so they can rise when other errors fall.

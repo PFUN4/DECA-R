@@ -30,7 +30,7 @@ fragmentation rather than identity switches. A control that switches off the dev
 tracks shows that the gain from joining fragments comes from the devkit filling the gap between them: with that
 interpolation off, joining fragments is worth $\approx 0$ AMOTA. A learned fragment linker, trained and tuned on
 train scenes only, doubles the precision of joins over a hand-set rule (AP $0.18 \to 0.40$) but gives the same
-AMOTA ($+0.99$ vs $+1.10$), and the same HOTA, AssA and IDF1. Joining fragments does improve association metrics
+AMOTA ($+0.99$ vs $+1.10$; both significant over the baseline, learned$-$rule $-0.11$), and the same HOTA, AssA and IDF1. Joining fragments does improve association metrics
 significantly (AssA $+1.3$, IDF1 $+0.9$, HOTA $+0.7$ points, 95\% intervals above zero), but most of the rule's extra
 ``wrong'' joins connect two false tracks, which no standard metric penalises. Truck and trailer are instead limited
 by false tracks, where suppression is worth $+10$ to $+16$ AMOTA.
@@ -217,6 +217,7 @@ Linker & Joins & Same object & Two objects & One false & Both false & Same-objec
 \midrule
 Rule & 2{,}045 & 437 & 156 & 351 & 1{,}101 & 53\% \\
 Learned ($\tau=0.2$) & 689 & 309 & 88 & 133 & 159 & 37\% \\
+Learned ($\tau=0.13$) & 855 & 359 & 119 & 168 & 209 & 43\% \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -227,6 +228,36 @@ correct joins offset its 1{,}228 extra wrong ones. With interpolation off, the l
 Table~\ref{tab:joins} shows why precision is a misleading yardstick: 1{,}101 of the rule's 1{,}608 wrong joins link
 two \emph{false} fragments. Joins that merge two different real objects, the ones that hurt identity, are 156 for
 the rule and 88 for the learned linker.
+
+\section{Wider threshold grid and intervals}\label{sec:boot}
+$\tau=0.2$ was the lowest value of the first grid, so $\tau \in \{0.02, 0.05, 0.08, 0.10, 0.13, 0.16\}$ was added on
+TRAIN32. The rebuild reproduces Section~\ref{sec:learned}'s linked tracks exactly. Train AMOTA is flat from 0.08 to
+0.2 (86.08--86.23); $\tau = 0.13$ is selected and run once on val. Intervals come from a paired scene bootstrap
+(10{,}000 resamples) with an exact per-scene decomposition of the devkit's AMOTA for all classes, which reproduces
+all 49 official per-class values to $2\times10^{-16}$.
+
+\begin{table}[h]
+\centering\small
+\caption{Val, mean of 7, $\Delta$AMOTA with 95\% paired scene-bootstrap intervals.}\label{tab:boot}
+\begin{tabular}{lrlr}
+\toprule
+Comparison & $\Delta$ & 95\% CI & $P(\Delta\le 0)$ \\
+\midrule
+Rule linker $-$ BASE & $+1.10$ & [$+0.67$, $+1.90$] & $<10^{-4}$ \\
+Learned $\tau=0.2$ $-$ BASE & $+0.99$ & [$+0.30$, $+1.35$] & 0.0005 \\
+Learned $\tau=0.13$ $-$ BASE & $+0.99$ & [$+0.37$, $+1.55$] & 0.0002 \\
+Learned $\tau=0.2$ $-$ rule & \dmi0.11 & [\dmi0.99, \dmi0.03] & 0.98 \\
+Learned $\tau=0.13$ $-$ rule & \dmi0.11 & [\dmi0.81, $+0.08$] & 0.94 \\
+Learned $\tau=0.13$, I0 $-$ BASE, I0 & $+0.12$ & [$+0.00$, $+0.62$] & 0.02 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Findings.} Every linker gives a significant $\approx +1$ AMOTA over the released tracker with
+train-only selection. The learned linker does not beat the rule at either $\tau$; the rule is slightly ahead, mostly
+on truck ($-0.73$ [$-1.62$, $-0.01$]). Across resamples the rule reaches more recall levels: more joins buy more
+reach. Without the devkit's interpolation the gain is $\approx +0.1$. Per-class intervals are skewed because a
+resample either crosses a recall level or does not.
 
 \section{HOTA, IDF1 and MOTA}\label{sec:hota}
 \textbf{Protocol.} Same GT and predicted tracks as the devkit (class ranges, point filter, GT interpolation,
@@ -243,20 +274,22 @@ train-chosen thresholds to every arm, so arms differ only in their tracks.
 \toprule
 Interp. & Arm & HOTA & DetA & AssA & IDF1 & MOTA & IDSW/class \\
 \midrule
-\multirow{3}{*}{I1} & BASE & 71.80 & 63.01 & 82.55 & 77.75 & 63.08 & 122.0 \\
+\multirow{4}{*}{I1} & BASE & 71.80 & 63.01 & 82.55 & 77.75 & 63.08 & 122.0 \\
 & Rule linker & 72.48 & 63.21 & 83.82 & 78.66 & 63.14 & 97.0 \\
-& Learned linker & 72.40 & 63.25 & 83.60 & 78.52 & 63.19 & 100.1 \\
+& Learned, $\tau=0.2$ & 72.40 & 63.25 & 83.60 & 78.52 & 63.19 & 100.1 \\
+& Learned, $\tau=0.13$ & 72.38 & 63.18 & 83.65 & 78.55 & 63.07 & 98.6 \\
 \midrule
-\multirow{3}{*}{I0} & BASE & 71.02 & 62.73 & 81.13 & 77.35 & 62.63 & 186.1 \\
+\multirow{4}{*}{I0} & BASE & 71.02 & 62.73 & 81.13 & 77.35 & 62.63 & 186.1 \\
 & Rule linker & 71.33 & 62.85 & 81.68 & 77.93 & 62.77 & 176.3 \\
-& Learned linker & 71.33 & 62.90 & 81.61 & 77.88 & 62.83 & 177.6 \\
+& Learned, $\tau=0.2$ & 71.33 & 62.90 & 81.61 & 77.88 & 62.83 & 177.6 \\
+& Learned, $\tau=0.13$ & 71.30 & 62.85 & 81.62 & 77.88 & 62.75 & 176.9 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[h]
 \centering\small
-\caption{Paired differences, val, mean of 7, common thresholds; 95\% scene-bootstrap intervals.}\label{tab:hotaboot}
+\caption{Paired differences, val, mean of 7, common thresholds; 95\% scene-bootstrap intervals. ``Learned'' is $\tau=0.2$.}\label{tab:hotaboot}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llllll}
 \toprule
@@ -265,9 +298,14 @@ Interp. & Comparison & HOTA & AssA & IDF1 & MOTA \\
 I1 & Rule $-$ BASE & $+0.69$ [$+0.30$, $+1.09$] & $+1.27$ [$+0.77$, $+1.78$] & $+0.91$ [$+0.57$, $+1.26$] & $+0.06$ [\dmi0.43, $+0.56$] \\
 I1 & Learned $-$ BASE & $+0.60$ [$+0.26$, $+0.99$] & $+1.05$ [$+0.63$, $+1.50$] & $+0.77$ [$+0.44$, $+1.13$] & $+0.11$ [\dmi0.38, $+0.61$] \\
 I1 & Learned $-$ Rule & \dmi0.08 [\dmi0.31, $+0.15$] & \dmi0.22 [\dmi0.49, $+0.03$] & \dmi0.13 [\dmi0.37, $+0.10$] & $+0.05$ [\dmi0.35, $+0.42$] \\
+I1 & Learned$_{0.13}$ $-$ BASE & $+0.59$ [$+0.22$, $+0.99$] & $+1.10$ [$+0.66$, $+1.59$] & $+0.80$ [$+0.43$, $+1.20$] & \dmi0.01 [\dmi0.54, $+0.52$] \\
+I1 & Learned$_{0.13}$ $-$ Rule & \dmi0.10 [\dmi0.33, $+0.13$] & \dmi0.17 [\dmi0.44, $+0.09$] & \dmi0.11 [\dmi0.35, $+0.14$] & \dmi0.08 [\dmi0.47, $+0.31$] \\
+\midrule
 I0 & Rule $-$ BASE & $+0.32$ [$+0.16$, $+0.51$] & $+0.55$ [$+0.33$, $+0.81$] & $+0.58$ [$+0.39$, $+0.79$] & $+0.14$ [\dmi0.09, $+0.40$] \\
 I0 & Learned $-$ BASE & $+0.31$ [$+0.16$, $+0.50$] & $+0.48$ [$+0.25$, $+0.73$] & $+0.53$ [$+0.35$, $+0.74$] & $+0.20$ [$+0.00$, $+0.43$] \\
 I0 & Learned $-$ Rule & \dmi0.01 [\dmi0.09, $+0.06$] & \dmi0.07 [\dmi0.18, $+0.03$] & \dmi0.05 [\dmi0.15, $+0.05$] & $+0.06$ [\dmi0.11, $+0.22$] \\
+I0 & Learned$_{0.13}$ $-$ BASE & $+0.29$ [$+0.13$, $+0.48$] & $+0.49$ [$+0.25$, $+0.75$] & $+0.53$ [$+0.34$, $+0.75$] & $+0.12$ [\dmi0.11, $+0.36$] \\
+I0 & Learned$_{0.13}$ $-$ Rule & \dmi0.03 [\dmi0.11, $+0.04$] & \dmi0.06 [\dmi0.18, $+0.04$] & \dmi0.05 [\dmi0.16, $+0.06$] & \dmi0.02 [\dmi0.17, $+0.11$] \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -277,9 +315,10 @@ I0 & Learned $-$ Rule & \dmi0.01 [\dmi0.09, $+0.06$] & \dmi0.07 [\dmi0.18, $+0.0
 \item \textbf{Joining fragments is a real association gain} under metrics that measure association: AssA $+1.3$,
 IDF1 $+0.9$, HOTA $+0.7$ (I1), all intervals above zero; MOTA is unchanged. Even without interpolation (I0) the gain
 is significant (HOTA $+0.3$, IDF1 $+0.6$), unlike AMOTA ($+0.12$).
-\item \textbf{The learned linker is not better than the rule on any metric}; every learned$-$rule interval contains
-zero. This matches Table~\ref{tab:joins}: joins between false fragments are invisible to HOTA and IDF1 as to AMOTA,
-and the rule's 128 extra same-object joins balance its 68 extra joins of two different objects.
+\item \textbf{The learned linker is not better than the rule on any metric}, at either $\tau$; every learned$-$rule
+interval contains zero. This matches Table~\ref{tab:joins}: joins between false fragments are invisible to HOTA and IDF1 as to AMOTA,
+and the rule's extra same-object joins ($+128$ vs $\tau=0.2$, $+78$ vs $\tau=0.13$) outweigh its extra joins of two
+different objects ($+68$, $+37$).
 \item \textbf{Threshold choice matters.} When each arm uses its own train-chosen thresholds, both linkers lose
 DetA ($-1.6$) and show no HOTA gain under I1, because 32 train scenes pick higher thresholds for the linked
 pedestrian and motorcycle tracks. The common-threshold comparison isolates the tracks themselves.
@@ -299,14 +338,19 @@ HOTA and IDF1 as well.
 a detection and scoring problem rather than association.
 \end{enumerate}
 
+\noindent\textbf{Not supported.} That a learned join classifier beats a simple rule: higher same-owner precision is
+the wrong objective, because most avoided ``wrong'' joins link false fragments that no metric counts. A learned
+method would need to target joins of two different real objects directly, or be combined with false-track
+suppression.
+
 \noindent\textbf{Limitations.} Oracles and the class decomposition are single runs. TRAIN32 is small (238 positive
-pairs), and the learned linker's $\tau$ was at the edge of its first grid (a wider grid is being evaluated).
+pairs), and train AMOTA is flat in $\tau$ (0.08--0.2), so $\tau$ selection is weak.
 Ownership uses a per-frame 2\,m Hungarian assignment, not the devkit's ID-aware matching. HOTA/IDF1 use a port of
 TrackEval, checked on hand-made sequences but not yet cross-run against TrackEval itself.
 
 \section*{Reproducibility}
 All scripts take \texttt{--root}; each experiment writes a \texttt{summary.json}. Code, notes and per-experiment
 summaries are in \texttt{tracking\_analysis/}, \texttt{results/}, \texttt{NOTES.md} and \texttt{RESULTS.md}
-of the repository \url{https://github.com/PFUN4/DECA-R}. Seeds: bootstrap 20261204 and 20261212; model 20261210.
+of the repository \url{https://github.com/PFUN4/DECA-R}. Seeds: bootstrap 20261204, 20261211 and 20261212; model 20261210.
 
 \end{document}

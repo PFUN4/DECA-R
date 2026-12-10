@@ -56,6 +56,8 @@ are not in this repository, so these experiments can only be rerun where the cac
 | `deca_ped_interp_mechanism_v1` | Splits the linker's gain into identity, score-averaging and interpolation effects | 15 |
 | `deca_allclass_decomposition_v1` | Reach/quality decomposition for all 7 tracking classes | 16 |
 | `deca_gapfill_v1` | Learned fragment linker, trained and selected on train scenes, one val run | 17 |
+| `deca_gapfill_v2` | Wider τ grid on train, and all-class paired bootstrap on val | 18 |
+| `deca_hota_idf1_v1` | HOTA, IDF1 and MOTA for the linkers (TrackEval port), and join types | 19 |
 
 ## Conventions
 

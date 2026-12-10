@@ -1,0 +1,161 @@
+{
+ "HEUR": {
+  "tau": 0.5,
+  "total": {
+   "same": 437,
+   "diff_objects": 156,
+   "one_false": 351,
+   "both_false": 1101
+  },
+  "per_class": {
+   "bicycle": {
+    "same": 10,
+    "diff_objects": 1,
+    "one_false": 5,
+    "both_false": 80
+   },
+   "bus": {
+    "same": 6,
+    "diff_objects": 0,
+    "one_false": 2,
+    "both_false": 24
+   },
+   "car": {
+    "same": 166,
+    "diff_objects": 17,
+    "one_false": 141,
+    "both_false": 501
+   },
+   "motorcycle": {
+    "same": 7,
+    "diff_objects": 0,
+    "one_false": 1,
+    "both_false": 33
+   },
+   "pedestrian": {
+    "same": 180,
+    "diff_objects": 136,
+    "one_false": 181,
+    "both_false": 169
+   },
+   "trailer": {
+    "same": 12,
+    "diff_objects": 0,
+    "one_false": 9,
+    "both_false": 86
+   },
+   "truck": {
+    "same": 56,
+    "diff_objects": 2,
+    "one_false": 12,
+    "both_false": 208
+   }
+  }
+ },
+ "LEARN20": {
+  "tau": 0.2,
+  "total": {
+   "same": 309,
+   "diff_objects": 88,
+   "one_false": 133,
+   "both_false": 159
+  },
+  "per_class": {
+   "bicycle": {
+    "same": 4,
+    "diff_objects": 1,
+    "one_false": 0,
+    "both_false": 1
+   },
+   "bus": {
+    "same": 3,
+    "diff_objects": 0,
+    "one_false": 0,
+    "both_false": 3
+   },
+   "car": {
+    "same": 117,
+    "diff_objects": 10,
+    "one_false": 57,
+    "both_false": 58
+   },
+   "motorcycle": {
+    "same": 4,
+    "diff_objects": 0,
+    "one_false": 1,
+    "both_false": 1
+   },
+   "pedestrian": {
+    "same": 146,
+    "diff_objects": 77,
+    "one_false": 72,
+    "both_false": 61
+   },
+   "trailer": {
+    "same": 4,
+    "diff_objects": 0,
+    "one_false": 1,
+    "both_false": 7
+   },
+   "truck": {
+    "same": 31,
+    "diff_objects": 0,
+    "one_false": 2,
+    "both_false": 28
+   }
+  }
+ },
+ "LEARNSEL": {
+  "tau": 0.13,
+  "total": {
+   "same": 359,
+   "diff_objects": 119,
+   "one_false": 168,
+   "both_false": 209
+  },
+  "per_class": {
+   "bicycle": {
+    "same": 4,
+    "diff_objects": 1,
+    "one_false": 2,
+    "both_false": 2
+   },
+   "bus": {
+    "same": 5,
+    "diff_objects": 0,
+    "one_false": 0,
+    "both_false": 3
+   },
+   "car": {
+    "same": 135,
+    "diff_objects": 18,
+    "one_false": 74,
+    "both_false": 77
+   },
+   "motorcycle": {
+    "same": 4,
+    "diff_objects": 0,
+    "one_false": 1,
+    "both_false": 1
+   },
+   "pedestrian": {
+    "same": 171,
+    "diff_objects": 100,
+    "one_false": 88,
+    "both_false": 81
+   },
+   "trailer": {
+    "same": 5,
+    "diff_objects": 0,
+    "one_false": 1,
+    "both_false": 7
+   },
+   "truck": {
+    "same": 35,
+    "diff_objects": 0,
+    "one_false": 2,
+    "both_false": 38
+   }
+  }
+ }
+}
