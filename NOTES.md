@@ -1062,3 +1062,40 @@ The user asked that the literature mostly target top venues and recent work. DEC
 - **Evaluation:** HOTA (IJCV 2021) is the only top-venue metric work. Nothing recent at a top venue analyses what AMOTA rewards, ablates the devkit's interpolation, or splits AMOTA exactly. The gap is current.
 - **Next:** the most convincing experiment is the interpolation-off check on 3DMOTFormer (ICCV 2023). It has public code and runs on the CenterPoint detections we now have. Running it needs the user's permission for third-party code.
 - **Venue fit for an analysis paper:** RA-L, T-ITS, IV/ITSC, ICRA/IROS, or a CVPR/ICCV workshop. The main track needs several top-venue trackers analysed, plus a method.
+
+## 22. Interpolation-off check on a second tracker (part A, 10 Dec, done ~16:40)
+
+`deca_second_tracker_v1/run.py`. It runs a constant-velocity Kalman tracker on PCP-MV's own val detections, with settings fixed in advance (nothing tuned). Arms:
+- **KF:** outputs only matched boxes.
+- **KF_PRED:** also outputs its own predicted boxes while a track is unmatched (up to 6 frames, score × 0.5).
+- **KF_RULE:** KF + the hand-set linker.
+
+Scores are val AMOTA (mean of 7), I1/I0 = devkit interpolation of predictions on/off. Paired scene bootstrap, 10,000 resamples. Official scores are reproduced to 2e-16.
+
+| Arm | I1 | I0 |
+|---|---|---|
+| BASE (released tracker) | 72.82 | 70.58 |
+| KF | 73.76 | 70.90 |
+| KF_PRED | 73.22 | 73.23 |
+| KF_RULE | 73.89 | 70.91 |
+
+| Comparison | Δ AMOTA | 95% CI |
+|---|---|---|
+| KF I1 − I0 (devkit gap-filling) | **+2.85** | [+2.08, +3.87] |
+| BASE I1 − I0 | +2.24 | [+1.76, +2.88] |
+| KF − BASE (I1) | +0.93 | [+0.09, +1.78] |
+| KF_RULE − KF, I1 | +0.14 | [−0.08, +0.25] |
+| KF_RULE − KF, I0 | +0.01 | [−0.01, +0.27] |
+| KF_PRED − KF (I1) | −0.54 | [−1.62, −0.01] |
+| KF_PRED I1 − I0 | −0.01 | [−0.03, 0.00] |
+
+Pedestrian: KF I1 − I0 = +5.20; KF_PRED − KF = −2.97.
+
+**Interpretation.**
+1. **Gap-filling dependence generalises.** The devkit's interpolation is worth +2.2 to +2.9 AMOTA on both trackers, largest for pedestrians (+4 to +5).
+2. **The tracker's own predictions beat nothing but lose to the devkit's interpolation.**
+   - When the tracker fills its own gaps (KF_PRED), the devkit has nothing left to fill: I1 equals I0.
+   - KF_PRED scores 0.54 below letting the devkit interpolate between matched boxes. Linear interpolation between two real detections is better than a forward prediction, most of all for pedestrians (−2.97).
+   - So AMOTA rewards *withholding* boxes in gaps and letting the scorer interpolate. That is an evaluation artefact with a direct consequence for online trackers.
+3. **The linker's gain depends on the tracker.** On the Kalman tracker, which already bridges gaps of up to 6 frames, the linker adds only +0.14 (CI includes 0), against +1.10 on the released tracker (max_age 3). The linker mostly repairs early termination.
+4. TRAIN32 sanity check: KF 86.52 vs BASE 85.44, the same direction as val.
