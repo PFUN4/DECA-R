@@ -243,6 +243,43 @@ What the val joins connect (majority GT owner of each fragment):
 - **Compared methods should share a score threshold.** With thresholds chosen per arm on 32 train scenes, the linked
   arms lose about 1.6 DetA.
 
+## 8. Does AMOTA's gap-filling help other trackers and detectors? (all classes, val)
+
+"I1" is the devkit's own prediction interpolation on (the official setting); "I0" turns it off for the tracker's
+output only. Paired scene bootstrap, 10,000 resamples. Nothing was tuned on val.
+
+| Tracker | Detections | I1 | I0 | I1 − I0 | 95% CI |
+|---|---|---|---|---|---|
+| PCP-MV released (greedy) | PCP-MV | 72.82 | 70.58 | **+2.24** | [+1.76, +2.88] |
+| Kalman tracker (part A) | PCP-MV | 73.76 | 70.90 | **+2.85** | [+2.08, +3.87] |
+| Fast-Poly (RA-L 2024) | CenterPoint | 72.42 | 70.73 | **+1.69** | [+1.14, +2.34] |
+| PCP-MV released (greedy) | CenterPoint | 66.75 | 65.19 | **+1.56** | [+0.79, +2.12] |
+| Kalman tracker | CenterPoint | 65.82 | 64.95 | +0.87 | [−0.16, +1.69] |
+
+A tracker that writes its own predicted boxes into gaps, in place of leaving them to the devkit:
+
+| Detections | KF_PRED − KF (I1) | 95% CI | Pedestrian |
+|---|---|---|---|
+| PCP-MV | −0.54 | [−1.62, −0.01] | −2.97 |
+| CenterPoint | −1.12 | [−2.07, −0.34] | −5.59 |
+
+The rule linker on other trackers (I1):
+
+| Tracker | Detections | Δ | 95% CI |
+|---|---|---|---|
+| Kalman | PCP-MV | +0.14 | [−0.08, +0.25] |
+| Fast-Poly | CenterPoint | +0.27 | [−0.07, +0.36] |
+| PCP-MV released | CenterPoint | +0.12 | [−0.36, +0.74] |
+| Kalman | CenterPoint | −0.23 | [−0.35, −0.16] |
+
+**In short:**
+- **The devkit's gap-filling is worth about 1.5–3 AMOTA on 4 of 5 tracker/detector pairs**, including a published
+  state-of-the-art tracker. It is positive in every class for Fast-Poly.
+- **AMOTA scores a tracker's own gap predictions below the devkit's interpolation**, on both detectors, mostly for
+  pedestrians. So the metric rewards withholding boxes and letting the evaluator fill them.
+- **The rule linker does not transfer.** Its large gain on the released PCP-MV tracker (sections 2–6) repairs that
+  tracker's early track termination. On other trackers it is not significant or slightly negative.
+
 ## Caveats
 
 - Oracle rows, the section 3 split and section 4 are single runs without intervals. Section 2 has bootstrap intervals.

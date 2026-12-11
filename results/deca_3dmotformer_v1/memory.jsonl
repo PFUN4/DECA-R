@@ -1,0 +1,3 @@
+{"status": "PASS", "args": ["-c", "/home/local/data/friday/deca_3dmotformer_v1/config_measure.json"], "seconds": 194.2, "cuda": true, "device": "NVIDIA A100-SXM4-80GB", "peak_allocated_gb": 0.30217456817626953, "peak_reserved_gb": 0.337890625}
+{"status": "PASS", "args": ["-r", "/home/local/data/friday/deca_3dmotformer_v1/workspace_measure/measure/1211_061414/models/checkpoint-epoch1.pth", "-c", "/home/local/data/friday/deca_3dmotformer_v1/config_measure_resume.json"], "seconds": 188.9, "cuda": true, "device": "NVIDIA A100-SXM4-80GB", "peak_allocated_gb": 0.301180362701416, "peak_reserved_gb": 0.3359375}
+{"status": "FAIL", "args": ["-c", "/home/local/data/friday/deca_3dmotformer_v1/config_full.json"], "seconds": 3868.5, "cuda": false}

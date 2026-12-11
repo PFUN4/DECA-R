@@ -16,7 +16,7 @@
 \title{Where is the tracking headroom in PCP-MV?\\[2pt]
 \large Fragmentation, devkit interpolation, and what tracking metrics reward}
 \author{DECA-R tracking analysis}
-\date{10 December 2026}
+\date{11 December 2026}
 
 \begin{document}
 \maketitle
@@ -324,6 +324,71 @@ DetA ($-1.6$) and show no HOTA gain under I1, because 32 train scenes pick highe
 pedestrian and motorcycle tracks. The common-threshold comparison isolates the tracks themselves.
 \end{itemize}
 
+\section{Other trackers and another detector}\label{sec:cross}
+Does the devkit's gap-filling matter beyond PCP-MV's tracker? We ran the interpolation on/off check (I1/I0) on three
+trackers and two detectors, all settings fixed in advance, nothing tuned on val:
+\begin{itemize}
+\item the released PCP-MV greedy tracker;
+\item a Kalman-filter tracker (two-stage association, tracks kept for 6 frames), either leaving gaps empty (KF) or
+writing its own predicted boxes into them (KF\_PRED);
+\item Fast-Poly [RA-L 2024], with the authors' code and configuration unchanged.
+\end{itemize}
+The detectors are PCP-MV and CenterPoint's published val detections (66.8 NDS). Where a tracker writes more than 500
+boxes in a frame (the devkit's limit), the 500 highest-scoring are kept, as Fast-Poly does. The recomputed per-scene
+AMOTA matches the official numbers to $\le 3.3\times10^{-16}$ in every run. Intervals are 95\% paired scene
+bootstrap, 10{,}000 resamples.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{llcccc}
+\toprule
+Tracker & Detections & I1 & I0 & I1 \dmi{} I0 & 95\% CI \\
+\midrule
+Released (greedy) & PCP-MV & 72.82 & 70.58 & \best{+2.24} & [$+1.76$, $+2.88$] \\
+Kalman (KF) & PCP-MV & 73.76 & 70.90 & \best{+2.85} & [$+2.08$, $+3.87$] \\
+Fast-Poly & CenterPoint & 72.42 & 70.73 & \best{+1.69} & [$+1.14$, $+2.34$] \\
+Released (greedy) & CenterPoint & 66.75 & 65.19 & \best{+1.56} & [$+0.79$, $+2.12$] \\
+Kalman (KF) & CenterPoint & 65.82 & 64.95 & $+0.87$ & [$-0.16$, $+1.69$] \\
+\midrule
+KF\_PRED & PCP-MV & 73.22 & 73.23 & $-0.01$ & \\
+KF\_PRED & CenterPoint & 64.70 & 64.68 & $+0.01$ & [$-0.45$, $+0.50$] \\
+\bottomrule
+\end{tabular}
+\caption{Val AMOTA (mean of 7 classes) with the devkit's interpolation of predictions on (I1, official) and off (I0).}
+\label{tab:cross}
+\end{table}
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lllc}
+\toprule
+Comparison (I1) & Detections & $\Delta$ [95\% CI] & Pedestrian \\
+\midrule
+KF\_PRED \dmi{} KF & PCP-MV & $-0.54$ [$-1.62$, $-0.01$] & $-2.97$ \\
+KF\_PRED \dmi{} KF & CenterPoint & $-1.12$ [$-2.07$, $-0.34$] & $-5.59$ \\
+\midrule
+KF + linker \dmi{} KF & PCP-MV & $+0.14$ [$-0.08$, $+0.25$] & \\
+Fast-Poly + linker \dmi{} Fast-Poly & CenterPoint & $+0.27$ [$-0.07$, $+0.36$] & \\
+Released + linker \dmi{} released & CenterPoint & $+0.12$ [$-0.36$, $+0.74$] & $-1.38$ \\
+KF + linker \dmi{} KF & CenterPoint & $-0.23$ [$-0.35$, $-0.16$] & $-1.67$ \\
+\bottomrule
+\end{tabular}
+\caption{A tracker's own gap predictions against leaving gaps to the devkit, and the rule linker on other trackers.}
+\label{tab:crosslink}
+\end{table}
+
+\noindent\textbf{Findings.}
+\begin{itemize}
+\item \textbf{Gap-filling is a general effect.} The devkit's interpolation adds $+1.5$ to $+2.9$ AMOTA in 4 of 5
+tracker/detector pairs (Table~\ref{tab:cross}), including a published state-of-the-art tracker, where it is positive
+in all 7 classes even though Fast-Poly already outputs its own predictions for short gaps. The fifth pair is
+borderline ($p=0.056$). This is comparable to the margins between recent leaderboard entries.
+\item \textbf{AMOTA rewards withholding boxes.} Writing the tracker's own predictions into gaps removes the devkit's
+gain (I1 $=$ I0) and scores significantly lower than leaving the gaps empty, on both detectors, most of all for
+pedestrians (Table~\ref{tab:crosslink}). Interpolating between two real detections after the fact beats an online
+forecast; a tracker tuned for AMOTA should leave uncertain frames empty.
+\item \textbf{The linker's gain does not transfer.} Its $+1.1$ on the released PCP-MV tracker repairs that
+tracker's early termination. On trackers that already bridge gaps it is not significant, or slightly negative.
+\end{itemize}
+
 \section{Related work (recent, top venues)}\label{sec:related}
 \emph{From abstracts and proceedings pages; full texts still to be read. Venues in brackets are confirmed on the
 proceedings page unless marked (v).}
@@ -345,8 +410,8 @@ nuScenes ID switches are unreliable. MCTrack [2024 (v)] adds motion metrics.
 \end{itemize}
 \noindent\textbf{Gap.} We found no recent top-venue work that analyses what AMOTA rewards, ablates the devkit's
 interpolation of predictions, splits AMOTA exactly into reach and quality, or shows that joins between false tracks are
-invisible to AMOTA, HOTA and IDF1. Applying these diagnostics to recent top-venue trackers (first 3DMOTFormer, which has
-public code and runs on CenterPoint detections) is the natural next step.
+invisible to AMOTA, HOTA and IDF1. Section~\ref{sec:cross} applies the interpolation control to Fast-Poly; a learned top-venue tracker
+(3DMOTFormer, trained here on CenterPoint train detections) is in progress.
 
 \section{Discussion}
 \textbf{Candidate contributions.}
@@ -355,14 +420,17 @@ public code and runs on CenterPoint detections) is the natural next step.
 control, locates a tracker's headroom and separates association gains from devkit gap-filling. It is general
 across classes.
 \item \emph{A finding about the benchmark.} In this strong tracker the association headroom is fragmentation, and
-under AMOTA linking pays almost only through the devkit's interpolation of joined gaps. Association quality beyond
+under AMOTA linking pays almost only through the devkit's interpolation of joined gaps. The devkit's gap-filling
+is worth 1.5--2.9 AMOTA across trackers and detectors, and it outscores a tracker's own gap predictions
+(Section~\ref{sec:cross}). Association quality beyond
 ``how many true fragments were joined'' is close to invisible to AMOTA; joins among false tracks are invisible to
 HOTA and IDF1 as well.
 \item \emph{A lever for large vehicles.} Truck and trailer are limited by false tracks (+10 to +16 AMOTA headroom),
 a detection and scoring problem rather than association.
 \end{enumerate}
 
-\noindent\textbf{Not supported.} That a learned join classifier beats a simple rule: higher same-owner precision is
+\noindent\textbf{Not supported.} That the rule linker is a general method gain: it does not transfer to other
+trackers (Section~\ref{sec:cross}). That a learned join classifier beats a simple rule: higher same-owner precision is
 the wrong objective, because most avoided ``wrong'' joins link false fragments that no metric counts. A learned
 method would need to target joins of two different real objects directly, or be combined with false-track
 suppression.
@@ -375,6 +443,6 @@ TrackEval, checked on hand-made sequences but not yet cross-run against TrackEva
 \section*{Reproducibility}
 All scripts take \texttt{--root}; each experiment writes a \texttt{summary.json}. Code, notes and per-experiment
 summaries are in \texttt{tracking\_analysis/}, \texttt{results/}, \texttt{NOTES.md} and \texttt{RESULTS.md}
-of the repository \url{https://github.com/PFUN4/DECA-R}. Seeds: bootstrap 20261204, 20261211 and 20261212; model 20261210.
+of the repository \url{https://github.com/PFUN4/DECA-R}. Seeds: bootstrap 20261204, 20261211--20261215; model 20261210.
 
 \end{document}

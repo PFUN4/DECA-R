@@ -1099,3 +1099,64 @@ Pedestrian: KF I1 − I0 = +5.20; KF_PRED − KF = −2.97.
    - So AMOTA rewards *withholding* boxes in gaps and letting the scorer interpolate. That is an evaluation artefact with a direct consequence for online trackers.
 3. **The linker's gain depends on the tracker.** On the Kalman tracker, which already bridges gaps of up to 6 frames, the linker adds only +0.14 (CI includes 0), against +1.10 on the released tracker (max_age 3). The linker mostly repairs early termination.
 4. TRAIN32 sanity check: KF 86.52 vs BASE 85.44, the same direction as val.
+
+## 23. Interpolation-off check on a published state-of-the-art tracker: Fast-Poly (11 Dec, done ~00:00)
+
+`deca_fastpoly_v1/run.py`. Setup:
+- **Tracker:** Fast-Poly (IEEE RA-L 2024; 75.8 AMOTA on test), official code (commit 694dec3), read before running. The authors' CenterPoint configuration, unchanged, run in its own venv.
+- **Detections:** CenterPoint's published val detections (the no-flip file, 66.8 NDS).
+- **Inputs:** the ordered detections and first/last scene tokens were built from the nuScenes val frame list.
+- **Output:** 386,038 boxes. Fast-Poly outputs predicted boxes for unmatched tracks itself (its `punish_num`).
+- **Sanity check:** Fast-Poly's own evaluation gives 72.4 AMOTA, against 73.7 reported with the flip-augmented CenterPoint file.
+
+| Arm | I1 | I0 |
+|---|---|---|
+| FP (Fast-Poly) | 72.42 | 70.73 |
+| FP_RULE (+ linker, 2,494 joins) | 72.70 | 70.76 |
+
+| Comparison | Δ AMOTA | 95% CI |
+|---|---|---|
+| FP I1 − I0 (devkit gap-filling) | **+1.69** | [+1.14, +2.34] |
+| FP_RULE − FP, I1 | +0.27 | [−0.07, +0.36] |
+| FP_RULE − FP, I0 | +0.03 | [−0.04, +0.25] |
+| FP_RULE I1 − I0 | +1.94 | [+1.16, +2.40] |
+
+FP I1 − I0 per class: bicycle +1.17, bus +2.30, car +2.07, motorcycle +2.25, pedestrian +2.12, trailer +0.64, truck +1.31.
+
+**Interpretation.**
+- The devkit's gap-filling contributes a significant +1.7 AMOTA to a published state-of-the-art tracker. It is positive in all 7 classes, even though Fast-Poly already outputs its own predictions for short gaps. That is about a third of the margin separating recent leaderboard entries.
+- Our linker's +0.27 is not significant, and with interpolation off it is ≈ 0. As in part A, linking adds little to a tracker that already keeps tracks alive.
+- Together with sections 15 (PCP-MV tracker) and 22 (Kalman tracker), the gap-filling dependence now holds on 3 trackers. The second-detector run (B) is still running.
+
+## 24. Interpolation-off check on a second detector (part B, 11 Dec, done ~09:55)
+
+`deca_second_detector_v1/run.py`. Setup:
+- **Detections:** CenterPoint's published val detections (no-flip, 66.8 NDS), in place of PCP-MV's.
+- **Trackers:** the released greedy tracker (PUB) and part A's Kalman tracker (KF), with the same fixed settings. Nothing tuned.
+- **Linker:** the same hand-set rule linker (25,069 joins on PUB, 4,770 on KF).
+- **Devkit limit:** KF_PRED writes its own gap boxes, so many frames exceed 500 boxes; the top 500 by score were kept, as Fast-Poly does.
+- **Check:** recomputed per-scene AMOTA matches the official numbers to ≤ 3.3e-16 in all 10 runs.
+
+| Arm | I1 | I0 |
+|---|---|---|
+| PUB | 66.75 | 65.19 |
+| PUB_RULE | 66.86 | 65.30 |
+| KF | 65.82 | 64.95 |
+| KF_PRED (own gap output) | 64.70 | 64.68 |
+| KF_RULE | 65.59 | 64.92 |
+
+| Comparison | Δ AMOTA | 95% CI | p(≤0) |
+|---|---|---|---|
+| PUB I1 − I0 (devkit gap-filling) | **+1.56** | [+0.79, +2.12] | 0.000 |
+| KF I1 − I0 | +0.87 | [−0.16, +1.69] | 0.056 |
+| KF_PRED − KF, I1 | **−1.12** | [−2.07, −0.34] | 0.998 (pedestrian −5.59) |
+| KF_PRED I1 − I0 | +0.01 | [−0.45, +0.50] | |
+| PUB_RULE − PUB, I1 | +0.12 | [−0.36, +0.74] | 0.25 |
+| PUB_RULE − PUB, I0 | +0.11 | [−0.07, +0.59] | |
+| KF_RULE − KF, I1 | **−0.23** | [−0.35, −0.16] | 1.000 (pedestrian −1.67) |
+| KF − PUB, I1 | −0.93 | [−2.03, +0.33] | |
+
+**Interpretation.**
+- **Gap-filling holds on a second detector.** On CenterPoint detections, the devkit's interpolation adds a significant +1.56 to the released tracker. That makes 4 tracker/detector pairs that are significant or nearly so: PCP-MV +2.24, KF on PCP-MV +2.85, Fast-Poly on CenterPoint +1.69, PUB on CenterPoint +1.56. KF on CenterPoint, +0.87, is borderline (p = 0.056).
+- **A tracker's own predictions score worse than letting the devkit interpolate.** KF_PRED − KF is −1.12 (significant), driven by pedestrians (−5.59). This replicates part A (−0.54, pedestrian −2.97) on a second detector. Once a tracker fills its own gaps, the devkit's interpolation adds nothing (+0.01).
+- **The linker does not transfer.** On the released tracker it adds +0.12 (not significant). On KF it costs a small but significant −0.23, all from pedestrians. With parts A and 23, the linker is a repair for one tracker's early termination, not a general gain. It should not be claimed as a contribution.

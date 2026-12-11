@@ -12,7 +12,7 @@
 
 \title{PCP-MV tracking analysis: progress update}
 \author{DECA-R tracking analysis}
-\date{10 December 2026, 17:30 UTC}
+\date{11 December 2026, 10:45 UTC}
 
 \begin{document}
 \maketitle
@@ -81,27 +81,54 @@ designed for the metric should therefore withhold uncertain boxes, which is our 
 tracker, which already bridges gaps, against $+1.10$ on the released tracker. It mainly repairs early termination.
 \end{itemize}
 
-\section{Running now}
+\section{Fast-Poly and part B results (done)}
+The same check on CenterPoint's published val detections (66.8 NDS), with Fast-Poly (IEEE RA-L 2024, official code
+and configuration, unchanged), the released tracker and the Kalman tracker. Nothing tuned on val.
+
+\smallskip
+\begin{tabular}{llcccc}
+\toprule
+Tracker & Detections & I1 & I0 & I1 \dmi{} I0 & 95\% CI \\
+\midrule
+Released (greedy) & PCP-MV & 72.82 & 70.58 & $+2.24$ & [$+1.76$, $+2.88$] \\
+Kalman & PCP-MV & 73.76 & 70.90 & $+2.85$ & [$+2.08$, $+3.87$] \\
+Fast-Poly & CenterPoint & 72.42 & 70.73 & $+1.69$ & [$+1.14$, $+2.34$] \\
+Released (greedy) & CenterPoint & 66.75 & 65.19 & $+1.56$ & [$+0.79$, $+2.12$] \\
+Kalman & CenterPoint & 65.82 & 64.95 & $+0.87$ & [$-0.16$, $+1.69$] \\
+\bottomrule
+\end{tabular}
 \begin{itemize}
-\item \textbf{B: second detector.} CenterPoint's published val detections (66.8 NDS) through the released tracker,
-the Kalman tracker and the linker, with the same checks. Expected around 20:30 UTC.
-\item \textbf{Fast-Poly (IEEE RA-L 2024; 75.8 AMOTA test).} The authors' code and configuration, unchanged, on the
-same CenterPoint detections, scored with interpolation on and off, with and without the linker. This tests the effect
-on a published state-of-the-art tracker. Expected around 18:30 UTC.
+\item \textbf{Gap-filling holds across trackers and detectors.} The devkit's interpolation adds $+1.5$ to $+2.9$
+AMOTA in 4 of 5 tracker/detector pairs, including a published state-of-the-art tracker, where it is positive in all
+7 classes. The fifth pair is borderline ($p = 0.056$).
+\item \textbf{AMOTA rewards withholding boxes, again.} On CenterPoint detections, the Kalman tracker's own gap
+predictions score $1.12$ [$-2.07$, $-0.34$] below leaving the gaps to the devkit, and $5.59$ below for pedestrians
+(part A: $0.54$ and $2.97$).
+\item \textbf{The linker does not transfer.} On other trackers its effect is $+0.27$ (Fast-Poly), $+0.12$ and
+$+0.14$ (intervals contain 0), and $-0.23$ [$-0.35$, $-0.16$] on the Kalman tracker with CenterPoint detections. It
+repairs one tracker's early termination; it is not a general method gain.
 \end{itemize}
+
+\section{Running now: 3DMOTFormer (ICCV 2023)}
+A learned graph-transformer tracker with no released weights, trained here on CenterPoint's train detections with
+the authors' configuration (12 epochs). A short GPU measurement under the approved 40\,GB template showed a peak of
+0.30\,GB and no speed-up over the CPU workspace (1.0 vs.\ 0.82\,s per step), so training runs on CPU. The first
+attempt stopped at its first validation step because of a library version mismatch (pandas~2 with the nuScenes
+devkit); this is fixed and training has restarted. Expected end: about 21:00 UTC, followed by the same
+interpolation on/off and linker checks.
 
 \section{Recommended next steps}
 \subsection*{CPU (no approval needed)}
 \begin{enumerate}
-\item Finish B and Fast-Poly, and update the report.
+\item B and Fast-Poly are done (above).
 \item \textbf{Literature, revised for top venues and recent work} (done 16:00; see \texttt{LITERATURE.md} on GitHub).
 Recent methods report AMOTA gains without an interpolation control: GRAE-3DMOT (CVPR 2025), ADA-Track (CVPR 2024),
 JDT3D (ECCV 2024), 3DMOTFormer and DQTrack (ICCV 2023). Offline track completion is an explicit goal in DetZero and
 CTRL (ICCV 2023) and in Offline Tracking with Object Permanence (IV 2024). No top-venue work analyses what AMOTA
 rewards, so the gap is current.
-\item Apply the interpolation-off check to \textbf{3DMOTFormer (ICCV 2023)}, a learned tracker. It has no
-released weights, so it must be trained on CenterPoint's train detections (now downloaded): see GPU item 5.
-\item If A and B confirm the findings, draft an \textbf{analysis paper}: how nuScenes tracking gains arise, and what
+\item Apply the interpolation-off check to \textbf{3DMOTFormer (ICCV 2023)}, a learned tracker (training now,
+on CPU).
+\item A, B and Fast-Poly confirm the findings: draft an \textbf{analysis paper}: how nuScenes tracking gains arise, and what
 AMOTA, HOTA and IDF1 do and do not reward. Pedestrians would be a case study.
 \item Cross-check our HOTA/IDF1 port against TrackEval itself. This needs permission to run that library in the
 workspace.
@@ -138,8 +165,8 @@ split (GPU) and one official submission.
 
 \begin{enumerate}[resume]
 \item \textbf{Train 3DMOTFormer (ICCV 2023)} on CenterPoint train detections (approved by the supervisor), to apply
-the interpolation-off check to a learned top-venue tracker. The model is small. A short run measures peak VRAM first,
-and the GPU request is sized from that measurement (Condor or Colab if under 20\,GB). The checklist is in
+the interpolation-off check to a learned top-venue tracker. Measured on the approved 40\,GB template: peak
+0.30\,GB, and no faster than CPU, so it is training on CPU and needs no GPU. The checklist is in
 \texttt{deca\_3dmotformer\_v1/GPU\_CHECKLIST.md}.
 \end{enumerate}
 
@@ -160,20 +187,20 @@ This is why a learned linker with twice the precision scores no better than a si
 
 \noindent\textbf{Still weak.}
 \begin{itemize}
-\item Part A confirms the interpolation effect on a second tracker. B (second detector) and Fast-Poly (a published
-state-of-the-art tracker) are running. If they confirm it too, the claim no longer rests on PCP-MV alone.
+\item The interpolation effect now holds on 3 trackers (including Fast-Poly) and 2 detectors, so it no longer rests
+on PCP-MV alone. A learned tracker (3DMOTFormer) is still to come.
 \item No method gain beyond $\approx +1$ AMOTA, which is not enough for a method paper.
 \item The literature check rests on abstracts, so the full papers may show overlap.
 \end{itemize}
 
-\noindent\textbf{Realistic target.} If A and B confirm the findings: an analysis paper for a workshop, a journal
+\noindent\textbf{Realistic target.} A, B and Fast-Poly confirm the findings: an analysis paper for a workshop, a journal
 (e.g.\ IEEE T-ITS or RA-L), or an evaluation-focused conference track. Adding false-track suppression for truck and
 trailer (GPU work item 2; $+10$ to $+16$ AMOTA in the oracles) is the best route to a method contribution on top.
 
 \section{Risks and open points}
 \begin{itemize}
 \item Our method-level gains are small (about $+1$ AMOTA). The strongest contribution is the analysis, so it must
-hold across trackers and detectors; A and B test exactly this.
+hold across trackers and detectors. It does for 3 trackers and 2 detectors; the linker gain does not.
 \item The training data is small (32 train scenes) until GPU item 1 is done.
 \item The literature check is preliminary: it rests on abstracts and search snippets.
 \end{itemize}

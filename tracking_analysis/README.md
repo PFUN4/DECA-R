@@ -29,6 +29,15 @@ them `deca_ped_detach_oracle_v1`, `deca_ped_repair_merge_oracle_v1` and `deca_pe
 only the released tracker output. `deca_gapfill_v1` needs the TRAIN32 detection caches (the same inputs as the
 `deca_train32_*` scripts) and the nuScenes train annotations. These experiments need nothing beyond PCP-MV and nuScenes.
 
+The cross-tracker checks need more inputs. `deca_second_detector_v1` and `deca_fastpoly_v1` read CenterPoint's
+published val detections (`<root>/centerpoint_val/infos_val_10sweeps_withvelo_filter_True.json`, from the CenterPoint
+authors' share). `deca_fastpoly_v1` also needs the official Fast-Poly code (commit 694dec3) in
+`<root>/third_party/FastPoly` and its environment in `<root>/envs/fastpoly`. `deca_3dmotformer_v1` needs the official
+3DMOTFormer code (commit 9e88c24, with submodules) in `<root>/third_party/3DMOTFormer`, a Python 3.8 environment
+(torch 1.13.1, torch_geometric 2.3.1, pandas < 2), and the CPU-only IoU op in `ops/iou3d_cpu_only`
+(`CC=gcc CXX=g++ pip install .`). These scripts use absolute paths under `/home/local/data/friday`; edit them for
+another machine.
+
 Each script runs at most 4 devkit evaluations at once (3 for the all-class one) to stay within a 50 GB memory limit.
 
 The B1R experiments (`deca_b1r_*`, `deca_train32_backward_b1r.*`, `deca_assoc_learning_curve_v1`) import the helper
@@ -58,6 +67,10 @@ are not in this repository, so these experiments can only be rerun where the cac
 | `deca_gapfill_v1` | Learned fragment linker, trained and selected on train scenes, one val run | 17 |
 | `deca_gapfill_v2` | Wider τ grid on train, and all-class paired bootstrap on val | 18 |
 | `deca_hota_idf1_v1` | HOTA, IDF1 and MOTA for the linkers (TrackEval port), and join types | 19 |
+| `deca_second_tracker_v1` | Interpolation off/on with a second tracker (Kalman, own gap output, + linker) on PCP-MV detections | 22 |
+| `deca_fastpoly_v1` | Interpolation off/on for Fast-Poly (RA-L 2024) on CenterPoint val detections, + linker | 23 |
+| `deca_second_detector_v1` | Interpolation off/on for both trackers on CenterPoint val detections, + linker | 24 |
+| `deca_3dmotformer_v1` | Learned tracker 3DMOTFormer (ICCV 2023): data prep, training (CPU), VRAM measurement, GPU checklist | in progress |
 
 ## Conventions
 
