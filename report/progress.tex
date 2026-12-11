@@ -12,7 +12,7 @@
 
 \title{PCP-MV tracking analysis: progress update}
 \author{DECA-R tracking analysis}
-\date{11 December 2026, 10:45 UTC}
+\date{11 December 2026, 11:30 UTC}
 
 \begin{document}
 \maketitle
@@ -114,8 +114,16 @@ A learned graph-transformer tracker with no released weights, trained here on Ce
 the authors' configuration (12 epochs). A short GPU measurement under the approved 40\,GB template showed a peak of
 0.30\,GB and no speed-up over the CPU workspace (1.0 vs.\ 0.82\,s per step), so training runs on CPU. The first
 attempt stopped at its first validation step because of a library version mismatch (pandas~2 with the nuScenes
-devkit); this is fixed and training has restarted. Expected end: about 21:00 UTC, followed by the same
-interpolation on/off and linker checks.
+devkit); this is fixed and training restarted at 10:35 UTC. The authors' per-epoch validation scoring is for
+logging only and takes over 30 minutes on CPU, so validation is now scored once, after the last epoch; training is
+unchanged. Expected end: about 20:30 UTC, followed by the same interpolation on/off and linker checks.
+
+\section{Running now: does the linker's identity gain transfer?}
+On the released PCP-MV tracker the linker gives significant identity gains (AssA $+1.1$ to $+1.3$, IDF1 $+0.8$ to
+$+0.9$, HOTA $+0.6$ to $+0.7$; about half of each remains with interpolation off). We are scoring the linker pairs of
+the released tracker and Fast-Poly on CenterPoint detections, and the Kalman tracker on both detectors, with the same
+HOTA/IDF1 code, thresholds fixed in advance, and the difference at every threshold. If the gains hold, the linker is a
+method contribution for trackers that end tracks early; if not, it rests on one tracker and one detector.
 
 \section{Recommended next steps}
 \subsection*{CPU (no approval needed)}
@@ -173,17 +181,34 @@ the interpolation-off check to a learned top-venue tracker. Measured on the appr
 \section{Assessment: is there a publishable contribution?}
 \textbf{Yes, but as an analysis paper, not as a new tracking method.}
 
-\smallskip\noindent\textbf{Publishable parts.}
-\begin{itemize}
-\item \emph{A new diagnostic:} an exact reach/quality split of AMOTA with ground-truth oracles per class. We found no
-published equivalent.
-\item \emph{A finding that changes how nuScenes results are read:} fragment linking raises AMOTA almost only through
-the devkit's gap interpolation. The gain is $\approx +1.0$ with it and $\approx +0.1$ without, with intervals, over 7
-classes. Offline methods such as Offline-Poly report gains without this control.
-\item \emph{A metric finding:} most ``wrong'' joins connect two false tracks, which AMOTA, HOTA and IDF1 all ignore.
-This is why a learned linker with twice the precision scores no better than a simple rule.
-\item \emph{Rigour:} train-only selection, 10{,}000-resample paired intervals, exact reproduction checks, public code.
-\end{itemize}
+\smallskip\noindent\textbf{Candidate contributions, strongest first.}
+\begin{enumerate}
+\item \textbf{AMOTA's built-in gap-filling inflates scores (main finding).} The devkit's interpolation of a
+tracker's output adds $+1.5$ to $+2.9$ AMOTA in 4 of 5 tracker/detector pairs, including Fast-Poly (positive in all 7
+classes). This is about the size of the gap between recent leaderboard entries, and none of the recent top-venue papers
+we checked controls for it. 3DMOTFormer will add a learned tracker.
+\item \textbf{AMOTA rewards leaving gaps empty.} A tracker that writes its own predicted boxes into gaps scores lower
+than one that leaves them to the devkit, significantly on both detectors ($-0.54$ and $-1.12$; pedestrians $-2.97$ and
+$-5.59$). The metric pays trackers to withhold boxes, the opposite of what an online system needs. Recommendation:
+report AMOTA with interpolation off as well.
+\item \textbf{An exact diagnostic for a tracker's headroom.} AMOTA splits exactly into reach and quality per class;
+with ground-truth oracles and the interpolation control it locates headroom and separates real association gains from
+devkit gap-filling. We found no published equivalent, and others can run it on their own trackers.
+\item \textbf{Some wrong joins are invisible to every metric.} Most ``wrong'' joins connect two false tracks, which
+AMOTA, HOTA and IDF1 all ignore. This is why a learned linker with twice the precision scores no better than a simple
+rule.
+\item \textbf{False-track suppression for truck and trailer (best route to a method gain).} The oracles show $+10$ to
+$+16$ AMOTA headroom from removing false tracks, against about $+1$ from association. It needs a GPU feature pass (GPU
+item 2) and approval.
+\item \textbf{Pedestrian case study.} Pedestrians show every effect at its largest (gap-filling $+4$ to $+5$, own
+predictions $-3$ to $-6$), so they serve as the worked example.
+\item \textbf{The rule linker, scoped to trackers that end tracks early} (pending the check above): $+1.10$ AMOTA and
+significant identity gains on the released PCP-MV tracker; no gain on trackers that already bridge gaps.
+\end{enumerate}
+Items 1--4 make a coherent analysis paper (what nuScenes tracking gains are made of, and what AMOTA, HOTA and IDF1 do
+and do not reward). Items 5 and 7 would add a method contribution; item 5 is what could move it from a journal or
+workshop towards a main conference. Rigour throughout: nothing tuned on val, 10{,}000-resample paired intervals,
+recomputed metrics matching the official ones to $10^{-16}$, public code.
 
 \noindent\textbf{Still weak.}
 \begin{itemize}
