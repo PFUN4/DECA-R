@@ -1,0 +1,20 @@
+\begin{tabular}{lcccc}
+\toprule
+Tracker & On & Rank & Off & Rank \\
+\midrule
+\multicolumn{5}{l}{\emph{PCP-MV detections}} \\
+Released greedy & 72.82 & 4 & 70.58 & 4 \\
+Kalman & 73.76 & \textbf{2} & 70.90 & \textbf{3} \\
+Kalman + own gap boxes & 73.22 & \textbf{3} & 73.23 & \textbf{1} \\
+Kalman + linker & 73.89 & \textbf{1} & 70.91 & \textbf{2} \\
+\midrule
+\multicolumn{5}{l}{\emph{CenterPoint detections}} \\
+Released greedy & 66.75 & 4 & 65.19 & 4 \\
+Released greedy + linker & 66.86 & 3 & 65.30 & 3 \\
+Kalman & 65.82 & 5 & 64.95 & 5 \\
+Kalman + own gap boxes & 64.70 & 7 & 64.68 & 7 \\
+Kalman + linker & 65.59 & 6 & 64.92 & 6 \\
+Fast-Poly & 72.42 & 2 & 70.73 & 2 \\
+Fast-Poly + linker & 72.70 & 1 & 70.76 & 1 \\
+\bottomrule
+\end{tabular}

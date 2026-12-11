@@ -40,22 +40,39 @@ official score, and release code to do so.
 Visual tracking, performance evaluation and benchmarking, autonomous vehicle navigation.
 \end{IEEEkeywords}
 
-\section{Introduction}
-\IEEEPARstart{T}{racking} results on nuScenes~\cite{caesar2020nuscenes} are compared by AMOTA, and recent methods
-differ by one to two points~\cite{li2024fastpoly,ding20233dmotformer}. Before computing the metric, the official
-evaluator fills every gap inside a predicted track with linearly interpolated boxes (Fig.~\ref{fig:mechanism}). This
-step is rarely mentioned and, to our knowledge, never ablated.
 
-\noindent\textbf{Contributions.}
+\section{Introduction}
+\IEEEPARstart{M}{ulti-object} tracking (MOT) of 3D boxes is a core component of autonomous driving, and the nuScenes
+benchmark~\cite{caesar2020nuscenes} ranks trackers by AMOTA, the average multi-object tracking accuracy over recall
+levels. Recent trackers, learning-free~\cite{li2024fastpoly} and learned~\cite{ding20233dmotformer}, are separated by
+one to two AMOTA points, and new methods are judged by gains of that size.
+
+Before it computes AMOTA, the official evaluator post-processes every predicted track: it replaces each box score by
+the mean score of its track and fills every frame a track skips with a linearly interpolated box
+(Fig.~\ref{fig:mechanism}). The second step is part of the official code but is rarely discussed, and we found no
+work that measures its effect on reported results. It matters because it changes what a tracker is rewarded for: a
+track that stops for three frames and resumes is credited with three boxes it never produced.
+
+We study this effect with a simple control, the same evaluation with interpolation disabled for predicted tracks
+only, applied to three trackers on two detectors, and with diagnostics that locate where a tracker's AMOTA headroom
+lies. Our contributions are:
 \begin{enumerate}
-\item We quantify evaluator gap-filling across three trackers and two detectors: it is worth 1.6--2.9 AMOTA,
-comparable to the margins between recent methods (Sec.~\ref{sec:gapfill}).
-\item We show that AMOTA rewards leaving uncertain frames empty rather than predicting them (Sec.~\ref{sec:ownpred}).
-\item We give an exact reach/quality decomposition of AMOTA with ground-truth oracles that locates a tracker's
-headroom (Sec.~\ref{sec:decomp}).
-\item We show that most erroneous joins link two false tracks, which no standard metric sees, and give a
-training-free linker whose gains hold for greedy trackers (Sec.~\ref{sec:linker}).
+\item \emph{Evaluator gap-filling is a large, general effect.} It is worth 1.6--2.9 AMOTA in four of five
+tracker/detector pairs, including Fast-Poly~\cite{li2024fastpoly}, where it is positive in every class
+(Sec.~\ref{sec:gapfill}).
+\item \emph{AMOTA rewards withholding boxes.} A tracker that predicts boxes through short gaps scores significantly
+lower than the same tracker leaving the gaps empty, and turning interpolation off reverses the ranking
+(Sec.~\ref{sec:ownpred}).
+\item \emph{An exact reach/quality decomposition of AMOTA} with ground-truth oracles, which separates missing recall
+levels from accuracy at the levels reached and shows that identity headroom is fragmentation, while truck and
+trailer are limited by false tracks (Sec.~\ref{sec:decomp}).
+\item \emph{Invisible joins and a scoped linker.} Most wrong joins of a fragment linker connect two false tracks, which
+AMOTA, HOTA and IDF1 all ignore; a training-free linker improves association for greedy trackers on two detectors
+but not for trackers that already bridge gaps (Sec.~\ref{sec:linker}).
 \end{enumerate}
+All intervals are paired scene bootstraps, nothing is selected on validation data, and our code is
+public.\footnote{\url{https://github.com/PFUN4/DECA-R}}
+
 
 \begin{figure}[t]
 \centering
@@ -82,18 +99,41 @@ boxes.}
 \end{figure}
 
 \section{Related Work}
-\todo{Condense LITERATURE.md and report Sec.~10; read full texts of SimpleTrack~\cite{pang2022simpletrack},
-Offline-Poly and the nuScenes metric critiques before submission.} Learning-free trackers~\cite{weng2020ab3dmot,
-yin2021centerpoint,pang2022simpletrack,li2024fastpoly} and learned association~\cite{ding20233dmotformer} report AMOTA
-gains without an interpolation control. Offline methods~\cite{ma2023detzero,fan2023ctrl} link and complete tracks
-explicitly. HOTA~\cite{luiten2021hota} separates detection and association.
+\textbf{3D MOT on nuScenes.} Tracking-by-detection with greedy centre matching~\cite{yin2021centerpoint} and Kalman
+filters~\cite{weng2020ab3dmot} remains strong. Learning-free trackers with class-specific motion models and
+association~\cite{pang2022simpletrack,li2024fastpoly} lead among online methods, and learned association, such as the
+graph transformer of 3DMOTFormer~\cite{ding20233dmotformer}, has been proposed as an alternative. These works report
+AMOTA as computed by the official evaluator; we found none that reports results with its interpolation disabled.
+\todo{add GRAE-3DMOT (CVPR 2025), ADA-Track (CVPR 2024), JDT3D (ECCV 2024), DQTrack (ICCV 2023) with verified
+references.}
+
+\textbf{Offline tracking and track completion.} Offboard pipelines link fragmented tracks and complete them as an
+explicit goal~\cite{ma2023detzero,fan2023ctrl}, and offline tracking with object permanence re-identifies objects across
+occlusions \todo{cite Liu and Caesar, IV 2024}. These methods are evaluated with detection metrics or report AMOTA
+without separating the evaluator's own gap-filling, which is the effect we isolate.
+
+\textbf{Tracking metrics.} CLEAR MOT~\cite{bernardin2008clear} and IDF1~\cite{ristani2016idf1} score detection and
+identity errors at one threshold, and HOTA~\cite{luiten2021hota} balances detection and association. SimpleTrack
+\cite{pang2022simpletrack} notes that the nuScenes evaluator interpolates predictions \todo{confirm from full text
+what SimpleTrack reports}. We quantify the effect across trackers and detectors and show which errors no metric sees.
 
 \section{Protocol}\label{sec:protocol}
-All experiments use nuScenes val (150 scenes) and the official devkit. \emph{Interpolation off} (I0) applies the
-devkit unchanged except that its gap interpolation is disabled for predicted tracks only; ground truth is processed
-as usual. Differences are paired scene bootstraps (10{,}000 resamples) of the exact per-scene AMOTA, which reproduces
-the official numbers to $10^{-15}$. HOTA, AssA and IDF1 use a port of TrackEval~\cite{luiten2020trackeval} that
-matches TrackEval's own code exactly on our sequences. No setting is selected on val.
+\textbf{Data and metric.} All results are on nuScenes val (150 scenes) with the official devkit
+(\texttt{tracking\_nips\_2019}); AMOTA is the mean over seven classes, in points. \emph{Interpolation off} (I0) runs the
+devkit unchanged except that its gap interpolation is skipped for predicted tracks; ground truth is built as usual.
+\emph{Interpolation on} (I1) is the official setting.
+
+\textbf{Trackers and detectors.} We use detections from PCP-MV~\cite{pcpmv} and CenterPoint's published val
+detections~\cite{yin2021centerpoint} (66.8 NDS). Trackers are (i) the released greedy tracker of
+CenterPoint/PCP-MV, which ends a track after three missed frames; (ii) a Kalman-filter tracker with two-stage
+association that keeps tracks for six frames, either leaving missed frames empty or writing its own predicted boxes
+into them; (iii) Fast-Poly~\cite{li2024fastpoly} with its authors' code and configuration, unchanged; and (iv)
+3DMOTFormer~\cite{ding20233dmotformer}, trained with its authors' configuration on CenterPoint train detections. All
+settings were fixed before any val run.
+
+\textbf{Statistics.} Differences are paired scene bootstraps (10{,}000 resamples, the same for all methods) of the
+exact per-scene AMOTA, which reproduces every official per-class value to $10^{-15}$. HOTA, AssA and IDF1 come from a
+port of TrackEval~\cite{luiten2020trackeval} that matches TrackEval's own code exactly on our sequences.
 
 \section{Evaluator Gap-Filling Across Trackers}\label{sec:gapfill}
 \begin{table}[t]
@@ -107,12 +147,18 @@ matches TrackEval's own code exactly on our sequences. No setting is selected on
 \caption{AMOTA gained from evaluator gap-filling, with 95\% paired-bootstrap intervals. Hollow: interval includes 0.}
 \label{fig:gapfill}
 \end{figure}
-Table~\ref{tab:gapfill} and Fig.~\ref{fig:gapfill}. \todo{text; add 3DMOTFormer and SimpleTrack/Poly-MOT rows.}
+Table~\ref{tab:gapfill} and Fig.~\ref{fig:gapfill} compare each tracker with and without the evaluator's
+interpolation. The gain is significant in four of five pairs, from $+1.56$ to $+2.85$ AMOTA, and borderline in the
+fifth ($+0.87$, $p=0.056$). It is not specific to one detector or one tracker design: Fast-Poly, which already
+outputs predicted boxes for short gaps, still gains $+1.69$, positive in all seven classes (bicycle $+1.17$ to bus
+$+2.30$). The effect is as large as the differences between recently published trackers, so AMOTA comparisons that do
+not control for it can attribute to a method what is in part the evaluator's gap-filling. Pedestrians gain most
+($+4$ to $+5$ on PCP-MV detections), because their tracks fragment most often.
 
 \section{AMOTA Rewards Withholding Boxes}\label{sec:ownpred}
 \begin{table}[t]
 \centering\caption{Kalman tracker writing its own predicted boxes into gaps, minus leaving the gaps empty
-(interpolation on).}
+(interpolation on). Bold: 95\% CI excludes 0.}
 \label{tab:ownpred}
 \footnotesize
 \input{tables/tab_ownpred}
@@ -122,10 +168,49 @@ Table~\ref{tab:gapfill} and Fig.~\ref{fig:gapfill}. \todo{text; add 3DMOTFormer 
 \caption{Per-class effect of a tracker's own gap predictions, with 95\% intervals.}
 \label{fig:ownpred}
 \end{figure}
-Table~\ref{tab:ownpred} and Fig.~\ref{fig:ownpred}. \todo{text; ranking-reversal table.}
+\begin{table}[t]
+\centering\caption{Val AMOTA and rank with evaluator interpolation on and off. Bold ranks change.}
+\label{tab:ranking}
+\footnotesize\setlength{\tabcolsep}{5pt}
+\input{tables/tab_ranking}
+\end{table}
+An online tracker that loses an object can either predict its box forward or leave the frame empty. With the same
+Kalman tracker, the first choice scores significantly lower under the official metric, on both detectors
+(Table~\ref{tab:ownpred}): $-0.54$ on PCP-MV detections and $-1.12$ on CenterPoint, and $-2.97$ and $-5.59$ for
+pedestrians (Fig.~\ref{fig:ownpred}). Once the tracker fills its gaps itself, the evaluator has nothing left to
+interpolate and the two settings agree (73.22 vs.\ 73.23). The evaluator's interpolation is computed after the fact
+between two real detections, so it is better placed than any forecast an online tracker can make; the metric
+therefore pays a tracker to leave uncertain frames empty, which is the opposite of what a downstream planner needs.
+
+The choice can reorder methods (Table~\ref{tab:ranking}). On PCP-MV detections, the tracker that writes its own gap
+boxes ranks third of four with interpolation on and first with it off. On CenterPoint detections the ranking is
+stable, because the gains are similar across trackers there.
 
 \section{Exact Reach/Quality Decomposition}\label{sec:decomp}
-\todo{From report Sec.~4--5: decomposition, oracles, truck/trailer false tracks; extend to Fast-Poly and 3DMOTFormer.}
+\begin{table}[t]
+\centering\caption{Oracle gains for the released tracker on PCP-MV detections, val. Perfect identity is split exactly
+into reach and quality (Eq.~\ref{eq:decomp}).}
+\label{tab:decomp}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\input{tables/tab_decomp}
+\end{table}
+The devkit averages MOTAR over 40 recall levels and counts unreachable levels as zero, so exactly
+$\mathrm{AMOTA} = n\bar q/40$, with $n$ the number of reachable levels and $\bar q$ the mean MOTAR over them. Any change
+splits into
+\begin{equation}
+\Delta\mathrm{AMOTA} = \underbrace{(n-n_0)\,\bar q_0/40}_{\text{reach}} + \underbrace{n\,(\bar q-\bar q_0)/40}_{\text{quality}} .
+\label{eq:decomp}
+\end{equation}
+We pair this with ground-truth oracles that each fix one kind of error: \emph{perfect identity} gives every box the ID
+of the ground-truth object it covers, \emph{join fragments} merges tracks of the same object, and \emph{drop false
+boxes} deletes boxes that cover no object (Table~\ref{tab:decomp}).
+
+Two regimes appear. For car, pedestrian, bus, motorcycle and bicycle, the identity headroom is almost all reach
+($+4.5$ to $+7.5$): fragmented tracks fail to reach the highest recall levels. It is fragmentation rather than
+identity switches; bicycle has one devkit ID switch, yet perfect identity is worth $+6.6$. Truck and trailer are
+instead limited by false tracks: only 21\% and 15\% of their tracks are real, and removing false boxes is worth
+$+10.9$ and $+15.8$, far more than any association fix. The decomposition thus tells a method designer which lever is
+open before any method is built. \todo{extend to Fast-Poly and 3DMOTFormer.}
 
 \section{Fragment Linking and Invisible Joins}\label{sec:linker}
 \begin{table}[t]
@@ -134,15 +219,46 @@ Table~\ref{tab:ownpred} and Fig.~\ref{fig:ownpred}. \todo{text; ranking-reversal
 \footnotesize\setlength{\tabcolsep}{3.5pt}
 \input{tables/tab_linker}
 \end{table}
+\begin{table}[t]
+\centering\caption{Val joins by the ground-truth owners of the two fragments joined (released tracker, PCP-MV).}
+\label{tab:joins}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\input{tables/tab_joins}
+\end{table}
 \begin{figure*}[t]
 \centering\includegraphics[width=\textwidth]{fig_linker_sweep}
 \caption{Linker effect on AssA and IDF1 at every score threshold, with evaluator interpolation on and off.}
 \label{fig:sweep}
 \end{figure*}
-Table~\ref{tab:linker} and Fig.~\ref{fig:sweep}. \todo{text; join types (false--false joins).}
+Since fragmentation dominates the identity headroom, we test a training-free fragment linker: a track end is joined
+to a track start of the same class at most six frames later if the constant-velocity prediction misses it by at most
+$1\,\mathrm{m}\cdot\sqrt{1+g}$ for a gap of $g$ frames, with one-to-one Hungarian assignment.
+
+On the released tracker with PCP-MV detections it adds $+1.10$ AMOTA, and significant association gains: AssA $+1.27$,
+IDF1 $+0.91$, HOTA $+0.69$ (Table~\ref{tab:linker}). With interpolation off, the AMOTA gain falls to $\approx +0.1$, but
+AssA and IDF1 gains of about $+0.5$ remain, so the association improvement is real while its AMOTA value comes mostly
+from the interpolated boxes in joined gaps. On CenterPoint detections, the same greedy tracker gains AssA at every
+score threshold (Fig.~\ref{fig:sweep}). Trackers that already bridge gaps, Fast-Poly and the Kalman tracker, change by
+a few tenths at most. The linker is therefore a repair for early track termination rather than a general gain.
+
+A gradient-boosted join classifier trained on 32 train scenes doubles the precision of the rule's joins, yet matches
+its AMOTA, HOTA and IDF1. Table~\ref{tab:joins} explains why: 1{,}101 of the rule's 1{,}608 wrong joins connect two
+\emph{false} fragments. Such joins change no metric, because neither fragment matches an object, so avoiding them earns
+nothing. Joins that merge two different real objects, the ones that harm identity, number 156 for the rule. Precision
+of a join classifier is therefore the wrong objective; only joins between real objects should count.
+
+With interpolation on, joining can also cost: the evaluator fills each joined gap with straight-line boxes, which
+become false positives when low-score fragments are kept, so HOTA and IDF1 fall at low score thresholds
+(Fig.~\ref{fig:sweep}). Better gap boxes, for example from a learned motion model, are a direct target for future work.
 
 \section{Recommendations and Conclusion}
-\todo{Report AMOTA with interpolation off alongside the official score; release devkit patch.}
+The nuScenes evaluator's gap-filling is worth up to three AMOTA points, depends on the tracker, and rewards
+leaving uncertain frames empty. We recommend that tracking papers (i) report AMOTA with evaluator interpolation
+disabled alongside the official score, (ii) report HOTA or IDF1 for any claimed association gain, and (iii) state
+whether the tracker outputs its own predicted boxes. The reach/quality decomposition and oracles locate where a
+tracker can still improve; on the trackers we studied, the largest open lever is false-track suppression for large
+vehicles rather than association. Code for the interpolation control, the decomposition and all experiments is
+public.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

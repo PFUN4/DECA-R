@@ -135,3 +135,44 @@ for trk, det, b, key in link:
     t.append(r'%s & %s & %s & %s & %s & %s \\' % (trk, det, sig(b, pm(b['delta'])), *[sig(hb[m], pm(hb[m]['delta'])) for m in ('HOTA', 'AssA', 'IDF1')]))
 t += [r'\bottomrule', r'\end{tabular}']
 write_tab('tab_linker', '\n'.join(t) + '\n')
+# Table: ranking reversal (same detections, interpolation on vs off)
+def ranks(entries):
+    on = sorted(entries, key=lambda e: -e[1]); off = sorted(entries, key=lambda e: -e[2])
+    return {e[0]: (on.index(e) + 1, off.index(e) + 1) for e in entries}
+def mean_pt(S, arm): return 100*S['point'][arm]['mean']
+groups = [('PCP-MV', [('Released greedy', A, 'BASE'), ('Kalman', A, 'KF'), ('Kalman + own gap boxes', A, 'KF_PRED'),
+                      ('Kalman + linker', A, 'KF_RULE')]),
+          ('CenterPoint', [('Released greedy', Bd, 'PUB'), ('Released greedy + linker', Bd, 'PUB_RULE'), ('Kalman', Bd, 'KF'),
+                           ('Kalman + own gap boxes', Bd, 'KF_PRED'), ('Kalman + linker', Bd, 'KF_RULE'),
+                           ('Fast-Poly', FP, 'FP'), ('Fast-Poly + linker', FP, 'FP_RULE')] + ([('3DMOTFormer', MF, 'MF'), ('3DMOTFormer + linker', MF, 'MF_RULE')] if MF else []))]
+t = [r'\begin{tabular}{lcccc}', r'\toprule', r'Tracker & On & Rank & Off & Rank \\']
+for det, ents in groups:
+    E = [(n, mean_pt(S, a + '_I1'), mean_pt(S, a + '_I0')) for n, S, a in ents]; R = ranks(E)
+    t += [r'\midrule', r'\multicolumn{5}{l}{\emph{%s detections}} \\' % det]
+    for n, on, off in E:
+        r1, r0 = R[n]; mk = (lambda r: r'\textbf{%d}' % r) if r1 != r0 else str
+        t.append(r'%s & %.2f & %s & %.2f & %s \\' % (n, on, mk(r1), off, mk(r0)))
+t += [r'\bottomrule', r'\end{tabular}']
+write_tab('tab_ranking', '\n'.join(t) + '\n')
+# Table: reach/quality decomposition of the oracles (released tracker, PCP-MV)
+DC = load('deca_allclass_decomposition_v1')
+order = ['car', 'pedestrian', 'bus', 'motorcycle', 'bicycle', 'truck', 'trailer']
+t = [r'\begin{tabular}{lccccc}', r'\toprule', r'Class & Base & \multicolumn{2}{c}{Perfect identity} & Join & Drop false \\',
+     r' & AMOTA & Reach & Quality & fragments & boxes \\', r'\midrule']
+for c in order:
+    oi, mg, dr = DC['decomposition']['ORACLE_ID'][c], DC['decomposition']['MERGE'][c], DC['decomposition']['DROP'][c]
+    t.append(r'%s & %.2f & %s & %s & %s & %s \\' % (c.capitalize(), 100*DC['metrics']['BASE'][c]['amota'], pm(oi['reach']),
+                                                   pm(oi['quality']), pm(mg['delta']), pm(dr['delta'])))
+t += [r'\bottomrule', r'\end{tabular}']
+write_tab('tab_decomp', '\n'.join(t) + '\n')
+# Table: join types of the linkers (released tracker, PCP-MV val)
+JK = json.load(open(RES/'deca_hota_idf1_v1'/'join_kinds.json'))
+names = {'HEUR': 'Rule', 'LEARN20': r'Learned ($\tau{=}0.2$)', 'LEARNSEL': r'Learned ($\tau{=}0.13$)'}
+t = [r'\begin{tabular}{lrrrrr}', r'\toprule', r'Linker & Joins & Same & Two & One & Both \\',
+     r' & & object & objects & false & false \\', r'\midrule']
+for k, n in names.items():
+    if k not in JK: continue
+    v = JK[k]['total']; tot = sum(v.values())
+    t.append(r'%s & %d & %d & %d & %d & \textbf{%d} \\' % (n, tot, v['same'], v['diff_objects'], v['one_false'], v['both_false']))
+t += [r'\bottomrule', r'\end{tabular}']
+write_tab('tab_joins', '\n'.join(t) + '\n')
