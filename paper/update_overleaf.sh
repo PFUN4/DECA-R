@@ -9,8 +9,8 @@ MSG=${1:-"Update paper figures, tables and text"}
 $PY "$REPO/paper/make_figures.py"
 # compile check in a scratch copy (IEEEtran.cls is provided by Overleaf; fetched here only for the check)
 T=$(mktemp -d); cp -r "$REPO/paper/." "$T/"
-[ -f "$T/IEEEtran.cls" ] || curl -sfL -o "$T/IEEEtran.cls" https://mirrors.ctan.org/macros/latex/contrib/IEEEtran/IEEEtran.cls
-[ -f "$T/IEEEtran.bst" ] || curl -sfL -o "$T/IEEEtran.bst" https://mirrors.ctan.org/macros/latex/contrib/IEEEtran/bibtex/IEEEtran.bst
+IEEE=${IEEE_DIR:-/home/local/data/friday/tools/ieeetran}   # local copy of IEEEtran.cls/.bst from CTAN
+cp "$IEEE"/IEEEtran.cls "$IEEE"/IEEEtran.bst "$T/" || { echo "IEEEtran.cls/.bst not found in $IEEE"; exit 1; }
 (cd "$T" && pdflatex -interaction=nonstopmode main >/dev/null && bibtex main >/dev/null && pdflatex -interaction=nonstopmode main >/dev/null \
   && pdflatex -interaction=nonstopmode main | grep -E "^!|Output written") || { echo "paper does not compile; see $T/main.log"; exit 1; }
 rm -rf "$T"
