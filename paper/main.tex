@@ -1,0 +1,149 @@
+% Draft for IEEE Robotics and Automation Letters (RA-L), IEEEtran journal format.
+% Figures and tables are generated from results/*/summary.json by paper/make_figures.py; do not edit them by hand.
+\documentclass[letterpaper,10pt,journal,twoside]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\definecolor{dkblue}{HTML}{257DE0}
+\definecolor{dkorange}{HTML}{F47230}
+\definecolor{dkgray}{HTML}{666666}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\markboth{IEEE Robotics and Automation Letters. Preprint version. Draft}{What Does AMOTA Reward?}
+
+\begin{document}
+\title{What Does AMOTA Reward? Evaluator Gap-Filling\\in 3D Multi-Object Tracking}
+\author{\todo{Authors and affiliations}}
+\maketitle
+
+\begin{abstract}
+AMOTA, the primary metric of the nuScenes tracking benchmark, is computed after the official evaluator linearly
+interpolates every gap inside a predicted track. We show that this step is a large and uncontrolled part of reported
+results. Turning it off for predictions alone lowers AMOTA by 1.6 to 2.9 points in four of five tracker/detector
+pairs, including the published state-of-the-art tracker Fast-Poly, where the effect is positive in all seven
+classes. The metric also rewards withholding boxes: a tracker that writes its own predicted boxes into gaps scores
+significantly lower than the same tracker leaving those frames empty, by up to 5.6 points for pedestrians. We introduce
+an exact reach/quality decomposition of AMOTA with ground-truth oracles, show that most erroneous track joins connect
+two false tracks and are invisible to AMOTA, HOTA and IDF1 alike, and give a training-free fragment linker whose
+association gains hold for greedy trackers on two detectors. All results use paired scene-bootstrap intervals and
+nothing is tuned on validation data. We recommend reporting AMOTA with evaluator interpolation disabled alongside the
+official score, and release code to do so.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Visual tracking, performance evaluation and benchmarking, autonomous vehicle navigation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{T}{racking} results on nuScenes~\cite{caesar2020nuscenes} are compared by AMOTA, and recent methods
+differ by one to two points~\cite{li2024fastpoly,ding20233dmotformer}. Before computing the metric, the official
+evaluator fills every gap inside a predicted track with linearly interpolated boxes (Fig.~\ref{fig:mechanism}). This
+step is rarely mentioned and, to our knowledge, never ablated.
+
+\noindent\textbf{Contributions.}
+\begin{enumerate}
+\item We quantify evaluator gap-filling across three trackers and two detectors: it is worth 1.6--2.9 AMOTA,
+comparable to the margins between recent methods (Sec.~\ref{sec:gapfill}).
+\item We show that AMOTA rewards leaving uncertain frames empty rather than predicting them (Sec.~\ref{sec:ownpred}).
+\item We give an exact reach/quality decomposition of AMOTA with ground-truth oracles that locates a tracker's
+headroom (Sec.~\ref{sec:decomp}).
+\item We show that most erroneous joins link two false tracks, which no standard metric sees, and give a
+training-free linker whose gains hold for greedy trackers (Sec.~\ref{sec:linker}).
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.75cm,font=\footnotesize,
+  det/.style={circle,draw=dkblue,fill=dkblue,minimum size=5pt,inner sep=0pt},
+  gap/.style={circle,draw=dkorange,fill=white,very thick,minimum size=5pt,inner sep=0pt},
+  gt/.style={rectangle,draw=dkgray,minimum size=6pt,inner sep=0pt}]
+\foreach \t in {0,...,9} \node[font=\scriptsize,text=dkgray] at (\t,-0.55) {\t};
+\node[anchor=east,text=dkgray] at (-0.5,-0.55) {frame};
+\node[anchor=east] at (-0.5,1.6) {ground truth};
+\foreach \t in {0,...,9} \node[gt] at (\t,1.6) {};
+\node[anchor=east] at (-0.5,0.8) {tracker output};
+\foreach \t in {0,1,2,6,7,8,9} \node[det] at (\t,0.8) {};
+\node[anchor=east] at (-0.5,0) {evaluator input};
+\foreach \t in {0,1,2,6,7,8,9} \node[det] at (\t,0) {};
+\foreach \t in {3,4,5} \node[gap] at (\t,0) {};
+\draw[dkorange,thick] (2.7,-0.95) -- (2.7,-1.05) -- (5.3,-1.05) -- (5.3,-0.95);
+\node[text=dkorange,font=\scriptsize] at (4,-1.35) {filled by the evaluator};
+\end{tikzpicture}
+\caption{The nuScenes evaluator linearly interpolates boxes into every gap inside a predicted track (orange) before
+matching. A tracker that leaves frames 3--5 empty is credited with them; one that predicts them is scored on its own
+boxes.}
+\label{fig:mechanism}
+\end{figure}
+
+\section{Related Work}
+\todo{Condense LITERATURE.md and report Sec.~10; read full texts of SimpleTrack~\cite{pang2022simpletrack},
+Offline-Poly and the nuScenes metric critiques before submission.} Learning-free trackers~\cite{weng2020ab3dmot,
+yin2021centerpoint,pang2022simpletrack,li2024fastpoly} and learned association~\cite{ding20233dmotformer} report AMOTA
+gains without an interpolation control. Offline methods~\cite{ma2023detzero,fan2023ctrl} link and complete tracks
+explicitly. HOTA~\cite{luiten2021hota} separates detection and association.
+
+\section{Protocol}\label{sec:protocol}
+All experiments use nuScenes val (150 scenes) and the official devkit. \emph{Interpolation off} (I0) applies the
+devkit unchanged except that its gap interpolation is disabled for predicted tracks only; ground truth is processed
+as usual. Differences are paired scene bootstraps (10{,}000 resamples) of the exact per-scene AMOTA, which reproduces
+the official numbers to $10^{-15}$. HOTA, AssA and IDF1 use a port of TrackEval~\cite{luiten2020trackeval} that
+matches TrackEval's own code exactly on our sequences. No setting is selected on val.
+
+\section{Evaluator Gap-Filling Across Trackers}\label{sec:gapfill}
+\begin{table}[t]
+\centering\caption{Val AMOTA with evaluator interpolation on (official) and off. Bold: 95\% CI excludes 0.}
+\label{tab:gapfill}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\input{tables/tab_gapfill}
+\end{table}
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig_gapfill}
+\caption{AMOTA gained from evaluator gap-filling, with 95\% paired-bootstrap intervals. Hollow: interval includes 0.}
+\label{fig:gapfill}
+\end{figure}
+Table~\ref{tab:gapfill} and Fig.~\ref{fig:gapfill}. \todo{text; add 3DMOTFormer and SimpleTrack/Poly-MOT rows.}
+
+\section{AMOTA Rewards Withholding Boxes}\label{sec:ownpred}
+\begin{table}[t]
+\centering\caption{Kalman tracker writing its own predicted boxes into gaps, minus leaving the gaps empty
+(interpolation on).}
+\label{tab:ownpred}
+\footnotesize
+\input{tables/tab_ownpred}
+\end{table}
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig_ownpred}
+\caption{Per-class effect of a tracker's own gap predictions, with 95\% intervals.}
+\label{fig:ownpred}
+\end{figure}
+Table~\ref{tab:ownpred} and Fig.~\ref{fig:ownpred}. \todo{text; ranking-reversal table.}
+
+\section{Exact Reach/Quality Decomposition}\label{sec:decomp}
+\todo{From report Sec.~4--5: decomposition, oracles, truck/trailer false tracks; extend to Fast-Poly and 3DMOTFormer.}
+
+\section{Fragment Linking and Invisible Joins}\label{sec:linker}
+\begin{table}[t]
+\centering\caption{Rule linker minus no linker (interpolation on). Bold: 95\% CI excludes 0.}
+\label{tab:linker}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\input{tables/tab_linker}
+\end{table}
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{fig_linker_sweep}
+\caption{Linker effect on AssA and IDF1 at every score threshold, with evaluator interpolation on and off.}
+\label{fig:sweep}
+\end{figure*}
+Table~\ref{tab:linker} and Fig.~\ref{fig:sweep}. \todo{text; join types (false--false joins).}
+
+\section{Recommendations and Conclusion}
+\todo{Report AMOTA with interpolation off alongside the official score; release devkit patch.}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
