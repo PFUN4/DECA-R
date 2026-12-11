@@ -65,7 +65,7 @@
   "save_period": 1,
   "verbosity": 2,
   "log_step": 50,
-  "eval_interval": 1,
+  "eval_interval": 12,
   "active_track_thresh": 0.01,
   "inter_graph_distance_thresh": 5.0,
   "max_age": 3,
