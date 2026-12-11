@@ -308,6 +308,6 @@ Linked minus unlinked, at score thresholds fixed in advance (section 7's BASE th
 - Oracle rows, the section 3 split and section 4 are single runs without intervals. Section 2 has bootstrap intervals.
 - The linker's settings and the logistic model of sections 2–3 were selected on even *val* scenes. Section 5 fixes this:
   it trains and selects on train scenes; sections 6–7 add intervals.
-- HOTA/IDF1/MOTA come from a port of TrackEval, checked on hand-made sequences but not yet cross-run against
-  TrackEval itself.
+- HOTA/IDF1/MOTA come from a port of TrackEval. On real val sequences (28 arm/class cases) it matches TrackEval's own
+  metric classes exactly (`deca_trackeval_check_v1`).
 - ID switches in section 1 are the devkit's count at its best threshold, so they can rise when other errors fall.

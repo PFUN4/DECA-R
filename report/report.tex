@@ -262,7 +262,7 @@ resample either crosses a recall level or does not.
 \section{HOTA, IDF1 and MOTA}\label{sec:hota}
 \textbf{Protocol.} Same GT and predicted tracks as the devkit (class ranges, point filter, GT interpolation,
 track-mean scores), I1 and I0. HOTA, IDF1 and MOTA are computed by a port of TrackEval's algorithms (commit
-\texttt{12c8791b}) with similarity $S = \max(0, 1-d/4\,\text{m})$ on BEV centre distance $d$, so the usual 0.5
+\texttt{12c8791b}; it matches TrackEval's own metric code exactly on 28 real val cases) with similarity $S = \max(0, 1-d/4\,\text{m})$ on BEV centre distance $d$, so the usual 0.5
 threshold for IDF1 and MOTA is the devkit's 2\,m; HOTA averages $\alpha = 0.05,\dots,0.95$ ($d \le 3.8$ to
 $0.2$\,m). A score threshold per class is chosen on TRAIN32 by HOTA; the \emph{common} protocol applies BASE's
 train-chosen thresholds to every arm, so arms differ only in their tracks.
@@ -455,7 +455,7 @@ suppression.
 \noindent\textbf{Limitations.} Oracles and the class decomposition are single runs. TRAIN32 is small (238 positive
 pairs), and train AMOTA is flat in $\tau$ (0.08--0.2), so $\tau$ selection is weak.
 Ownership uses a per-frame 2\,m Hungarian assignment, not the devkit's ID-aware matching. HOTA/IDF1 use a port of
-TrackEval, checked on hand-made sequences but not yet cross-run against TrackEval itself.
+TrackEval that matches TrackEval's own metric code exactly on 28 real val cases.
 
 \section*{Reproducibility}
 All scripts take \texttt{--root}; each experiment writes a \texttt{summary.json}. Code, notes and per-experiment

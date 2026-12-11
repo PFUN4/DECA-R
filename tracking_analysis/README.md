@@ -71,6 +71,7 @@ are not in this repository, so these experiments can only be rerun where the cac
 | `deca_fastpoly_v1` | Interpolation off/on for Fast-Poly (RA-L 2024) on CenterPoint val detections, + linker | 23 |
 | `deca_second_detector_v1` | Interpolation off/on for both trackers on CenterPoint val detections, + linker | 24 |
 | `deca_hota_idf1_cross_v1` | HOTA, AssA, IDF1 and MOTA for the linker on the trackers and detectors of 22–24 | 25 |
+| `deca_trackeval_check_v1` | Our HOTA/IDF1/MOTA port against TrackEval itself, on real val sequences (needs TrackEval 12c8791b in `<root>/third_party/TrackEval`) | 26 |
 | `deca_3dmotformer_v1` | Learned tracker 3DMOTFormer (ICCV 2023): data prep, training (CPU), VRAM measurement, GPU checklist | in progress |
 
 ## Conventions

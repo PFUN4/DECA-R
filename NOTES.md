@@ -1191,3 +1191,9 @@ Threshold sweep (0–0.6):
 - **It does not transfer to trackers that already bridge gaps.** Fast-Poly and Kalman show small effects: significant at most a few tenths, or none.
 - **Joining has a cost under interpolation at low thresholds.** The devkit fills every joined gap with straight-line boxes. When low-score fragments are kept (CenterPoint at PCP-MV's thresholds), these boxes become false positives: MOTA −9.8, DetA −1.1. This is the same effect as the pedestrian MOTA cost in section 19, and it supports learned gap infill (GPU item 3).
 - **Method claim that holds:** a training-free linker that improves association (AssA, IDF1) for greedy trackers that end tracks early, on two detectors. It gives no gain for trackers that already bridge gaps, and its AMOTA gain mostly comes from the devkit's interpolation.
+
+## 26. Cross-check of our HOTA/IDF1/MOTA port against TrackEval itself (11 Dec, ~14:30; run with the user's permission)
+
+`deca_trackeval_check_v1/run.py`. The same real val sequences went to our port and to TrackEval's own HOTA, Identity and CLEAR classes, unmodified (commit 12c8791b). Arms: released tracker and rule linker on PCP-MV val, interpolation on and off, all 7 classes, at section 19's thresholds. That is 28 arm/class cases.
+
+**Result:** HOTA, DetA, AssA, IDF1, MOTA and IDSW agree exactly in all 28 cases (max |difference| 0.0). Sections 19 and 25 therefore stand as TrackEval numbers, and the caveat "port not cross-run against TrackEval" is closed.
