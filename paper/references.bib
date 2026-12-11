@@ -1,20 +1,34 @@
-% Entries to verify against the publisher pages before submission (pages, volume, full author lists).
+% Verified 2026-12-11 against publisher / CVF Open Access / DBLP / institutional records.
+% CVF page ranges follow the CVF Open Access listing where DBLP differs (DetZero, CTRL, DQTrack).
+% Fast-Poly: journal title per the HIT repository record ("Algorithm"; arXiv says "Framework"); confirm on IEEE Xplore.
 @inproceedings{caesar2020nuscenes,
   author    = {Caesar, Holger and Bankiti, Varun and Lang, Alex H. and Vora, Sourabh and Liong, Venice Erin and Xu, Qiang and Krishnan, Anush and Pan, Yu and Baldan, Giancarlo and Beijbom, Oscar},
   title     = {{nuScenes}: A Multimodal Dataset for Autonomous Driving},
   booktitle = {Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)},
+  pages     = {11621--11631},
   year      = {2020}
 }
 @inproceedings{yin2021centerpoint,
   author    = {Yin, Tianwei and Zhou, Xingyi and Kr{\"a}henb{\"u}hl, Philipp},
   title     = {Center-Based {3D} Object Detection and Tracking},
   booktitle = {Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)},
+  pages     = {11784--11793},
   year      = {2021}
+}
+@inproceedings{li2025pcpmv,
+  author    = {Li, S. and Li, P. and Lian, Q. and Yun, P. and Chen, X.},
+  title     = {Learning Better Representations for Crowded Pedestrians in Offboard {LiDAR}-Camera {3D} Tracking-by-Detection},
+  booktitle = {Proc. IEEE Int. Conf. Robot. Autom. (ICRA)},
+  pages     = {2740--2747},
+  year      = {2025}
 }
 @article{luiten2021hota,
   author  = {Luiten, Jonathon and O{\v{s}}ep, Aljo{\v{s}}a and Dendorfer, Patrick and Torr, Philip and Geiger, Andreas and Leal-Taix{\'e}, Laura and Leibe, Bastian},
   title   = {{HOTA}: A Higher Order Metric for Evaluating Multi-Object Tracking},
   journal = {Int. J. Comput. Vis.},
+  volume  = {129},
+  number  = {2},
+  pages   = {548--578},
   year    = {2021}
 }
 @misc{luiten2020trackeval,
@@ -27,53 +41,91 @@
   author    = {Weng, Xinshuo and Wang, Jianren and Held, David and Kitani, Kris},
   title     = {{3D} Multi-Object Tracking: A Baseline and New Evaluation Metrics},
   booktitle = {Proc. IEEE/RSJ Int. Conf. Intell. Robots Syst. (IROS)},
+  pages     = {10359--10366},
   year      = {2020}
 }
 @inproceedings{pang2022simpletrack,
   author    = {Pang, Ziqi and Li, Zhichao and Wang, Naiyan},
   title     = {{SimpleTrack}: Understanding and Rethinking {3D} Multi-Object Tracking},
   booktitle = {Proc. Eur. Conf. Comput. Vis. Workshops (ECCVW)},
+  pages     = {680--696},
   year      = {2022}
 }
 @article{li2024fastpoly,
-  author  = {Li, Xiaoyu and others},
-  title   = {{Fast-Poly}: A Fast Polyhedral Framework for {3D} Multi-Object Tracking},
+  author  = {Li, Xiaoyu and Liu, Dedong and Wu, Yitao and Wu, Xian and Zhao, Lijun and Gao, Jinghan},
+  title   = {{Fast-Poly}: A Fast Polyhedral Algorithm for {3D} Multi-Object Tracking},
   journal = {IEEE Robot. Autom. Lett.},
+  volume  = {9},
+  number  = {11},
+  pages   = {10519--10526},
   year    = {2024}
 }
 @inproceedings{ding20233dmotformer,
-  author    = {Ding, Shuxiao and others},
+  author    = {Ding, Shuxiao and Rehder, Eike and Schneider, Lukas and Cordts, Marius and Gall, Juergen},
   title     = {{3DMOTFormer}: Graph Transformer for Online {3D} Multi-Object Tracking},
   booktitle = {Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)},
+  pages     = {9784--9794},
+  year      = {2023}
+}
+@inproceedings{kim2025grae,
+  author    = {Kim, Hyunseop and Lee, Hyo-Jun and Lee, Yonguk and Lee, Jinu and Kim, Hanul and Koh, Yeong Jun},
+  title     = {{GRAE-3DMOT}: Geometry Relation-Aware Encoder for Online {3D} Multi-Object Tracking},
+  booktitle = {Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)},
+  year      = {2025}
+}
+@inproceedings{ding2024adatrack,
+  author    = {Ding, Shuxiao and Schneider, Lukas and Cordts, Marius and Gall, Juergen},
+  title     = {{ADA-Track}: End-to-End Multi-Camera {3D} Multi-Object Tracking with Alternating Detection and Association},
+  booktitle = {Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)},
+  pages     = {15184--15194},
+  year      = {2024}
+}
+@inproceedings{cheong2024jdt3d,
+  author    = {Cheong, Brian and Zhou, Jiachen and Waslander, Steven},
+  title     = {{JDT3D}: Addressing the Gaps in {LiDAR}-Based Tracking-by-Attention},
+  booktitle = {Proc. Eur. Conf. Comput. Vis. (ECCV)},
+  year      = {2024}
+}
+@inproceedings{li2023dqtrack,
+  author    = {Li, Yanwei and Yu, Zhiding and Philion, Jonah and Anandkumar, Anima and Fidler, Sanja and Jia, Jiaya and Alvarez, Jose},
+  title     = {End-to-End {3D} Tracking with Decoupled Queries},
+  booktitle = {Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)},
+  pages     = {18302--18311},
   year      = {2023}
 }
 @inproceedings{ma2023detzero,
-  author    = {Ma, Tao and others},
+  author    = {Ma, Tao and Yang, Xuemeng and Zhou, Hongbin and Li, Xin and Shi, Botian and Liu, Junjie and Yang, Yuchen and Liu, Zhizheng and He, Liang and Qiao, Yu and Li, Yikang and Li, Hongsheng},
   title     = {{DetZero}: Rethinking Offboard {3D} Object Detection with Long-term Sequential Point Clouds},
   booktitle = {Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)},
+  pages     = {6736--6747},
   year      = {2023}
 }
 @inproceedings{fan2023ctrl,
-  author    = {Fan, Lue and others},
-  title     = {Once Detected, Never Lost: Surpassing Human Performance in Offline {LiDAR} based {3D} Object Detection},
+  author    = {Fan, Lue and Yang, Yuxue and Mao, Yiming and Wang, Feng and Chen, Yuntao and Wang, Naiyan and Zhang, Zhaoxiang},
+  title     = {Once Detected, Never Lost: Surpassing Human Performance in Offline {LiDAR} Based {3D} Object Detection},
   booktitle = {Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)},
+  pages     = {19820--19829},
   year      = {2023}
+}
+@inproceedings{liu2024permanence,
+  author    = {Liu, Xianzhong and Caesar, Holger},
+  title     = {Offline Tracking with Object Permanence},
+  booktitle = {Proc. IEEE Intell. Veh. Symp. (IV)},
+  pages     = {1272--1279},
+  year      = {2024}
 }
 @article{bernardin2008clear,
   author  = {Bernardin, Keni and Stiefelhagen, Rainer},
   title   = {Evaluating Multiple Object Tracking Performance: The {CLEAR MOT} Metrics},
   journal = {EURASIP J. Image Video Process.},
+  volume  = {2008},
+  pages   = {246309},
   year    = {2008}
 }
 @inproceedings{ristani2016idf1,
   author    = {Ristani, Ergys and Solera, Francesco and Zou, Roger and Cucchiara, Rita and Tomasi, Carlo},
   title     = {Performance Measures and a Data Set for Multi-Target, Multi-Camera Tracking},
   booktitle = {Proc. Eur. Conf. Comput. Vis. Workshops (ECCVW)},
+  pages     = {17--35},
   year      = {2016}
-}
-@misc{pcpmv,
-  author       = {{TODO: PCP-MV authors}},
-  title        = {{TODO: PCP-MV paper title}},
-  howpublished = {TODO: venue},
-  year         = {TODO}
 }

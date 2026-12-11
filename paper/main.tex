@@ -103,13 +103,13 @@ boxes.}
 filters~\cite{weng2020ab3dmot} remains strong. Learning-free trackers with class-specific motion models and
 association~\cite{pang2022simpletrack,li2024fastpoly} lead among online methods, and learned association, such as the
 graph transformer of 3DMOTFormer~\cite{ding20233dmotformer}, has been proposed as an alternative. These works report
-AMOTA as computed by the official evaluator; we found none that reports results with its interpolation disabled.
-\todo{add GRAE-3DMOT (CVPR 2025), ADA-Track (CVPR 2024), JDT3D (ECCV 2024), DQTrack (ICCV 2023) with verified
-references.}
+AMOTA as computed by the official evaluator, as do recent learned LiDAR
+trackers~\cite{kim2025grae,cheong2024jdt3d} and end-to-end camera trackers~\cite{li2023dqtrack,ding2024adatrack}; we
+found none that reports results with the evaluator's interpolation disabled.
 
 \textbf{Offline tracking and track completion.} Offboard pipelines link fragmented tracks and complete them as an
 explicit goal~\cite{ma2023detzero,fan2023ctrl}, and offline tracking with object permanence re-identifies objects across
-occlusions \todo{cite Liu and Caesar, IV 2024}. These methods are evaluated with detection metrics or report AMOTA
+occlusions~\cite{liu2024permanence}. These methods are evaluated with detection metrics or report AMOTA
 without separating the evaluator's own gap-filling, which is the effect we isolate.
 
 \textbf{Tracking metrics.} CLEAR MOT~\cite{bernardin2008clear} and IDF1~\cite{ristani2016idf1} score detection and
@@ -123,7 +123,7 @@ what SimpleTrack reports}. We quantify the effect across trackers and detectors 
 devkit unchanged except that its gap interpolation is skipped for predicted tracks; ground truth is built as usual.
 \emph{Interpolation on} (I1) is the official setting.
 
-\textbf{Trackers and detectors.} We use detections from PCP-MV~\cite{pcpmv} and CenterPoint's published val
+\textbf{Trackers and detectors.} We use detections from PCP-MV~\cite{li2025pcpmv} and CenterPoint's published val
 detections~\cite{yin2021centerpoint} (66.8 NDS). Trackers are (i) the released greedy tracker of
 CenterPoint/PCP-MV, which ends a track after three missed frames; (ii) a Kalman-filter tracker with two-stage
 association that keeps tracks for six frames, either leaving missed frames empty or writing its own predicted boxes
