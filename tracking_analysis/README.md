@@ -70,6 +70,7 @@ are not in this repository, so these experiments can only be rerun where the cac
 | `deca_second_tracker_v1` | Interpolation off/on with a second tracker (Kalman, own gap output, + linker) on PCP-MV detections | 22 |
 | `deca_fastpoly_v1` | Interpolation off/on for Fast-Poly (RA-L 2024) on CenterPoint val detections, + linker | 23 |
 | `deca_second_detector_v1` | Interpolation off/on for both trackers on CenterPoint val detections, + linker | 24 |
+| `deca_hota_idf1_cross_v1` | HOTA, AssA, IDF1 and MOTA for the linker on the trackers and detectors of 22–24 | 25 |
 | `deca_3dmotformer_v1` | Learned tracker 3DMOTFormer (ICCV 2023): data prep, training (CPU), VRAM measurement, GPU checklist | in progress |
 
 ## Conventions

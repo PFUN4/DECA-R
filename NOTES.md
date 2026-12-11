@@ -1162,3 +1162,32 @@ FP I1 − I0 per class: bicycle +1.17, bus +2.30, car +2.07, motorcycle +2.25, p
 - **The linker does not transfer.** On the released tracker it adds +0.12 (not significant). On KF it costs a small but significant −0.23, all from pedestrians. With parts A and 23, the linker is a repair for one tracker's early termination, not a general gain. It should not be claimed as a contribution.
 
 **3DMOTFormer status (11 Dec, 10:35).** The first CPU training run (from 06:25) stopped at its first val scoring (07:29): pandas 2.0.3 breaks the devkit's `merge_event_dataframes`. Fixed with `pandas<2` (1.5.3) in the motformer env, tested on that function. The authors' per-epoch val scoring is logging only (no checkpoint selection; one checkpoint per epoch) and takes over 30 min a time on CPU, so `eval_interval` is now 12: val is scored once, after the last epoch. Training itself is unchanged. Restarted at 10:35; 12 epochs × ~45 min, so training plus final scoring ends about 20:30 UTC.
+
+## 25. Does the linker's identity gain transfer? HOTA/IDF1 on other trackers (11 Dec, done 12:00)
+
+`deca_hota_idf1_cross_v1/run.py`. The same TrackEval port as section 19, on the linker pairs of sections 22–24, val, I1 and I0.
+- **Thresholds:** these trackers have no train outputs, so both arms of a pair use the per-class thresholds section 19 chose on TRAIN32 for BASE, fixed in advance. Every pair is also scored at each threshold 0–0.6 (same for all classes).
+- **Caveat:** those thresholds suit PCP-MV's scores. CenterPoint's scores are calibrated lower, so at them CenterPoint arms keep many false boxes (MOTA −50 to −94). Read DetA, HOTA and MOTA with the sweep.
+
+Linked − unlinked, mean of 7 classes, fixed thresholds, 95% paired bootstrap:
+
+| Pair | Interp. | HOTA | AssA | IDF1 | MOTA |
+|---|---|---|---|---|---|
+| Released greedy, CenterPoint | I1 | −0.63 [−0.84, −0.40] | **+0.45** [+0.06, +0.91] | −0.49 [−0.79, −0.18] | −9.8 |
+| | I0 | **+0.19** [+0.10, +0.29] | **+0.28** [+0.08, +0.51] | **+0.53** [+0.37, +0.70] | +3.2 |
+| Fast-Poly, CenterPoint | I1 | +0.11 [+0.01, +0.21] | +0.02 [−0.08, +0.14] | +0.18 [+0.07, +0.29] | +0.6 |
+| | I0 | +0.10 [+0.04, +0.16] | +0.06 [−0.01, +0.15] | +0.15 [+0.05, +0.25] | +1.1 |
+| Kalman, PCP-MV | I1 | −0.00 [−0.06, +0.06] | +0.15 [+0.05, +0.26] | +0.15 [+0.08, +0.23] | −0.2 |
+| | I0 | +0.03 [−0.00, +0.07] | +0.09 [+0.03, +0.16] | +0.12 [+0.08, +0.18] | −0.0 |
+| Kalman, CenterPoint | I1 | −0.17 [−0.21, −0.13] | +0.00 [−0.07, +0.08] | −0.09 [−0.13, −0.04] | −1.3 |
+| | I0 | −0.02 [−0.03, −0.00] | +0.03 [−0.00, +0.06] | +0.04 [+0.02, +0.06] | −0.0 |
+
+Threshold sweep (0–0.6):
+- **Released greedy tracker on CenterPoint:** AssA is positive at all 13 thresholds (I1 +0.40 to +0.68, I0 +0.25 to +0.48). With I1, HOTA, IDF1 and MOTA are negative at thresholds ≤ 0.2 (MOTA down to −215) and positive from 0.3 on (HOTA +0.16 to +0.36, IDF1 +0.11 to +0.65). With I0, IDF1 is positive at every threshold.
+- **Fast-Poly and Kalman:** effects within ±0.3 everywhere.
+
+**Interpretation.**
+- **The identity gain transfers to the tracker family the linker targets.** On the released greedy tracker with a second detector, AssA rises at every threshold and IDF1 and HOTA rise significantly with interpolation off. The size is about a third to a half of the gain on PCP-MV's detections (section 19: AssA +1.1 to +1.3).
+- **It does not transfer to trackers that already bridge gaps.** Fast-Poly and Kalman show small effects: significant at most a few tenths, or none.
+- **Joining has a cost under interpolation at low thresholds.** The devkit fills every joined gap with straight-line boxes. When low-score fragments are kept (CenterPoint at PCP-MV's thresholds), these boxes become false positives: MOTA −9.8, DetA −1.1. This is the same effect as the pedestrian MOTA cost in section 19, and it supports learned gap infill (GPU item 3).
+- **Method claim that holds:** a training-free linker that improves association (AssA, IDF1) for greedy trackers that end tracks early, on two detectors. It gives no gain for trackers that already bridge gaps, and its AMOTA gain mostly comes from the devkit's interpolation.

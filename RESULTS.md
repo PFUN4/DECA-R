@@ -280,6 +280,29 @@ The rule linker on other trackers (I1):
 - **The rule linker does not transfer.** Its large gain on the released PCP-MV tracker (sections 2–6) repairs that
   tracker's early track termination. On other trackers it is not significant or slightly negative.
 
+## 9. Does the linker's identity gain transfer? (HOTA/IDF1, all classes, val)
+
+Linked minus unlinked, at score thresholds fixed in advance (section 7's BASE thresholds), 95% paired bootstrap:
+
+| Tracker, detections | Interp. | HOTA | AssA | IDF1 |
+|---|---|---|---|---|
+| Released greedy, CenterPoint | on | −0.63 [−0.84, −0.40] | **+0.45** [+0.06, +0.91] | −0.49 [−0.79, −0.18] |
+| | off | **+0.19** [+0.10, +0.29] | **+0.28** [+0.08, +0.51] | **+0.53** [+0.37, +0.70] |
+| Fast-Poly, CenterPoint | on | +0.11 [+0.01, +0.21] | +0.02 [−0.08, +0.14] | +0.18 [+0.07, +0.29] |
+| Kalman, PCP-MV | on | −0.00 [−0.06, +0.06] | +0.15 [+0.05, +0.26] | +0.15 [+0.08, +0.23] |
+| Kalman, CenterPoint | on | −0.17 [−0.21, −0.13] | +0.00 [−0.07, +0.08] | −0.09 [−0.13, −0.04] |
+
+**In short:**
+- **On the released greedy tracker, the identity gain holds on a second detector.** AssA rises at every threshold from
+  0 to 0.6, and with interpolation off IDF1 and HOTA rise too. The gain is about a third to a half of the one on
+  PCP-MV's detections.
+- **On trackers that already bridge gaps (Fast-Poly, Kalman) the effect is a few tenths at most.**
+- **With interpolation on, joining can cost.** The devkit fills each joined gap with straight-line boxes, which become
+  false positives when low-score fragments are kept: below a 0.3 threshold, HOTA and MOTA fall. Above 0.3,
+  HOTA is +0.16 to +0.36.
+- The thresholds were chosen for PCP-MV's scores. CenterPoint's scores are lower, so the CenterPoint arms keep many
+  false boxes at them, and the threshold sweep (in `summary.json`) is the fairer view.
+
 ## Caveats
 
 - Oracle rows, the section 3 split and section 4 are single runs without intervals. Section 2 has bootstrap intervals.

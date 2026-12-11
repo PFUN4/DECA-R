@@ -12,7 +12,7 @@
 
 \title{PCP-MV tracking analysis: progress update}
 \author{DECA-R tracking analysis}
-\date{11 December 2026, 11:30 UTC}
+\date{11 December 2026, 12:15 UTC}
 
 \begin{document}
 \maketitle
@@ -118,12 +118,33 @@ devkit); this is fixed and training restarted at 10:35 UTC. The authors' per-epo
 logging only and takes over 30 minutes on CPU, so validation is now scored once, after the last epoch; training is
 unchanged. Expected end: about 20:30 UTC, followed by the same interpolation on/off and linker checks.
 
-\section{Running now: does the linker's identity gain transfer?}
-On the released PCP-MV tracker the linker gives significant identity gains (AssA $+1.1$ to $+1.3$, IDF1 $+0.8$ to
-$+0.9$, HOTA $+0.6$ to $+0.7$; about half of each remains with interpolation off). We are scoring the linker pairs of
-the released tracker and Fast-Poly on CenterPoint detections, and the Kalman tracker on both detectors, with the same
-HOTA/IDF1 code, thresholds fixed in advance, and the difference at every threshold. If the gains hold, the linker is a
-method contribution for trackers that end tracks early; if not, it rests on one tracker and one detector.
+\section{Does the linker's identity gain transfer? (done)}
+On the released PCP-MV tracker, the linker gives significant identity gains (AssA $+1.1$ to $+1.3$, IDF1 $+0.8$ to
+$+0.9$). We scored the other linker pairs with the same HOTA/IDF1 code. Score thresholds were fixed in advance, and
+the difference was also computed at every threshold from 0 to 0.6. Linked minus unlinked, 95\% paired bootstrap:
+
+\smallskip
+{\small\begin{tabular}{llccc}
+\toprule
+Tracker, detections & Interp. & HOTA & AssA & IDF1 \\
+\midrule
+Released greedy, CenterPoint & on & $-0.63$ & $\mathbf{+0.45}$ [$+0.06$, $+0.91$] & $-0.49$ \\
+ & off & $\mathbf{+0.19}$ & $\mathbf{+0.28}$ [$+0.08$, $+0.51$] & $\mathbf{+0.53}$ [$+0.37$, $+0.70$] \\
+Fast-Poly, CenterPoint & on & $+0.11$ & $+0.02$ & $+0.18$ \\
+Kalman, PCP-MV & on & $0.00$ & $+0.15$ & $+0.15$ \\
+Kalman, CenterPoint & on & $-0.17$ & $0.00$ & $-0.09$ \\
+\bottomrule
+\end{tabular}}
+\begin{itemize}
+\item \textbf{The identity gain transfers to the tracker family the linker targets.} On the released greedy tracker with
+a second detector, AssA rises at every threshold, and IDF1 and HOTA rise significantly with interpolation off. It is
+about a third to a half of the gain on PCP-MV's detections.
+\item \textbf{No meaningful gain on trackers that already bridge gaps} (Fast-Poly, Kalman): a few tenths at most.
+\item \textbf{With interpolation on, joining can cost.} The devkit fills each joined gap with straight-line boxes,
+which become false positives when low-score fragments are kept. HOTA and MOTA fall below a 0.3 threshold and rise
+above it (HOTA $+0.16$ to $+0.36$). This supports learned gap infill (GPU item 3).
+\item Caveat: the fixed thresholds suit PCP-MV's scores; CenterPoint's are lower, so the sweep is the fairer view.
+\end{itemize}
 
 \section{Recommended next steps}
 \subsection*{CPU (no approval needed)}
@@ -202,8 +223,10 @@ $+16$ AMOTA headroom from removing false tracks, against about $+1$ from associa
 item 2) and approval.
 \item \textbf{Pedestrian case study.} Pedestrians show every effect at its largest (gap-filling $+4$ to $+5$, own
 predictions $-3$ to $-6$), so they serve as the worked example.
-\item \textbf{The rule linker, scoped to trackers that end tracks early} (pending the check above): $+1.10$ AMOTA and
-significant identity gains on the released PCP-MV tracker; no gain on trackers that already bridge gaps.
+\item \textbf{The rule linker, scoped to greedy trackers that end tracks early.} A training-free linker that improves
+association (AssA, IDF1) for this family on two detectors ($+1.10$ AMOTA on PCP-MV), with no meaningful gain on
+trackers that already bridge gaps. Its AMOTA gain comes mostly from the devkit's interpolation, which is also why it
+should be paired with better gap boxes (GPU item 3).
 \end{enumerate}
 Items 1--4 make a coherent analysis paper (what nuScenes tracking gains are made of, and what AMOTA, HOTA and IDF1 do
 and do not reward). Items 5 and 7 would add a method contribution; item 5 is what could move it from a journal or
