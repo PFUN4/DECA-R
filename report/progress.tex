@@ -8,11 +8,12 @@
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 \setlist{nosep,leftmargin=1.4em}
+\graphicspath{{../paper/figures/}{../figures/}{paper/figures/}{deca_r_tracking_report/paper/figures/}}
 \newcommand{\dmi}{$-$}
 
 \title{PCP-MV tracking analysis: progress update}
 \author{DECA-R tracking analysis}
-\date{11 December 2026, 12:15 UTC}
+\date{11 December 2026, 19:00 UTC}
 
 \begin{document}
 \maketitle
@@ -145,6 +146,20 @@ which become false positives when low-score fragments are kept. HOTA and MOTA fa
 above it (HOTA $+0.16$ to $+0.36$). This supports learned gap infill (GPU item 3).
 \item Caveat: the fixed thresholds suit PCP-MV's scores; CenterPoint's are lower, so the sweep is the fairer view.
 \end{itemize}
+
+\section{Figures (generated from the results; the same files as in the paper)}
+The paper draft (IEEE RA-L format) is \texttt{paper/main.tex} in this folder; a compiled copy is
+\texttt{paper/main\_preview.pdf}.
+
+\begin{center}
+\includegraphics[width=0.62\textwidth]{fig_gapfill}\\[2pt]
+{\small AMOTA gained from the evaluator's gap-filling (interpolation on minus off), 95\% intervals; hollow: interval
+includes 0.}\\[10pt]
+\includegraphics[width=0.62\textwidth]{fig_ownpred}\\[2pt]
+{\small A tracker's own gap predictions minus leaving gaps empty, per class, both detectors.}\\[10pt]
+\includegraphics[width=\textwidth]{fig_linker_sweep}\\[2pt]
+{\small Linker effect on AssA and IDF1 at every score threshold, interpolation on and off.}
+\end{center}
 
 \section{Recommended next steps}
 \subsection*{CPU (no approval needed)}

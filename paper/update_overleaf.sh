@@ -13,11 +13,17 @@ IEEE=${IEEE_DIR:-/home/local/data/friday/tools/ieeetran}   # local copy of IEEEt
 cp "$IEEE"/IEEEtran.cls "$IEEE"/IEEEtran.bst "$T/" || { echo "IEEEtran.cls/.bst not found in $IEEE"; exit 1; }
 (cd "$T" && pdflatex -interaction=nonstopmode main >/dev/null && bibtex main >/dev/null && pdflatex -interaction=nonstopmode main >/dev/null \
   && pdflatex -interaction=nonstopmode main | grep -E "^!|Output written") || { echo "paper does not compile; see $T/main.log"; exit 1; }
+cp "$T/main.pdf" "$REPO/paper/main_preview.pdf"
+# progress update: compile a preview too (lmodern is not installed locally; Overleaf uses it)
+mkdir -p "$T/report" && sed '/lmodern/d' "$REPO/report/progress.tex" > "$T/report/progress.tex"
+(cd "$T/report" && pdflatex -interaction=nonstopmode progress >/dev/null && pdflatex -interaction=nonstopmode progress | grep -E "^!|Output written") \
+  || { echo "progress.tex does not compile; see $T/report/progress.log"; exit 1; }
+cp "$T/report/progress.pdf" "$REPO/report/progress_preview.pdf"
 rm -rf "$T"
 cd "$OL"; git pull -q --rebase 2>&1 | sed 's/olp_[A-Za-z0-9_]*/olp_***/g'
 mkdir -p deca_r_tracking_report
 rm -rf deca_r_tracking_report/paper && cp -r "$REPO/paper" deca_r_tracking_report/paper && rm -rf deca_r_tracking_report/paper/__pycache__
-cp "$REPO/report/report.tex" "$REPO/report/progress.tex" deca_r_tracking_report/
+cp "$REPO/report/report.tex" "$REPO/report/progress.tex" "$REPO/report/progress_preview.pdf" deca_r_tracking_report/
 git add deca_r_tracking_report
 if git diff --cached --quiet; then echo "Overleaf already up to date"; exit 0; fi
 git -c user.name=PFUN4 -c user.email=funtech4444@gmail.com commit -qm "$MSG"
