@@ -1,0 +1,1 @@
+{"tag": "val:measure", "device": "NVIDIA A100-SXM4-80GB", "status": "PASS", "samples_done": 300, "samples_skipped": 0, "wall_s": 557.7, "s_per_sample_median": 1.7217226028442383, "orientation_norm_indexed_vs_transposed": [4.139015593528748, 0.924367125928402], "peak_allocated_gb": 2.489, "peak_reserved_gb": 2.636}

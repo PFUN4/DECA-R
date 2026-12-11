@@ -1197,3 +1197,15 @@ Threshold sweep (0–0.6):
 `deca_trackeval_check_v1/run.py`. The same real val sequences went to our port and to TrackEval's own HOTA, Identity and CLEAR classes, unmodified (commit 12c8791b). Arms: released tracker and rule linker on PCP-MV val, interpolation on and off, all 7 classes, at section 19's thresholds. That is 28 arm/class cases.
 
 **Result:** HOTA, DetA, AssA, IDF1, MOTA and IDSW agree exactly in all 28 cases (max |difference| 0.0). Sections 19 and 25 therefore stand as TrackEval numbers, and the caveat "port not cross-run against TrackEval" is closed.
+
+## 27. Truck/trailer false-track suppression: GPU feature-pass measurement (11 Dec, 19:30–19:40)
+
+`deca_fp_features_v1/extract.py`. The released PCP-MV detector is run in inference mode, unchanged. Two BEV maps are captured with forward hooks: the LiDAR encoder output (256 ch) and the decoder neck output (512 ch). Each is sampled at every box centre.
+
+Measurement run (Run:ai, imv-40gb-gpu-training, 300 val samples):
+- **Peak VRAM:** 2.49 GB allocated, 2.64 GB reserved.
+- **Speed:** 1.72 s/sample, bound by data loading.
+- **Map orientation:** feature norm at boxes is 4.14 as indexed, against 0.92 transposed, so the [x, y] indexing is correct.
+- **Re-run detections vs the released `results_nusc.json`:** close, but not identical. For released boxes, the nearest same-class re-run box is 2.5 cm away (median); 65% are within 5 cm and 80% within 20 cm, and the score difference is 0.008 (median). The re-run also gives 200 boxes per sample against about 128 released, because the released file was formatted with nuScenes' per-class range filter.
+
+So the full run also samples both maps at the released detections, which are the tracker's input. The global → LiDAR transform was checked against the re-run boxes (median 2.2 cm, consistent with the forward check). The full run (`run_full.sh`) covers val, then all 28,130 train samples, with 4 loader workers. The smallest template that fits (2.5 GB peak) should be used.
