@@ -424,8 +424,9 @@ nuScenes ID switches are unreliable. MCTrack [2024 (v)] adds motion metrics.
 \end{itemize}
 \noindent\textbf{Gap.} We found no recent top-venue work that analyses what AMOTA rewards, ablates the devkit's
 interpolation of predictions, splits AMOTA exactly into reach and quality, or shows that joins between false tracks are
-invisible to AMOTA, HOTA and IDF1. Section~\ref{sec:cross} applies the interpolation control to Fast-Poly; a learned top-venue tracker
-(3DMOTFormer, trained here on CenterPoint train detections) is in progress.
+invisible to AMOTA, HOTA and IDF1. Section~\ref{sec:cross} applies the interpolation control to Fast-Poly and to the learned tracker
+3DMOTFormer (trained here on CenterPoint train detections; 70.64 AMOTA on val). 3DMOTFormer gains only $+0.21$
+[$-0.08$, $+0.67$] from interpolation, because it writes each missed track's last box into the gap itself.
 
 \section{Discussion}
 \textbf{Candidate contributions.}

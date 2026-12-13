@@ -323,3 +323,11 @@ Change in mean AMOTA against the released tracker (BASE 72.82 with interpolation
 - Oracle (true real/false labels): +2.17 [+1.21, +3.96]
 
 **Result:** negative. The BEV features beat track statistics (+1.33 [+0.60, +2.26]; trailer +8.8), but neither beats the released detection-score ranking. Details are in NOTES §28.
+
+## 11. 3DMOTFormer (learned tracker, CenterPoint detections, val)
+
+The model was retrained after the CPU matching fix. AMOTA is 70.64 with interpolation on and 70.44 with it off (paper: 71.2).
+
+- **Gap-filling:** +0.21 [−0.08, +0.67]. Near zero, because 31% of the output boxes are coasted copies that fill the tracker's own gaps.
+- **Linker, interpolation on:** +0.43 [+0.02, +1.02].
+- **Linker, interpolation off:** +0.15 [−0.13, +0.69].

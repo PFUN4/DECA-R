@@ -1231,3 +1231,17 @@ So the full run also samples both maps at the released detections, which are the
 The first CPU training's val output had AMOTA 0.1: no box kept its ID across frames. Cause: in the authors' `utils/match_util.py`, `greedy_assignment(cost.detach().cpu().numpy().transpose())` edits its input in place. On a GPU, `.cpu()` copies, but on CPU the array shares memory with `cost`. The later `cost[i, j] > 1e16` check then rejects every match. Training calls the same function, so that model was trained without track matches.
 
 **Fix:** one line, `np.array(...)` copy. The original file is kept in `deca_3dmotformer_v1/debug/match_util.orig.py`. With the fix, the old epoch-11 checkpoint gives AMOTA 69.2 on val (the paper reports 71.2). The model is now retraining from scratch (12 epochs, CPU, 8 threads; `run_fixed.sh`, no in-training val). Then `infer.py` runs val inference, and `analyze.py` runs the interpolation analysis. Its tracking scores are rounded to 3 decimals so the exact per-scene extraction stays tractable; the unrounded official AMOTA will be reported alongside.
+
+## 30. 3DMOTFormer results (13 Dec, after the matching fix)
+
+Retrained from scratch: 12 epochs on CPU, 8.3 h, authors' configuration. Val inference uses `infer.py` with the authors' `_valid_seq`, unchanged. The output has 896,440 boxes. **Official AMOTA 70.64** (I1, scores rounded to 3 decimals); the paper reports 71.2.
+
+**Gap-filling, I1 − I0:** +0.21 [−0.08, +0.67], p(≤0) 0.25. Near zero: only bus gains (+1.6). Cause: the tracker writes each unmatched track's last box, with 0.1× its score, into frames it misses, for up to max_age. These coasted copies are 31.4% of its output boxes (281,743), so few gaps are left for the devkit to interpolate. This is the same mechanism as the Kalman tracker's own gap predictions (§24).
+
+**Linker:**
+- MF_RULE − MF, I1: +0.43 [+0.02, +1.02], p(≤0) 0.02.
+- MF_RULE − MF, I0: +0.15 [−0.13, +0.69].
+- MF_RULE, I1 − I0: +0.48 [−0.02, +0.93].
+- 28,030 rule joins.
+
+So gap-filling now holds in 4 of 6 tracker/detector pairs, and the exception is explained by the tracker's own gap boxes.

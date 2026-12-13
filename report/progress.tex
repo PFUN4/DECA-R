@@ -13,7 +13,7 @@
 
 \title{PCP-MV tracking analysis: progress update}
 \author{DECA-R tracking analysis}
-\date{11 December 2026, 19:00 UTC}
+\date{13 December 2026, 17:30 UTC}
 
 \begin{document}
 \maketitle
@@ -110,14 +110,35 @@ $+0.14$ (intervals contain 0), and $-0.23$ [$-0.35$, $-0.16$] on the Kalman trac
 repairs one tracker's early termination; it is not a general method gain.
 \end{itemize}
 
-\section{Running now: 3DMOTFormer (ICCV 2023)}
-A learned graph-transformer tracker with no released weights, trained here on CenterPoint's train detections with
-the authors' configuration (12 epochs). A short GPU measurement under the approved 40\,GB template showed a peak of
-0.30\,GB and no speed-up over the CPU workspace (1.0 vs.\ 0.82\,s per step), so training runs on CPU. The first
-attempt stopped at its first validation step because of a library version mismatch (pandas~2 with the nuScenes
-devkit); this is fixed and training restarted at 10:35 UTC. The authors' per-epoch validation scoring is for
-logging only and takes over 30 minutes on CPU, so validation is now scored once, after the last epoch; training is
-unchanged. Expected end: about 20:30 UTC, followed by the same interpolation on/off and linker checks.
+\section{3DMOTFormer (ICCV 2023): done}
+A learned graph-transformer tracker with no released weights, trained here on CPU on CenterPoint's train detections
+with the authors' configuration (12 epochs). The first run produced no track links at all (AMOTA 0.1). The cause is in
+the authors' matching code: on CPU, an in-place update overwrites the cost matrix, so every match is rejected (on a
+GPU a copy is made, so the authors never met it). Training calls the same code, so the model was retrained from
+scratch after a one-line fix. Result: \textbf{70.64 AMOTA on val}, against 71.2 reported by the authors.
+\begin{itemize}
+\item \textbf{Interpolation on minus off: $+0.21$ [$-0.08$, $+0.67$]}, near zero. 3DMOTFormer writes a track's last
+box, at a tenth of its score, into each frame it misses (31\% of its output boxes), so the devkit has few gaps to
+fill. This is the same mechanism as the Kalman tracker's own gap boxes.
+\item \textbf{Linker: $+0.43$ [$+0.02$, $+1.02$]} with interpolation on, $+0.15$ [$-0.13$, $+0.69$] with it off: a
+small gain, again mostly from the devkit's gap-filling.
+\end{itemize}
+
+\section{Truck/trailer false-track suppression: done, negative}
+The GPU pass extracted PCP-MV's own BEV features (LiDAR 256 and neck 512 channels) at every detection, on all 6{,}019
+val and 28{,}130 train samples (peak 2.49\,GB). A gradient-boosted classifier per class re-scores each truck and
+trailer track with its probability of being real; nothing is tuned on val. Mean AMOTA change against the released
+tracker (interpolation on, 95\% paired bootstrap):
+\begin{itemize}
+\item trained on train tracks: $-0.43$ [$-0.98$, $+0.02$] with features, $-0.13$ with track statistics only. The
+detector was trained on these scenes, so its train tracks are far cleaner than val (60\% vs.\ 20\% real);
+\item trained on val with 4-fold cross-validation by scene: $+0.06$ [$-0.93$, $+0.92$] with features, $-1.27$ with
+statistics only;
+\item oracle (true labels): $+2.17$ [$+1.21$, $+3.96$].
+\end{itemize}
+The features carry information beyond track statistics ($+1.33$ [$+0.60$, $+2.26$], trailer $+8.8$), but not
+beyond the detector's own score ranking. \textbf{This is not a method contribution}; we report it as a negative
+result. No further GPU work is planned.
 
 \section{Does the linker's identity gain transfer? (done)}
 On the released PCP-MV tracker, the linker gives significant identity gains (AssA $+1.1$ to $+1.3$, IDF1 $+0.8$ to
@@ -170,8 +191,8 @@ Recent methods report AMOTA gains without an interpolation control: GRAE-3DMOT (
 JDT3D (ECCV 2024), 3DMOTFormer and DQTrack (ICCV 2023). Offline track completion is an explicit goal in DetZero and
 CTRL (ICCV 2023) and in Offline Tracking with Object Permanence (IV 2024). No top-venue work analyses what AMOTA
 rewards, so the gap is current.
-\item Apply the interpolation-off check to \textbf{3DMOTFormer (ICCV 2023)}, a learned tracker (training now,
-on CPU).
+\item Apply the interpolation-off check to \textbf{3DMOTFormer (ICCV 2023)}, a learned tracker: done (near-zero
+effect, because it fills its own gaps).
 \item A, B and Fast-Poly confirm the findings: draft an \textbf{analysis paper}: how nuScenes tracking gains arise, and what
 AMOTA, HOTA and IDF1 do and do not reward. Pedestrians would be a case study.
 \item Cross-check of our HOTA/IDF1 port against TrackEval itself: done, exact agreement in all 28 real val cases.
@@ -219,9 +240,10 @@ the interpolation-off check to a learned top-venue tracker. Measured on the appr
 \smallskip\noindent\textbf{Candidate contributions, strongest first.}
 \begin{enumerate}
 \item \textbf{AMOTA's built-in gap-filling inflates scores (main finding).} The devkit's interpolation of a
-tracker's output adds $+1.5$ to $+2.9$ AMOTA in 4 of 5 tracker/detector pairs, including Fast-Poly (positive in all 7
+tracker's output adds $+1.5$ to $+2.9$ AMOTA in 4 of 6 tracker/detector pairs, including Fast-Poly (positive in all 7
 classes). This is about the size of the gap between recent leaderboard entries, and none of the recent top-venue papers
-we checked controls for it. 3DMOTFormer will add a learned tracker.
+we checked controls for it. The learned tracker 3DMOTFormer gains almost nothing, because it writes its own boxes
+into gaps, which ties this finding to the next one.
 \item \textbf{AMOTA rewards leaving gaps empty.} A tracker that writes its own predicted boxes into gaps scores lower
 than one that leaves them to the devkit, significantly on both detectors ($-0.54$ and $-1.12$; pedestrians $-2.97$ and
 $-5.59$). The metric pays trackers to withhold boxes, the opposite of what an online system needs. Recommendation:
@@ -232,9 +254,9 @@ devkit gap-filling. We found no published equivalent, and others can run it on t
 \item \textbf{Some wrong joins are invisible to every metric.} Most ``wrong'' joins connect two false tracks, which
 AMOTA, HOTA and IDF1 all ignore. This is why a learned linker with twice the precision scores no better than a simple
 rule.
-\item \textbf{False-track suppression for truck and trailer (best route to a method gain).} The oracles show $+10$ to
-$+16$ AMOTA headroom from removing false tracks, against about $+1$ from association. It needs a GPU feature pass (GPU
-item 2) and approval.
+\item \textbf{False-track suppression for truck and trailer: negative.} The oracle headroom is real ($+2.2$ mean
+AMOTA by re-scoring), but a classifier on PCP-MV's own BEV features does not beat the detector's score ranking
+($+0.06$ [$-0.93$, $+0.92$]). Reported as a negative result.
 \item \textbf{Pedestrian case study.} Pedestrians show every effect at its largest (gap-filling $+4$ to $+5$, own
 predictions $-3$ to $-6$), so they serve as the worked example.
 \item \textbf{The rule linker, scoped to greedy trackers that end tracks early.} A training-free linker that improves
@@ -243,21 +265,19 @@ trackers that already bridge gaps. Its AMOTA gain comes mostly from the devkit's
 should be paired with better gap boxes (GPU item 3).
 \end{enumerate}
 Items 1--4 make a coherent analysis paper (what nuScenes tracking gains are made of, and what AMOTA, HOTA and IDF1 do
-and do not reward). Items 5 and 7 would add a method contribution; item 5 is what could move it from a journal or
-workshop towards a main conference. Rigour throughout: nothing tuned on val, 10{,}000-resample paired intervals,
+and do not reward). Item 7 is a small, scoped method contribution; item 5 did not become one. Rigour throughout: nothing tuned on val, 10{,}000-resample paired intervals,
 recomputed metrics matching the official ones to $10^{-16}$, public code.
 
 \noindent\textbf{Still weak.}
 \begin{itemize}
-\item The interpolation effect now holds on 3 trackers (including Fast-Poly) and 2 detectors, so it no longer rests
-on PCP-MV alone. A learned tracker (3DMOTFormer) is still to come.
+\item The interpolation effect holds on 3 trackers (including Fast-Poly) and 2 detectors. The learned tracker
+3DMOTFormer is the exception, because it fills its own gaps.
 \item No method gain beyond $\approx +1$ AMOTA, which is not enough for a method paper.
 \item The literature check rests on abstracts, so the full papers may show overlap.
 \end{itemize}
 
-\noindent\textbf{Realistic target.} A, B and Fast-Poly confirm the findings: an analysis paper for a workshop, a journal
-(e.g.\ IEEE T-ITS or RA-L), or an evaluation-focused conference track. Adding false-track suppression for truck and
-trailer (GPU work item 2; $+10$ to $+16$ AMOTA in the oracles) is the best route to a method contribution on top.
+\noindent\textbf{Realistic target.} An analysis paper for IEEE RA-L with the IROS 2027 option (approved), possibly
+extended for ICCV. The truck/trailer suppression did not give a method gain, so the paper stays an analysis paper.
 
 \section{Risks and open points}
 \begin{itemize}
