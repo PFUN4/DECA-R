@@ -1209,3 +1209,25 @@ Measurement run (Run:ai, imv-40gb-gpu-training, 300 val samples):
 - **Re-run detections vs the released `results_nusc.json`:** close, but not identical. For released boxes, the nearest same-class re-run box is 2.5 cm away (median); 65% are within 5 cm and 80% within 20 cm, and the score difference is 0.008 (median). The re-run also gives 200 boxes per sample against about 128 released, because the released file was formatted with nuScenes' per-class range filter.
 
 So the full run also samples both maps at the released detections, which are the tracker's input. The global → LiDAR transform was checked against the re-run boxes (median 2.2 cm, consistent with the forward check). The full run (`run_full.sh`) covers val, then all 28,130 train samples, with 4 loader workers. The smallest template that fits (2.5 GB peak) should be used.
+
+## 28. Truck/trailer false-track suppression with PCP-MV BEV features: negative (12–13 Dec)
+
+`deca_fp_suppress_v1/run.py`. Features come from §27 (all 6,019 val and 28,130 train samples; GPU peak 2.49 GB). A track is labelled real when at least half its boxes are owned by same-class ground truth within 2 m. One gradient-boosted classifier per class gives P(real), which replaces the tracking score of each released truck/trailer track. No boxes are removed and nothing is tuned on val. Feature sets: STATS (track length, score stats, range, speed, size) and FEAT (STATS + track-mean LiDAR 256 + neck 512 BEV features). Official devkit AMOTA; paired scene bootstrap, 10,000 resamples.
+
+**Train-trained classifiers (STATS, FEAT):** no gain. FEAT − BASE (I1) is −0.43 [−0.98, +0.02], and STATS − BASE is −0.13. Separation (AUC) does not beat the mean detection score (truck 0.909–0.913 vs 0.914). Cause: the detector was trained on train, so train tracks are much cleaner than val (60% vs 20% real), and the classifier learns from unrepresentative false tracks.
+
+**Val 4-fold cross-validation by scene (STATS_CV, FEAT_CV):**
+- FEAT_CV − BASE (I1) is +0.06 [−0.93, +0.92]: no gain.
+- STATS_CV − BASE is −1.27 [−2.47, −0.45], mostly trailer (−8.4).
+- FEAT_CV − STATS_CV is +1.33 [+0.60, +2.26], mostly trailer (+8.8 [+4.5, +14.6]). So the BEV features do carry information that track statistics lack, but only enough to recover the released score ranking, not to beat it.
+- I0 gives the same picture.
+
+**Oracle re-scoring:** +2.17 [+1.21, +3.96] (truck +5.3, trailer +9.8). The headroom is real; this classifier does not reach it.
+
+**Conclusion:** track-level re-scoring with the detector's own BEV features is not a method contribution. It is reported as a negative result (features add information beyond track statistics, but the released detection score already captures it). The GPU work is finished; no further GPU job is planned.
+
+## 29. 3DMOTFormer: CPU matching bug found and fixed (13 Dec)
+
+The first CPU training's val output had AMOTA 0.1: no box kept its ID across frames. Cause: in the authors' `utils/match_util.py`, `greedy_assignment(cost.detach().cpu().numpy().transpose())` edits its input in place. On a GPU, `.cpu()` copies, but on CPU the array shares memory with `cost`. The later `cost[i, j] > 1e16` check then rejects every match. Training calls the same function, so that model was trained without track matches.
+
+**Fix:** one line, `np.array(...)` copy. The original file is kept in `deca_3dmotformer_v1/debug/match_util.orig.py`. With the fix, the old epoch-11 checkpoint gives AMOTA 69.2 on val (the paper reports 71.2). The model is now retraining from scratch (12 epochs, CPU, 8 threads; `run_fixed.sh`, no in-training val). Then `infer.py` runs val inference, and `analyze.py` runs the interpolation analysis. Its tracking scores are rounded to 3 decimals so the exact per-scene extraction stays tractable; the unrounded official AMOTA will be reported alongside.

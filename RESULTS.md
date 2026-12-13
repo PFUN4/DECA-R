@@ -311,3 +311,15 @@ Linked minus unlinked, at score thresholds fixed in advance (section 7's BASE th
 - HOTA/IDF1/MOTA come from a port of TrackEval. On real val sequences (28 arm/class cases) it matches TrackEval's own
   metric classes exactly (`deca_trackeval_check_v1`).
 - ID switches in section 1 are the devkit's count at its best threshold, so they can rise when other errors fall.
+
+## 10. Truck/trailer false-track re-scoring with PCP-MV BEV features (val, 7 classes)
+
+Change in mean AMOTA against the released tracker (BASE 72.82 with interpolation on). Brackets are 95% paired scene bootstrap intervals.
+
+- Classifier trained on train tracks, statistics only: −0.13 [−1.13, +0.49]
+- Classifier trained on train tracks, with BEV features: −0.43 [−0.98, +0.02]
+- Val 4-fold cross-validation, statistics only: −1.27 [−2.47, −0.45]
+- Val 4-fold cross-validation, with BEV features: +0.06 [−0.93, +0.92]
+- Oracle (true real/false labels): +2.17 [+1.21, +3.96]
+
+**Result:** negative. The BEV features beat track statistics (+1.33 [+0.60, +2.26]; trailer +8.8), but neither beats the released detection-score ranking. Details are in NOTES §28.
