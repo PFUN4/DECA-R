@@ -1245,3 +1245,5 @@ Retrained from scratch: 12 epochs on CPU, 8.3 h, authors' configuration. Val inf
 - 28,030 rule joins.
 
 So gap-filling now holds in 4 of 6 tracker/detector pairs, and the exception is explained by the tracker's own gap boxes.
+
+Check: the official AMOTA of the unrounded 3DMOTFormer output is 70.644 (I1), the same as the rounded analysis arm (70.64), so rounding the scores changes nothing.
