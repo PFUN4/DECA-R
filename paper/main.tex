@@ -51,9 +51,12 @@ one to two AMOTA points, and new methods are judged by gains of that size.
 
 Before it computes AMOTA, the official evaluator post-processes every predicted track: it replaces each box score by
 the mean score of its track and fills every frame a track skips with a linearly interpolated box
-(Fig.~\ref{fig:mechanism}). The second step is part of the official code but is rarely discussed, and we found no
-work that measures its effect on reported results. It matters because it changes what a tracker is rewarded for: a
-track that stops for three frames and resumes is credited with three boxes it never produced.
+(Fig.~\ref{fig:mechanism}). Both steps are known: SimpleTrack~\cite{pang2022simpletrack} noted that they bring
+future information into an online evaluation, and Dimitrievski et al.~\cite{dimitrievski2022cooperative} found that
+disabling the two together reverses the order of two trackers. What has not been measured is the second step on its
+own: how many AMOTA points it contributes on a fixed submission, for which trackers, detectors and classes, and why.
+It matters because it changes what a tracker is rewarded for: a track that stops for three frames and resumes is
+credited with three boxes it never produced.
 
 We study this effect with a simple control, the same evaluation with interpolation disabled for predicted tracks
 only, applied to three trackers on two detectors, and with diagnostics that locate where a tracker's AMOTA headroom
@@ -111,19 +114,59 @@ found none that reports results with the evaluator's interpolation disabled.
 
 \textbf{Offline tracking and track completion.} Offboard pipelines link fragmented tracks and complete them as an
 explicit goal~\cite{ma2023detzero,fan2023ctrl}, and offline tracking with object permanence re-identifies objects across
-occlusions~\cite{liu2024permanence}. These methods are evaluated with detection metrics or report AMOTA
-without separating the evaluator's own gap-filling, which is the effect we isolate.
+occlusions~\cite{liu2024permanence}, relying on the evaluator to fill short gaps. Offline-Poly~\cite{li2026offlinepoly}
+links, merges and refines the outputs of online trackers, and StrongSORT++~\cite{du2023strongsort} separates fragment
+linking from box interpolation in 2D. These methods report AMOTA or MOTA/IDF1 without separating the evaluator's own
+gap-filling from the boxes they add, which is the effect we isolate.
 
-\textbf{Tracking metrics.} CLEAR MOT~\cite{bernardin2008clear} and IDF1~\cite{ristani2016idf1} score detection and
-identity errors at one threshold, and HOTA~\cite{luiten2021hota} balances detection and association. SimpleTrack
-\cite{pang2022simpletrack} notes that the nuScenes evaluator interpolates predictions \todo{confirm from full text
-what SimpleTrack reports}. We quantify the effect across trackers and detectors and show which errors no metric sees.
+\textbf{Evaluator post-processing and tracking metrics.} CLEAR MOT~\cite{bernardin2008clear} and
+IDF1~\cite{ristani2016idf1} score detection and identity errors at one threshold, HOTA~\cite{luiten2021hota} balances
+detection and association, and CAST~\cite{bai2026cast} separates momentary switches from sustained identity transfers.
+SimpleTrack~\cite{pang2022simpletrack} describes the nuScenes evaluator's score averaging and interpolation and shows
+that emitting motion predictions at $0.01$ times the previous score raises AMOTA from 66.7 to 68.7, but does not
+evaluate with interpolation off. Dimitrievski et al.~\cite{dimitrievski2022cooperative} disable score averaging and
+interpolation together and report that the order of two trackers on shared detections reverses (0.637 vs.\ 0.623
+AMOTA officially, 0.562 vs.\ 0.637 without both steps); the separate effect of each step is not reported.
+OptiPMB~\cite{ding2025optipmb} reports HOTA on raw outputs, without confidence or interpolation, for trackers on common
+CenterPoint detections. On JRDB, Wojcikiewicz and Paez-Granados~\cite{wojcikiewicz2026beyond} hold detections fixed and
+separate published output during a detector gap from identity recovered after it. We isolate the nuScenes evaluator's
+interpolation on frozen submissions, measure it per class across trackers and detectors with paired intervals, relate
+it to how each tracker emits boxes during misses, and locate the remaining headroom with oracles.
 
 \section{Protocol}\label{sec:protocol}
 \textbf{Data and metric.} All results are on nuScenes val (150 scenes) with the official devkit
 (\texttt{tracking\_nips\_2019}); AMOTA is the mean over seven classes, in points. \emph{Interpolation off} (I0) runs the
 devkit unchanged except that its gap interpolation is skipped for predicted tracks; ground truth is built as usual.
 \emph{Interpolation on} (I1) is the official setting.
+
+\textbf{What the evaluator computes.} We state the steps as implemented in the devkit we
+run~\cite{nuscenesdevkit} (v1.1.11, \texttt{loaders.py}, \texttt{metrics.py}, \texttt{evaluate.py}). For a predicted
+track $k$ with boxes $\mathbf b_{k,t}$ and scores $s_{k,t}$ at its frames $\mathcal T_k$, every score is first replaced
+by the track mean,
+\begin{equation}
+\tilde s_{k} = \frac{1}{|\mathcal T_k|}\sum_{t\in\mathcal T_k} s_{k,t},
+\label{eq:avg}
+\end{equation}
+and every frame $t$ the track skips between two of its frames $t_\ell<t<t_r$ receives the box
+\begin{equation}
+\hat{\mathbf b}_{k,t} = (1-\rho)\,\mathbf b_{k,t_\ell} + \rho\,\mathbf b_{k,t_r},\qquad \rho = \frac{t_r-t}{t_r-t_\ell},
+\label{eq:interp}
+\end{equation}
+with rotations interpolated by slerp with the same $\rho$; ground-truth tracks are filled by the same routine. As
+written, $\rho$ weights the far endpoint, so in a gap of two or more frames the filled positions are mirrored in time
+(a known report, devkit issue \#1141); the middle of a gap and every one-frame gap are unaffected. We evaluate the
+devkit as released. A predicted box is a true positive if its centre lies within 2\,m of a ground-truth box. With
+the score threshold chosen to reach recall $r$, and $P$ ground-truth boxes,
+\begin{equation}
+\mathrm{MOTAR}_r = \max\!\Big(0,\; 1-\frac{\mathrm{IDS}_r+\mathrm{FP}_r+\mathrm{FN}_r-(1-r)P}{rP}\Big),
+\label{eq:motar}
+\end{equation}
+where $r$ is the recall actually measured at that threshold, and
+\begin{equation}
+\mathrm{AMOTA} = \frac{1}{L}\sum_{r\in\mathcal R}\mathrm{MOTAR}_r,\qquad \mathcal R=\{0.1,\dots,1\},\; L=40,
+\label{eq:amota}
+\end{equation}
+where a recall level the tracker never reaches contributes $0$.
 
 \textbf{Trackers and detectors.} We use detections from PCP-MV~\cite{li2025pcpmv} and CenterPoint's published val
 detections~\cite{yin2021centerpoint} (66.8 NDS). Trackers are (i) the released greedy tracker of
@@ -135,9 +178,30 @@ trained it on CPU, which needed a one-line fix to its matching code (on CPU an i
 match); it reaches 70.6 AMOTA on val, against 71.2 reported. All
 settings were fixed before any val run.
 
-\textbf{Statistics.} Differences are paired scene bootstraps (10{,}000 resamples, the same for all methods) of the
-exact per-scene AMOTA, which reproduces every official per-class value to $10^{-15}$. HOTA, AssA and IDF1 come from a
-port of TrackEval~\cite{luiten2020trackeval} that matches TrackEval's own code exactly on our sequences.
+\textbf{Statistics.} We recompute AMOTA exactly from per-scene match tables, which reproduces every official
+per-class value to $10^{-15}$. For two arms $A$ and $B$ evaluated on the same $K=150$ scenes, each bootstrap draw
+$b$ resamples scenes with replacement, giving counts $\mathbf w_b\sim\mathrm{Mult}(K,\mathbf 1/K)$ shared by all arms,
+and
+\begin{equation}
+\Delta^{*}_b = \mathrm{AMOTA}_A(\mathbf w_b)-\mathrm{AMOTA}_B(\mathbf w_b),\qquad b=1,\dots,10{,}000;
+\label{eq:boot}
+\end{equation}
+intervals are the 2.5 and 97.5 percentiles of $\Delta^{*}_b$. Whether a linker's gain depends on interpolation is
+tested with the paired interaction
+\begin{equation}
+\delta = \big(\mathrm{AMOTA}^{\mathrm{I1}}_{\mathrm{link}}-\mathrm{AMOTA}^{\mathrm{I1}}_{\mathrm{base}}\big)
+        -\big(\mathrm{AMOTA}^{\mathrm{I0}}_{\mathrm{link}}-\mathrm{AMOTA}^{\mathrm{I0}}_{\mathrm{base}}\big),
+\label{eq:interaction}
+\end{equation}
+bootstrapped with the same $\mathbf w_b$ for all four arms. HOTA, AssA and IDF1 come from a port of
+TrackEval~\cite{luiten2020trackeval} that matches TrackEval's own code exactly on our sequences, with
+\begin{equation}
+\mathrm{HOTA}_\alpha=\sqrt{\mathrm{DetA}_\alpha\,\mathrm{AssA}_\alpha},\qquad
+\mathrm{HOTA}=\frac{1}{19}\sum_{\alpha\in\{0.05,\dots,0.95\}}\mathrm{HOTA}_\alpha
+\label{eq:hota}
+\end{equation}
+as defined by Luiten et al.~\cite{luiten2021hota}, and the similarity $S=\max(0,1-d/4\,\mathrm m)$ of BEV centre
+distance $d$, so that $\alpha=0.5$ matches the devkit's 2\,m threshold.
 
 \section{Evaluator Gap-Filling Across Trackers}\label{sec:gapfill}
 \begin{table}[t]
@@ -184,9 +248,9 @@ An online tracker that loses an object can either predict its box forward or lea
 Kalman tracker, the first choice scores significantly lower under the official metric, on both detectors
 (Table~\ref{tab:ownpred}): $-0.54$ on PCP-MV detections and $-1.12$ on CenterPoint, and $-2.97$ and $-5.59$ for
 pedestrians (Fig.~\ref{fig:ownpred}). Once the tracker fills its gaps itself, the evaluator has nothing left to
-interpolate and the two settings agree (73.22 vs.\ 73.23). The evaluator's interpolation is computed after the fact
-between two real detections, so it is better placed than any forecast an online tracker can make; the metric
-therefore pays a tracker to leave uncertain frames empty, which is the opposite of what a downstream planner needs.
+interpolate and the two settings agree (73.22 vs.\ 73.23). The evaluator's boxes are placed after the fact between
+two real detections (Eq.~\eqref{eq:interp}), while an online tracker must forecast; the metric therefore pays a
+tracker to leave uncertain frames empty, which is the opposite of what a downstream planner needs.
 
 The choice can reorder methods (Table~\ref{tab:ranking}). On PCP-MV detections, the tracker that writes its own gap
 boxes ranks third of four with interpolation on and first with it off. On CenterPoint detections the ranking is
@@ -200,11 +264,11 @@ into reach and quality (Eq.~\ref{eq:decomp}).}
 \footnotesize\setlength{\tabcolsep}{3.5pt}
 \input{tables/tab_decomp}
 \end{table}
-The devkit averages MOTAR over 40 recall levels and counts unreachable levels as zero, so exactly
-$\mathrm{AMOTA} = n\bar q/40$, with $n$ the number of reachable levels and $\bar q$ the mean MOTAR over them. Any change
+Because unreached recall levels count as zero in Eq.~\eqref{eq:amota}, exactly
+$\mathrm{AMOTA} = n\bar q/L$, with $n$ the number of reached levels and $\bar q$ the mean MOTAR over them. Any change
 splits into
 \begin{equation}
-\Delta\mathrm{AMOTA} = \underbrace{(n-n_0)\,\bar q_0/40}_{\text{reach}} + \underbrace{n\,(\bar q-\bar q_0)/40}_{\text{quality}} .
+\Delta\mathrm{AMOTA} = \underbrace{(n-n_0)\,\bar q_0/L}_{\text{reach}} + \underbrace{n\,(\bar q-\bar q_0)/L}_{\text{quality}} .
 \label{eq:decomp}
 \end{equation}
 We pair this with ground-truth oracles that each fix one kind of error: \emph{perfect identity} gives every box the ID

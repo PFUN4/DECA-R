@@ -186,6 +186,7 @@ if (RES/'deca_allclass_decomposition_v2'/'summary.json').exists():
     D2 = load('deca_allclass_decomposition_v2')
     SY = [('Released', 'PCP-MV', DC), ('Released', 'CenterPoint', D2['PUB']),
           ('Fast-Poly', 'CenterPoint', D2['FP']), ('3DMOTFormer', 'CenterPoint', D2['MF'])]
+    SY += [(n, 'CenterPoint', D2[k]) for k, n in (('PM', 'Poly-MOT'), ('ST', 'SimpleTrack'), ('MC', 'MCTrack')) if k in D2]
     ab = ['Car', 'Ped.', 'Bus', 'Moto.', 'Bic.', 'Truck', 'Trail.']
     t = [r'\begin{tabular}{ll' + 'c' * len(order) + '}', r'\toprule',
          r'Tracker & Detector & ' + ' & '.join(ab) + r' \\', r'\midrule']
