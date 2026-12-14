@@ -13,7 +13,7 @@
 
 \title{PCP-MV tracking analysis: progress update}
 \author{DECA-R tracking analysis}
-\date{14 December 2026, 12:45 UTC}
+\date{14 December 2026, 17:30 UTC}
 
 \begin{document}
 \maketitle
@@ -182,6 +182,39 @@ which become false positives when low-score fragments are kept. HOTA and MOTA fa
 above it (HOTA $+0.16$ to $+0.36$). This supports learned gap infill (GPU item 3).
 \item Caveat: the fixed thresholds suit PCP-MV's scores; CenterPoint's are lower, so the sweep is the fairer view.
 \end{itemize}
+
+\section{Literature check and the tests it asked for (14 Dec, in progress)}
+Friday's synthesis of 23 uploaded papers (\texttt{PCP-MV\_Literature\_Evidence\_and\_Research\_Gaps.pdf}) was checked
+against the papers' own text (pypdf extraction of all 24 PDFs) and against our results.
+\begin{itemize}
+\item \textbf{Project numbers in the synthesis:} all match our tables (six I1$-$I0 effects and intervals, rankings,
+Kalman own-box results, oracle values).
+\item \textbf{Literature numbers:} 19 of 23 papers fully confirmed in their text; table bodies of OptiPMB, DINO-MOT,
+CrossTracker and ADA-Track++ do not extract, so their table numbers remain unchecked (the paper quotes none of them).
+\item \textbf{Prior art on the evaluator:} SimpleTrack describes score averaging and interpolation and gains AMOTA
+66.7$\to$68.7 by emitting predictions at $0.01\times$ the previous score, but never evaluates with interpolation off.
+Dimitrievski et al.\ (IEEE SENSORS 2022) disable averaging and interpolation \emph{together} and see a ranking
+reversal. OptiPMB reports HOTA without confidence or interpolation (confirmed, p.\,11). No paper isolates interpolation
+on frozen submissions. The paper's intro and related work were rewritten accordingly (no ``first'' claim).
+\item \textbf{Evaluator-filled boxes per submission} (\texttt{deca\_gap\_count\_v1}): 3DMOTFormer 0, Fast-Poly 12\%,
+released greedy 6\% (PCP-MV) and 15\% (CenterPoint), Kalman 13\% and 30\%, Poly-MOT 17\%. Zero filled boxes explains
+3DMOTFormer's near-zero effect; the share does not predict the size of the effect across trackers.
+\item \textbf{Linker $\times$ interpolation interaction} (\texttt{deca\_linker\_interaction\_v1}, Eq.~6 of the paper):
+rule linkers show no positive interaction (Kalman/CenterPoint $-0.20$ [$-0.32$, $-0.14$]); the learned linker on the
+released tracker gains $+0.99$ with interpolation and $+0.12$ without, interaction $+0.87$ [$+0.01$, $+1.22$]: most of
+its official gain is evaluator credit (borderline, one of six tests).
+\item \textbf{SimpleTrack conflict on own predicted boxes} (\texttt{deca\_pred\_score\_v1}, running): at $0.01\times$
+the last score the Kalman's own boxes score 73.88 vs.\ 73.76 without them (seven-class mean), so the penalty seen at
+$0.5\times$ ($-0.54$) comes from the scores, not from emitting boxes; pedestrians still lose about 2 points. Intervals
+and interior-only arms pending; contribution 2 will be restated.
+\item \textbf{Devkit interpolation weights are mirrored} (\texttt{loaders.py}, v1.1.11 and current master): $\rho$ in
+Eq.~2 of the paper weights the far endpoint, so filled positions in gaps of $\ge 2$ frames are mirrored in time
+(verified on a synthetic track; already reported upstream as issue \#1141 and PR \#1192). Effect on our numbers is
+being measured (\texttt{deca\_interp\_fix\_v1}, queued).
+\item \textbf{Equations added to the paper:} score averaging, interpolation, MOTAR, AMOTA (from the devkit code we ran),
+the paired bootstrap and interaction (ours), and HOTA (Luiten et al., Eqs.\ 17, 22).
+\end{itemize}
+Still running: Poly-MOT, SimpleTrack and MCTrack on CenterPoint, then their oracles.
 
 \section{Figures (generated from the results; the same files as in the paper)}
 The paper draft (IEEE RA-L format) is \texttt{paper/main.tex} in this folder; a compiled copy is

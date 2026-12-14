@@ -1272,3 +1272,23 @@ PUB/PCP-MV I in 5/7 (truck, trailer D); PUB/CenterPoint I in 2/7 (car 6.0 vs 5.5
 FP/CP and MF/CP I in 0/7. Detector change flips 3 classes, tracker change flips 2: both matter, the detector more.
 "The detector, not the tracker" in the paper was overstated; reworded.
 Published-tracker rescoring (deca_published_trackers_v1: Poly-MOT, SimpleTrack, MCTrack) still running.
+
+## 33. Literature check and the tests it asked for (14 Dec, 13:30-17:30)
+Upload: /home/local/data/friday/literature/incoming/paper_Jan_2027.zip (23 papers + Friday's synthesis); text of all
+24 PDFs in literature/text/ (pypdf). Synthesis project numbers all match our tables; 19/23 papers' numbers confirmed
+in their text (tables of OptiPMB, DINO-MOT, CrossTracker, ADA-Track++ not extractable).
+Prior art: SimpleTrack (Sec. 5.2) describes averaging+interpolation, 0.01 x score predictions 66.7->68.7, no I0;
+Dimitrievski 2022 disables averaging+interpolation together, reversal 0.637/0.623 -> 0.562/0.637; OptiPMB HOTA without
+confidence/interpolation (p.11); Liu&Caesar rely on devkit for short gaps; no paper isolates interpolation.
+Paper: intro "we found no work" removed; related work rewritten; 6 bib entries + devkit; Eqs. 1-7 added.
+deca_gap_count_v1: evaluator-filled interior boxes: PUB/PCP 6.3%, KF/PCP 12.7%, KF_PRED 0, PUB/CP 14.9%, KF/CP 30.3%,
+KF_PRED/CP 0.0%, FP 12.1%, MF 0 (exactly), PM 17.0%.
+deca_linker_interaction_v1 (delta = (L-U|I1)-(L-U|I0), mean; ped): KF/PCP +0.13 [-0.31,+0.24]; ped -0.37;
+PUB/CP +0.00 [-0.52,+0.41]; ped -1.21 [-1.88,-0.13]; KF/CP -0.20 [-0.32,-0.14]; ped -1.35 [-2.06,-0.90];
+FP +0.24 [-0.21,+0.32]; ped +0.11; MF +0.28 [-0.10,+0.59]; ped -0.57 [-1.11,+0.01];
+PUB/PCP learned linker tau0.2: I1 +0.99, I0 +0.12, int +0.87 [+0.01,+1.22]; ped +0.83 [-1.20,+2.89].
+deca_pred_score_v1 (PCP-MV, running): KF_P01 (0.01x, all predictions) I1 73.88 (ped 78.72), I0 73.89; KF 73.76
+(ped 80.72); KF_PRED 0.5x 73.22 (ped 77.76). Interior-only drops 90k of 108k predicted boxes (most are terminal).
+Devkit v1.1.11 interpolate_tracks: rho=(t_r-t)/(t_r-t_l) passed as RIGHT weight -> mirrored positions in gaps >= 2
+frames (synthetic: true 1,2,3 -> 3,2,1); upstream master same; issue #1141 (2025), PR #1192 (2026).
+deca_interp_fix_v1 queued: official eval with 1-rho (GT and predictions), six submissions.

@@ -1,0 +1,128 @@
+{
+ "Released greedy / PCP-MV": {
+  "submitted": 126926,
+  "filled": 8564,
+  "share": 0.0632076167982877,
+  "by_class": {
+   "car": 4171,
+   "pedestrian": 2224,
+   "bicycle": 335,
+   "truck": 1143,
+   "motorcycle": 213,
+   "bus": 122,
+   "trailer": 356
+  }
+ },
+ "Kalman / PCP-MV": {
+  "submitted": 126926,
+  "filled": 18489,
+  "share": 0.1271464429391741,
+  "by_class": {
+   "bicycle": 789,
+   "car": 9306,
+   "motorcycle": 531,
+   "pedestrian": 4059,
+   "truck": 2581,
+   "bus": 300,
+   "trailer": 923
+  }
+ },
+ "Kalman+own boxes / PCP-MV": {
+  "submitted": 235471,
+  "filled": 0,
+  "share": 0.0,
+  "by_class": {
+   "bicycle": 0,
+   "car": 0,
+   "motorcycle": 0,
+   "pedestrian": 0,
+   "truck": 0,
+   "bus": 0,
+   "trailer": 0
+  }
+ },
+ "Released greedy / CenterPoint": {
+  "submitted": 507598,
+  "filled": 89047,
+  "share": 0.14924620167771455,
+  "by_class": {
+   "car": 17037,
+   "truck": 8355,
+   "bus": 1012,
+   "trailer": 3047,
+   "motorcycle": 17741,
+   "bicycle": 21999,
+   "pedestrian": 19856
+  }
+ },
+ "Kalman / CenterPoint": {
+  "submitted": 507598,
+  "filled": 220645,
+  "share": 0.3029826582610475,
+  "by_class": {
+   "bicycle": 59666,
+   "bus": 2707,
+   "car": 42059,
+   "motorcycle": 41860,
+   "pedestrian": 46228,
+   "trailer": 8626,
+   "truck": 19499
+  }
+ },
+ "Kalman+own boxes / CenterPoint": {
+  "submitted": 1588678,
+  "filled": 215,
+  "share": 0.00013531433520067116,
+  "by_class": {
+   "bicycle": 46,
+   "bus": 3,
+   "car": 35,
+   "motorcycle": 22,
+   "pedestrian": 51,
+   "trailer": 15,
+   "truck": 43
+  }
+ },
+ "Fast-Poly / CenterPoint": {
+  "submitted": 386038,
+  "filled": 52965,
+  "share": 0.12064837825709619,
+  "by_class": {
+   "car": 12942,
+   "pedestrian": 8017,
+   "truck": 9648,
+   "bus": 365,
+   "motorcycle": 8994,
+   "bicycle": 10105,
+   "trailer": 2894
+  }
+ },
+ "3DMOTFormer / CenterPoint": {
+  "submitted": 896440,
+  "filled": 0,
+  "share": 0.0,
+  "by_class": {
+   "car": 0,
+   "pedestrian": 0,
+   "truck": 0,
+   "bus": 0,
+   "motorcycle": 0,
+   "bicycle": 0,
+   "trailer": 0
+  }
+ },
+ "Poly-MOT / CenterPoint": {
+  "submitted": 429933,
+  "filled": 87975,
+  "share": 0.1698660766004773,
+  "by_class": {
+   "car": 14450,
+   "pedestrian": 14847,
+   "truck": 22400,
+   "bus": 2740,
+   "motorcycle": 9357,
+   "bicycle": 17078,
+   "trailer": 7103
+  }
+ }
+}
