@@ -1,0 +1,119 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs,tabularx,amssymb,enumitem}
+\setlist{itemsep=2pt,topsep=3pt}
+\newcommand{\done}{\item[$\boxtimes$]}
+\title{PCP-MV tracking: proposed method directions}
+\author{Friday Nkume}
+\date{14 December 2026}
+\begin{document}
+\maketitle
+
+\section*{Summary}
+We propose piloting \textbf{track-guided re-detection} first, with a CPU pilot on track confidence as the fallback.
+The analysis paper (target IEEE RA-L, IROS option) contributes evaluation findings and a diagnostic, not a method
+that improves tracking, so a method contribution is still needed.
+
+Each direction below starts with a pilot of one to two days on CPU. Only a pilot that passes leads to GPU work, which
+will be requested through the usual DGX approval.
+
+\section*{What the analysis established}
+The headroom depends on the system. An exact split of AMOTA into reach (recall levels reached) and quality (accuracy
+at those levels), with ground-truth oracles, shows where each system loses points. All figures are nuScenes val, in
+AMOTA points.
+
+\medskip
+\noindent{\small\begin{tabularx}{\textwidth}{@{}p{3.9cm}p{3.1cm}X@{}}
+\toprule
+System & Largest open lever & Evidence \\
+\midrule
+Released PCP-MV tracker, PCP-MV detections & Fragmented tracks (reach) & Perfect identity $+2.4$ to $+10.3$ per class,
+mostly reach; bicycle has 1 ID switch yet gains $+6.6$ \\
+Same tracker, truck and trailer & False tracks & Only 21\% and 15\% of tracks are real; removing false boxes is worth
+$+10.9$ and $+15.8$ \\
+Fast-Poly and 3DMOTFormer, CenterPoint detections & False tracks, every class & Removing false boxes is worth $+3.4$ to
+$+31.5$; only 0.4--25\% of tracks are real \\
+\bottomrule
+\end{tabularx}}
+
+\medskip
+\noindent Three further findings constrain any method:
+\begin{itemize}
+\item \textbf{Gap-filling must come from evidence.} The devkit fills track gaps itself and rewards trackers that
+withhold boxes. On PCP-MV detections, a tracker that writes its own gap boxes ranks 3rd of 4 with interpolation on
+and 1st with it off.
+\item \textbf{Better joining is mostly invisible.} Most wrong joins connect two false tracks, which AMOTA, HOTA and
+IDF1 all ignore. A learned linker with twice the rule linker's precision scored no better.
+\item \textbf{Re-scoring with BEV features was negative.} Re-scoring truck and trailer tracks with PCP-MV's BEV
+features gave $+0.06$ [$-0.93$, $+0.92$], against $+2.17$ for perfect labels. The features beat track statistics but
+not the detector's own score. Training on the train split failed because the detector is much cleaner on scenes it
+was trained on (60\% real tracks vs 20\% on val).
+\end{itemize}
+
+\section*{Direction 1: track-guided re-detection (recommended first)}
+When a track loses its object, use its predicted position to search the detector's low-score or suppressed
+candidates there, and re-score them with PCP-MV's BEV features. This fills gaps with sensor evidence rather than the
+devkit's interpolation.
+\begin{itemize}
+\item \textbf{Why:} it targets the reach headroom directly. For pedestrians, $+7.0$ of the $+8.5$ perfect-identity
+gain is reach. Joining fragments without new boxes gains little, and gap-filling that the devkit already does earns no
+credit.
+\item \textbf{Pilot (CPU, about a day):} for every gap inside a real track, measure how often a below-threshold
+candidate lies within 2\,m of the missing ground-truth object. A high rate means the evidence exists and the method is
+worth building; a low rate ends the direction.
+\item \textbf{Open point:} it is not yet checked whether the released detection file keeps low-score candidates. If
+it does not, the pilot needs one GPU pass to dump them. The BEV-feature extraction pass of December peaked at
+2.49\,GB, so this fits the smallest template.
+\item \textbf{Risk:} the candidates may not be there, because the detector may simply miss occluded objects. The
+pilot settles this before any method work.
+\item \textbf{Fit:} it continues the analysis paper's story (reach is the gap; gap-filling must be earned), so the
+two papers read as one line of work.
+\end{itemize}
+
+\section*{Direction 2: track confidence trained on cross-fitted detections (fallback)}
+Learn a track-level score that ranks real tracks above false ones, trained on detections from a model that never saw
+those scenes.
+\begin{itemize}
+\item \textbf{Why:} false tracks are the largest lever. Perfect re-scoring of the released tracker is worth up to
+$+14.1$ (trailer), and removing false boxes up to $+31.5$ on published trackers.
+\item \textbf{Against:} our first attempt with BEV features did not beat the detector's own score ($+0.06$, see
+above). A fair test needs training tracks that look like val, which on PCP-MV means retraining the detector on folds
+of the train split. That is heavy GPU work and needs approval.
+\item \textbf{Pilot (CPU):} test, with 4-fold cross-validation by val scene as before, whether track-level signals
+(score history, motion and size consistency) beat the detector score on Fast-Poly and 3DMOTFormer tracks. Their
+false-track rates are far higher, which gives the classifier more to work with. Only a positive pilot would justify
+the cross-fitted detector training.
+\item \textbf{Risk:} high, given the negative first attempt.
+\end{itemize}
+
+\section*{Directions 3 and 4: narrower options}
+\textbf{Direction 3: false-track suppression for bicycle and motorcycle.} This is where the false-box lever is
+largest for published trackers: bicycle $+23.5$ (Fast-Poly) and $+31.5$ (3DMOTFormer), with under 2\% of tracks real.
+The pilot checks whether simple cues (size consistency, track length, plausible speed) separate real from false
+tracks. On its own it may be too narrow to count as a method contribution, so it is best folded into direction 2.
+
+\textbf{Direction 4: fragment linking with motion and appearance (lowest priority).} The rule linker's gains are
+small ($+0.43$ on 3DMOTFormer), and a learned linker with twice the precision scored no better, because most wrong
+joins are invisible to the metrics. We would revisit linking only as a component of direction 1.
+
+\section*{Plan and decisions needed}
+The pilots are on CPU and need no new resources; GPU work follows only if a pilot passes.
+\begin{enumerate}
+\item Finish the analysis paper. Its last experiment re-scores more published trackers (Poly-MOT, SimpleTrack,
+MCTrack) with interpolation on and off, and is running now.
+\item Run the direction 1 pilot and the direction 2 CPU pilot in parallel, about one to two days each.
+\item Review the pilot results together and pick one direction.
+\item If needed, request DGX approval for the GPU step: one small pass to dump low-score candidates (direction 1), or
+cross-fitted detector training (direction 2, much larger).
+\end{enumerate}
+Decisions requested:
+\begin{itemize}
+\done Agree the order: direction 1 first, direction 2 as fallback.
+\done Should the method go into the RA-L paper, or into a separate paper (for example the separate paperpossible ICCV
+extension)?
+\done Is a small GPU pass for direction 1 acceptable in principle, subject to the usual approval?
+\end{itemize}
+Open question: the submission deadline is confirmed but not yet recorded here; it decides how much method work fits
+before submission.
+\end{document}
