@@ -13,7 +13,7 @@
 
 \title{PCP-MV tracking analysis: progress update}
 \author{DECA-R tracking analysis}
-\date{14 December 2026, 17:30 UTC}
+\date{14 December 2026, 19:30 UTC}
 
 \begin{document}
 \maketitle
@@ -203,10 +203,13 @@ released greedy 6\% (PCP-MV) and 15\% (CenterPoint), Kalman 13\% and 30\%, Poly-
 rule linkers show no positive interaction (Kalman/CenterPoint $-0.20$ [$-0.32$, $-0.14$]); the learned linker on the
 released tracker gains $+0.99$ with interpolation and $+0.12$ without, interaction $+0.87$ [$+0.01$, $+1.22$]: most of
 its official gain is evaluator credit (borderline, one of six tests).
-\item \textbf{SimpleTrack conflict on own predicted boxes} (\texttt{deca\_pred\_score\_v1}, running): at $0.01\times$
-the last score the Kalman's own boxes score 73.88 vs.\ 73.76 without them (seven-class mean), so the penalty seen at
-$0.5\times$ ($-0.54$) comes from the scores, not from emitting boxes; pedestrians still lose about 2 points. Intervals
-and interior-only arms pending; contribution 2 will be restated.
+\item \textbf{SimpleTrack conflict on own predicted boxes, resolved} (\texttt{deca\_pred\_score\_v1}, done; Kalman
+tracker on PCP-MV, minus leaving gaps empty): all predictions at $0.01\times$ (SimpleTrack's rule) $+0.12$ [$-0.88$,
+$+0.80$], but pedestrians $-2.01$ [$-3.55$, $-0.62$]; only predictions inside gaps that later close (hindsight, an
+upper bound) $+0.55$ [$+0.05$, $+1.08$] at $0.5\times$, pedestrians $+0.41$ [$+0.02$, $+0.77$]; $+0.61$
+[$-0.03$, $+1.18$] at $0.01\times$. 90k of 108k predicted boxes come after a track's last detection: they cause the
+penalty. Contribution 2 restated in the paper (``where a tracker's own predicted boxes are penalised''), with the
+score rule as Eq.~8.
 \item \textbf{Devkit interpolation weights are mirrored} (\texttt{loaders.py}, v1.1.11 and current master): $\rho$ in
 Eq.~2 of the paper weights the far endpoint, so filled positions in gaps of $\ge 2$ frames are mirrored in time
 (verified on a synthetic track; already reported upstream as issue \#1141 and PR \#1192). Effect on our numbers is

@@ -65,7 +65,7 @@ for n, r in sorted(V.items()):
 _v2 = (ROOT/'deca_gapfill_v2/run.py').read_text()
 L = 40; REC = np.linspace(0.1, 1, L).round(12); TB = {}
 for a in BOOT:
-    d = (OUT if a.split('_I')[0] in ARMS else ST)/'boot'/a
+    d = (OUT if a.rsplit('_I', 1)[0] in ARMS else ST)/'boot'/a
     sc = json.load(open(d/'per_scene.json')); TB[a] = {c: {s['token']: s for s in sc[c]} for c in CLASSES}
 scenes = sorted(set.intersection(*[set(TB[a][c]) for a in BOOT for c in CLASSES])); K = len(scenes)
 exec(_v2[_v2.index('def prep(a, c):'):_v2.index('PP = {(a, c): prep(a, c) for a in BOOT for c in CLASSES}')])

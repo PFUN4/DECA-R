@@ -1292,3 +1292,16 @@ deca_pred_score_v1 (PCP-MV, running): KF_P01 (0.01x, all predictions) I1 73.88 (
 Devkit v1.1.11 interpolate_tracks: rho=(t_r-t)/(t_r-t_l) passed as RIGHT weight -> mirrored positions in gaps >= 2
 frames (synthetic: true 1,2,3 -> 3,2,1); upstream master same; issue #1141 (2025), PR #1192 (2026).
 deca_interp_fix_v1 queued: official eval with 1-rho (GT and predictions), six submissions.
+
+## 34. Score policy for own predicted boxes: done (14 Dec, 19:00)
+deca_pred_score_v1 (Kalman, PCP-MV, B=10k, minus KF = no own boxes, I1). First bootstrap crashed: arm-name parse
+split '_INT' at '_I'; fixed with rsplit, evals reused.
+KF_P01 (0.01x, all): +0.12 [-0.88,+0.80]; ped -2.01 [-3.55,-0.62]
+KF_P05_INT (0.5x, interior only, hindsight): +0.55 [+0.05,+1.08]; ped +0.41 [+0.02,+0.77]
+KF_P01_INT (0.01x, interior only): +0.61 [-0.03,+1.18]; ped +0.33 [-0.14,+0.73]
+vs KF_PRED (0.5x all): P01 +0.66 [+0.47,+1.07]; P05_INT +1.09 [+0.64,+2.04] (ped +3.37); P01_INT +1.15.
+I1-I0 for all three arms ~0 (nothing left to fill).
+Reading: the penalty comes from boxes after a track's last detection (90k of 108k), size set by their score; in-gap
+forecasts at least match evaluator interpolation. Paper: sec:ownpred retitled, Eq. predscore s_t = gamma s_t0,
+abstract/contribution/conclusion restated; interaction + gap counts added to linker and gapfill sections.
+Poly-MOT/CP raw: I1 72.96, I0 71.32 (+1.64); PM_RULE I1 72.96. Bootstrap pending.
