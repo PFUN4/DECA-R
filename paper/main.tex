@@ -83,7 +83,9 @@ public.\footnote{\url{https://github.com/PFUN4/DECA-R}}
 
 \begin{figure}[t]
 \centering\includegraphics[width=\columnwidth]{fig_qualitative}
-\caption{Evaluator gap-filling on nuScenes val (scene-0925), our Kalman tracker on PCP-MV detections. (a) Ground truth
+\caption{Evaluator gap-filling on nuScenes val (scene-0925), our Kalman tracker on PCP-MV detections. Examples in
+Figs.~\ref{fig:mechanism}, \ref{fig:qualterm} and \ref{fig:qualjoin} were found by a scripted search with stated
+criteria (released with the code); they illustrate mechanisms, not typical cases. (a) Ground truth
 (gray), the tracker's boxes (blue) and the boxes the official evaluator interpolates into the track's two gaps
 (orange, frames 11 and 15); both lie within 0.3\,m of the ground truth and count as true positives. (b) Frame 15: the
 pedestrian is hidden behind a tree and no tracker box lies within 2\,m, yet the evaluator's box is credited. A tracker
@@ -215,6 +217,9 @@ $+2.30$). The effect is as large as the differences between recently published t
 not control for it can attribute to a method what is in part the evaluator's gap-filling. Pedestrians gain most
 ($+4$ to $+5$ on PCP-MV detections), because their tracks fragment most often.
 
+\todo{Add the devkit interpolation-weight result here: predictions-only and GT-only corrected AMOTA for all
+submissions (deca\_interp\_fix\_v1, run\_split.py), with intervals.}
+
 \section{A Tracker's Own Predicted Boxes}\label{sec:ownpred}
 \begin{table}[t]
 \centering\caption{Kalman tracker writing its own predicted boxes into gaps, minus leaving the gaps empty
@@ -258,8 +263,9 @@ The penalty comes from where the boxes are, and its size from their score. On PC
 predicted boxes follow a track's final detection, so no real detection ever confirms them (Fig.~\ref{fig:qualterm}). Keeping only the
 predictions inside gaps that later close, which needs hindsight and is therefore an upper bound rather than an
 online policy, turns the loss into a gain over leaving gaps empty: $+0.55$ [$+0.05$, $+1.08$] ($\gamma=0.5$),
-pedestrians $+0.41$ [$+0.02$, $+0.77$]. The tracker's forecasts inside gaps are thus at least as good as the evaluator's
-after-the-fact interpolation (Eq.~\eqref{eq:interp}). With all predictions kept at SimpleTrack's $\gamma=0.01$, the
+pedestrians $+0.41$ [$+0.02$, $+0.77$]. The tracker's forecasts inside gaps thus score at least as well as the evaluator's interpolation as
+implemented (Eq.~\eqref{eq:interp}), whose weights are mirrored in gaps of two or more frames; the comparison with
+correctly weighted interpolation is reported in Sec.~\ref{sec:gapfill}. With all predictions kept at SimpleTrack's $\gamma=0.01$, the
 seven-class difference vanishes ($+0.12$ [$-0.88$, $+0.80$]), but pedestrians still lose $-2.01$ [$-3.55$, $-0.62$].
 SimpleTrack's gain from predicted boxes and our loss are therefore consistent: a low score hides boxes after a track
 ends in most classes, not in all. Under score averaging (Eq.~\eqref{eq:avg}) these boxes also lower the score of every
