@@ -82,26 +82,12 @@ public.\footnote{\url{https://github.com/PFUN4/DECA-R}}
 
 
 \begin{figure}[t]
-\centering
-\begin{tikzpicture}[x=0.62cm,y=0.75cm,font=\footnotesize,
-  det/.style={circle,draw=dkblue,fill=dkblue,minimum size=5pt,inner sep=0pt},
-  gap/.style={circle,draw=dkorange,fill=white,very thick,minimum size=5pt,inner sep=0pt},
-  gt/.style={rectangle,draw=dkgray,minimum size=6pt,inner sep=0pt}]
-\foreach \t in {0,...,9} \node[font=\scriptsize,text=dkgray] at (\t,-0.55) {\t};
-\node[anchor=east,text=dkgray] at (-0.5,-0.55) {frame};
-\node[anchor=east] at (-0.5,1.6) {ground truth};
-\foreach \t in {0,...,9} \node[gt] at (\t,1.6) {};
-\node[anchor=east] at (-0.5,0.8) {tracker output};
-\foreach \t in {0,1,2,6,7,8,9} \node[det] at (\t,0.8) {};
-\node[anchor=east] at (-0.5,0) {evaluator input};
-\foreach \t in {0,1,2,6,7,8,9} \node[det] at (\t,0) {};
-\foreach \t in {3,4,5} \node[gap] at (\t,0) {};
-\draw[dkorange,thick] (2.7,-0.95) -- (2.7,-1.05) -- (5.3,-1.05) -- (5.3,-0.95);
-\node[text=dkorange,font=\scriptsize] at (4,-1.35) {filled by the evaluator};
-\end{tikzpicture}
-\caption{The nuScenes evaluator linearly interpolates boxes into every gap inside a predicted track (orange) before
-matching. A tracker that leaves frames 3--5 empty is credited with them; one that predicts them is scored on its own
-boxes.}
+\centering\includegraphics[width=\columnwidth]{fig_qualitative}
+\caption{Evaluator gap-filling on nuScenes val (scene-0925), our Kalman tracker on PCP-MV detections. (a) Ground truth
+(gray), the tracker's boxes (blue) and the boxes the official evaluator interpolates into the track's two gaps
+(orange, frames 11 and 15); both lie within 0.3\,m of the ground truth and count as true positives. (b) Frame 15: the
+pedestrian is hidden behind a tree and no tracker box lies within 2\,m, yet the evaluator's box is credited. A tracker
+that output this box itself would be scored on its own forecast. Only the ground-plane centre distance is scored.}
 \label{fig:mechanism}
 \end{figure}
 
