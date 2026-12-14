@@ -1316,3 +1316,10 @@ Fig. qualterm scene-0968 (131), Kalman track 12: pedestrian turns, KF_PRED forec
 evaluator fills frames 18-21. Rejected candidates: multi-gap/annotation-ending (scene 120 id 2 full), static person
 (129/12), empty camera view (5/22), boxes split across cameras (120/6), night scene (146).
 Poly-MOT/CP done: I1-I0 +1.63 [+1.06,+2.31], positive all 7 classes; rule linker +0.00.
+
+## 36. Correction: PCP-MV is LiDAR+camera (14 Dec, 22:40)
+configs/nuscenes/default.yaml input_modality use_lidar+use_camera; detections from docs/INFERENCE.md config
+det/transfusion/secfpn/camera+lidar/swint_v0p075/convfuser.yaml; sweeps_num 9 (past only, no future loading found).
+Our two detectors therefore span two modalities: CenterPoint (LiDAR) and PCP-MV (LiDAR-camera). Paper protocol updated.
+Coverage plan (tracker paradigms x detector modalities) and evaluator audit (TrackEval/KITTI, AV2, Waymo, nuScenes)
+queued; AV2 evaluator has no interpolation but tunes per-class score thresholds on the evaluated set (to be confirmed).

@@ -156,8 +156,9 @@ where $r$ is the recall actually measured at that threshold, and
 \end{equation}
 where a recall level the tracker never reaches contributes $0$.
 
-\textbf{Trackers and detectors.} We use detections from PCP-MV~\cite{li2025pcpmv} and CenterPoint's published val
-detections~\cite{yin2021centerpoint} (66.8 NDS). Trackers are (i) the released greedy tracker of
+\textbf{Trackers and detectors.} We use detections from two modalities: PCP-MV~\cite{li2025pcpmv}, a LiDAR--camera
+fusion detector (its released camera+LiDAR configuration, nine past LiDAR sweeps), and CenterPoint's published
+LiDAR-only val detections~\cite{yin2021centerpoint} (66.8 NDS). Trackers are (i) the released greedy tracker of
 CenterPoint/PCP-MV, which ends a track after three missed frames; (ii) a Kalman-filter tracker with two-stage
 association that keeps tracks for six frames, either leaving missed frames empty or writing its own predicted boxes
 into them; (iii) Fast-Poly~\cite{li2024fastpoly} with its authors' code and configuration, unchanged; and (iv)
