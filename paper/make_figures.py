@@ -165,6 +165,21 @@ for c in order:
                                                    pm(oi['quality']), pm(mg['delta']), pm(dr['delta'])))
 t += [r'\bottomrule', r'\end{tabular}']
 write_tab('tab_decomp', '\n'.join(t) + '\n')
+# Table: the same decomposition for Fast-Poly and 3DMOTFormer (CenterPoint detections)
+if (RES/'deca_allclass_decomposition_v2'/'summary.json').exists():
+    D2 = load('deca_allclass_decomposition_v2')
+    t = [r'\begin{tabular}{lcccccc}', r'\toprule',
+         r'& \multicolumn{3}{c}{Fast-Poly} & \multicolumn{3}{c}{3DMOTFormer} \\',
+         r'\cmidrule(lr){2-4}\cmidrule(lr){5-7}',
+         r'Class & Reach & Quality & Drop & Reach & Quality & Drop \\', r'\midrule']
+    for c in order:
+        cells = []
+        for k in ('FP', 'MF'):
+            oi, dr = D2[k]['decomposition']['ORACLE_ID'][c], D2[k]['decomposition']['DROP'][c]
+            cells += [pm(oi['reach']), pm(oi['quality']), pm(dr['delta'])]
+        t.append(c.capitalize() + ' & ' + ' & '.join(cells) + r' \\')
+    t += [r'\bottomrule', r'\end{tabular}']
+    write_tab('tab_decomp_trackers', '\n'.join(t) + '\n')
 # Table: join types of the linkers (released tracker, PCP-MV val)
 JK = json.load(open(RES/'deca_hota_idf1_v1'/'join_kinds.json'))
 names = {'HEUR': 'Rule', 'LEARN20': r'Learned ($\tau{=}0.2$)', 'LEARNSEL': r'Learned ($\tau{=}0.13$)'}

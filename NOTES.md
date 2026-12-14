@@ -1247,3 +1247,16 @@ Retrained from scratch: 12 epochs on CPU, 8.3 h, authors' configuration. Val inf
 So gap-filling now holds in 4 of 6 tracker/detector pairs, and the exception is explained by the tracker's own gap boxes.
 
 Check: the official AMOTA of the unrounded 3DMOTFormer output is 70.644 (I1), the same as the rounded analysis arm (70.64), so rounding the scores changes nothing.
+
+## 31. Reach/quality decomposition for Fast-Poly and 3DMOTFormer (14 Dec, 02:31–05:54)
+Script: deca_allclass_decomposition_v2/run.py (v1's oracles unchanged; BASE = each tracker's existing I1 eval;
+3DMOTFormer arm with scores rounded to 3 decimals, AMOTA 70.64 as unrounded). CPU, PAR 2, no OOM (count still 6).
+Perfect identity = reach + quality; drop false boxes; AMOTA points, val, CenterPoint detections:
+- Fast-Poly: car +0.00+3.85, drop +4.19; ped +2.23+3.62, drop +6.11; bus +2.37+1.74, drop +4.24;
+  moto +2.20+2.34, drop +8.67; bicycle +3.48-0.52, drop +23.49; truck +2.00+2.16, drop +17.26; trailer +7.62-5.11, drop +18.43.
+- 3DMOTFormer: car +4.64+1.71, drop +8.35; ped +2.17+5.92, drop +11.37; bus +2.40+0.51, drop +3.35;
+  moto +4.09+7.11, drop +14.08; bicycle +3.13+4.00, drop +31.47; truck +5.99+0.37, drop +19.32; trailer +7.17-2.23, drop +22.11.
+- Real tracks: Fast-Poly 1-25% (car 25%), 3DMOTFormer 0.4-12% (car 12%); released tracker 12-56%.
+Reading: drop-false is the largest lever in every class for both; identity headroom smaller (FP) or similar (MF), more
+of it quality. Differs from the released tracker (identity = reach). Confound: detector differs (CenterPoint vs PCP-MV).
+Paper: Table tab_decomp_trackers + paragraph replacing the TODO in Sec. decomp.

@@ -216,7 +216,23 @@ Two regimes appear. For car, pedestrian, bus, motorcycle and bicycle, the identi
 identity switches; bicycle has one devkit ID switch, yet perfect identity is worth $+6.6$. Truck and trailer are
 instead limited by false tracks: only 21\% and 15\% of their tracks are real, and removing false boxes is worth
 $+10.9$ and $+15.8$, far more than any association fix. The decomposition thus tells a method designer which lever is
-open before any method is built. \todo{extend to Fast-Poly and 3DMOTFormer.}
+open before any method is built.
+
+\begin{table}[t]
+\centering\caption{Perfect identity (reach, quality) and drop false boxes for two published trackers on CenterPoint
+detections, val (AMOTA points, Eq.~\ref{eq:decomp}).}
+\label{tab:decomp_trackers}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\input{tables/tab_decomp_trackers}
+\end{table}
+The same analysis on Fast-Poly~\cite{li2024fastpoly} and 3DMOTFormer~\cite{ding20233dmotformer} (Table~\ref{tab:decomp_trackers})
+gives a different answer. These trackers keep many low-score tracks: only 1--25\% of Fast-Poly's tracks and 0.4--12\% of
+3DMOTFormer's are real, against 12--56\% for the released tracker. Removing false boxes is then the largest lever in
+every class ($+3.4$ to $+31.5$), and the identity headroom is smaller for Fast-Poly ($+2.5$ to $+5.9$) and comparable
+for 3DMOTFormer ($+2.9$ to $+11.2$), with a larger share in quality. Fast-Poly's car tracks already reach every
+level that perfect identity reaches. The detectors also differ (CenterPoint here, PCP-MV above), so the contrast mixes
+tracker and detector; either way, the open lever depends on the system, so the decomposition should be run for each
+system rather than assumed.
 
 \section{Fragment Linking and Invisible Joins}\label{sec:linker}
 \begin{table}[t]

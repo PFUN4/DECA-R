@@ -331,3 +331,13 @@ The model was retrained after the CPU matching fix. AMOTA is 70.64 with interpol
 - **Gap-filling:** +0.21 [−0.08, +0.67]. Near zero, because 31% of the output boxes are coasted copies that fill the tracker's own gaps.
 - **Linker, interpolation on:** +0.43 [+0.02, +1.02].
 - **Linker, interpolation off:** +0.15 [−0.13, +0.69].
+
+## 12. Reach/quality decomposition for Fast-Poly and 3DMOTFormer (CenterPoint detections, val)
+Same oracles as §4/§5, script `tracking_analysis/deca_allclass_decomposition_v2/run.py`, results
+`results/deca_allclass_decomposition_v2/summary.json`. AMOTA points; perfect identity split as reach + quality.
+
+- **Drop false boxes is the largest lever in every class**: Fast-Poly +4.2 to +23.5, 3DMOTFormer +3.4 to +31.5.
+- **Perfect identity**: Fast-Poly +2.5 to +5.9, 3DMOTFormer +2.9 to +11.2, with more quality than for the released tracker.
+- Fast-Poly car: reach +0.00, so its car tracks already reach every level.
+- Only 1–25% (Fast-Poly) and 0.4–12% (3DMOTFormer) of tracks are real, vs 12–56% for the released tracker.
+- Caveat: the detector also differs (CenterPoint vs PCP-MV).

@@ -13,7 +13,7 @@
 
 \title{PCP-MV tracking analysis: progress update}
 \author{DECA-R tracking analysis}
-\date{13 December 2026, 17:30 UTC}
+\date{14 December 2026, 06:15 UTC}
 
 \begin{document}
 \maketitle
@@ -123,6 +123,19 @@ fill. This is the same mechanism as the Kalman tracker's own gap boxes.
 \item \textbf{Linker: $+0.43$ [$+0.02$, $+1.02$]} with interpolation on, $+0.15$ [$-0.13$, $+0.69$] with it off: a
 small gain, again mostly from the devkit's gap-filling.
 \end{itemize}
+
+\section{Reach/quality split for Fast-Poly and 3DMOTFormer: done}
+The same oracles and split, run on both trackers' CenterPoint val output (official devkit, interpolation on):
+\begin{itemize}
+\item Removing false boxes is the largest lever in every class: $+3.4$ to $+31.5$ AMOTA (bicycle $+23.5$ and
+$+31.5$). Only 1--25\% of Fast-Poly's and 0.4--12\% of 3DMOTFormer's tracks are real; both keep many low-score tracks.
+\item Perfect identity is worth $+2.5$ to $+5.9$ for Fast-Poly and $+2.9$ to $+11.2$ for 3DMOTFormer, with a larger
+share in quality than for the released tracker. Fast-Poly's car tracks already reach every level perfect identity
+reaches.
+\end{itemize}
+So the released tracker's ``identity headroom is reach'' finding does not carry over unchanged: the open lever depends
+on the system. Caveat: the detector also differs (CenterPoint vs.\ PCP-MV). Running the released tracker on
+CenterPoint detections would separate the two (CPU, about 2 hours).
 
 \section{Truck/trailer false-track suppression: done, negative}
 The GPU pass extracted PCP-MV's own BEV features (LiDAR 256 and neck 512 channels) at every detection, on all 6{,}019
@@ -250,7 +263,8 @@ $-5.59$). The metric pays trackers to withhold boxes, the opposite of what an on
 report AMOTA with interpolation off as well.
 \item \textbf{An exact diagnostic for a tracker's headroom.} AMOTA splits exactly into reach and quality per class;
 with ground-truth oracles and the interpolation control it locates headroom and separates real association gains from
-devkit gap-filling. We found no published equivalent, and others can run it on their own trackers.
+devkit gap-filling. We found no published equivalent, and others can run it on their own trackers. On Fast-Poly
+and 3DMOTFormer it points to a different lever (false boxes) than on the released tracker (fragmentation).
 \item \textbf{Some wrong joins are invisible to every metric.} Most ``wrong'' joins connect two false tracks, which
 AMOTA, HOTA and IDF1 all ignore. This is why a learned linker with twice the precision scores no better than a simple
 rule.
