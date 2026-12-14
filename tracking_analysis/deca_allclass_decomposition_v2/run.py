@@ -2,14 +2,15 @@
 trackers on CenterPoint detections: Fast-Poly (deca_fastpoly_v1/FP) and 3DMOTFormer (deca_3dmotformer_v1/analysis/MF,
 scores rounded to 3 decimals; official AMOTA unchanged, 70.64). BASE metrics are those arms' existing interpolation-on
 (official config) evaluations. Arms, owner rule and decomposition exactly as v1 (see its docstring).
-Usage: run.py TRACKER (FP or MF);  run.py eval TRACKER ARM."""
+Usage: run.py TRACKER (FP, MF or PUB);  run.py eval TRACKER ARM."""
 import json, sys, subprocess, os
 from collections import defaultdict, Counter
 from pathlib import Path
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 ROOT = Path('/home/local/data/friday')
-SRC = {'FP': ROOT/'deca_fastpoly_v1/FP', 'MF': ROOT/'deca_3dmotformer_v1/analysis/MF'}
+SRC = {'FP': ROOT/'deca_fastpoly_v1/FP', 'MF': ROOT/'deca_3dmotformer_v1/analysis/MF',
+       'PUB': ROOT/'deca_second_detector_v1/PUB'}   # released tracker on CenterPoint: separates tracker from detector
 DATA = str(ROOT/'PCP-MV/data/nuscenes'); REL = ROOT/'PCP-MV/tools/nusc_tracking/res'
 ARMS = ('ORACLE_ID', 'MERGE', 'DROP', 'ORACLE_RESCORE')
 PAR = int(os.environ.get('PAR', 2))          # all-class evals are heavier than pedestrian-only; 50 GB workspace

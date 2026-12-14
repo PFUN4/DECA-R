@@ -13,7 +13,7 @@
 
 \title{PCP-MV tracking analysis: progress update}
 \author{DECA-R tracking analysis}
-\date{14 December 2026, 06:15 UTC}
+\date{14 December 2026, 12:45 UTC}
 
 \begin{document}
 \maketitle
@@ -134,8 +134,9 @@ share in quality than for the released tracker. Fast-Poly's car tracks already r
 reaches.
 \end{itemize}
 So the released tracker's ``identity headroom is reach'' finding does not carry over unchanged: the open lever depends
-on the system. Caveat: the detector also differs (CenterPoint vs.\ PCP-MV). Running the released tracker on
-CenterPoint detections would separate the two (CPU, about 2 hours).
+on the system. The detector decides it: the released tracker on the same CenterPoint detections also has under 1 to 11\%
+real tracks, and dropping false boxes ($+2.3$ to $+33.6$) is its largest lever in five of seven classes (car and bus
+are the exceptions).
 
 \section{Truck/trailer false-track suppression: done, negative}
 The GPU pass extracted PCP-MV's own BEV features (LiDAR 256 and neck 512 channels) at every detection, on all 6{,}019

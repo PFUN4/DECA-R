@@ -341,3 +341,4 @@ Same oracles as §4/§5, script `tracking_analysis/deca_allclass_decomposition_v
 - Fast-Poly car: reach +0.00, so its car tracks already reach every level.
 - Only 1–25% (Fast-Poly) and 0.4–12% (3DMOTFormer) of tracks are real, vs 12–56% for the released tracker.
 - Caveat: the detector also differs (CenterPoint vs PCP-MV).
+- **Released tracker on the same CenterPoint detections** (separates tracker from detector): under 1–11% real tracks; drop false boxes +2.3 to +33.6, the largest lever in 5 of 7 classes (car and bus: identity larger). The detector, not the tracker, sets the regime.

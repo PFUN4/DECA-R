@@ -1260,3 +1260,11 @@ Perfect identity = reach + quality; drop false boxes; AMOTA points, val, CenterP
 Reading: drop-false is the largest lever in every class for both; identity headroom smaller (FP) or similar (MF), more
 of it quality. Differs from the released tracker (identity = reach). Confound: detector differs (CenterPoint vs PCP-MV).
 Paper: Table tab_decomp_trackers + paragraph replacing the TODO in Sec. decomp.
+
+## 32. Released tracker on CenterPoint: decomposition (14 Dec, 10:36–12:30)
+deca_allclass_decomposition_v2 PUB (deca_second_detector_v1/PUB as BASE). Perfect identity reach+quality; drop false:
+car +4.66+1.39, drop +5.49; ped +4.28+5.44, drop +11.27; bus +4.85-0.48, drop +2.32; moto +5.47+13.92, drop +20.89;
+bicycle +2.80+3.17, drop +33.56; truck +4.00+1.39, drop +16.50; trailer +6.53-2.63, drop +23.02. Real tracks <1-11%.
+Reading: the detector sets the regime. Same tracker on PCP-MV detections: fragmentation-limited (12-56% real tracks);
+on CenterPoint: false-box-limited like Fast-Poly/3DMOTFormer (drop largest in 5/7; car and bus identity larger).
+Published-tracker rescoring (deca_published_trackers_v1: Poly-MOT, SimpleTrack, MCTrack) still running.
