@@ -134,9 +134,10 @@ share in quality than for the released tracker. Fast-Poly's car tracks already r
 reaches.
 \end{itemize}
 So the released tracker's ``identity headroom is reach'' finding does not carry over unchanged: the open lever depends
-on the system. The detector decides it: the released tracker on the same CenterPoint detections also has under 1 to 11\%
-real tracks, and dropping false boxes ($+2.3$ to $+33.6$) is its largest lever in five of seven classes (car and bus
-are the exceptions).
+on the system. Both detector and tracker shift it, the detector more. Same tracker (released), PCP-MV to CenterPoint
+detections: identity is the larger lever in five classes, then two (three flip to false boxes; under 1 to 11\% of
+tracks real). Same CenterPoint detections, released tracker to Fast-Poly or 3DMOTFormer: two more flip (car, bus,
+where the identity lead is small). New Table~\emph{tab:regime} in the paper shows the four systems side by side.
 
 \section{Truck/trailer false-track suppression: done, negative}
 The GPU pass extracted PCP-MV's own BEV features (LiDAR 256 and neck 512 channels) at every detection, on all 6{,}019

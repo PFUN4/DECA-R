@@ -180,6 +180,23 @@ if (RES/'deca_allclass_decomposition_v2'/'summary.json').exists():
         t.append(c.capitalize() + ' & ' + ' & '.join(cells) + r' \\')
     t += [r'\bottomrule', r'\end{tabular}']
     write_tab('tab_decomp_trackers', '\n'.join(t) + '\n')
+
+# Table: which lever is larger, per system (tracker x detector)
+if (RES/'deca_allclass_decomposition_v2'/'summary.json').exists():
+    D2 = load('deca_allclass_decomposition_v2')
+    SY = [('Released', 'PCP-MV', DC), ('Released', 'CenterPoint', D2['PUB']),
+          ('Fast-Poly', 'CenterPoint', D2['FP']), ('3DMOTFormer', 'CenterPoint', D2['MF'])]
+    ab = ['Car', 'Ped.', 'Bus', 'Moto.', 'Bic.', 'Truck', 'Trail.']
+    t = [r'\begin{tabular}{ll' + 'c' * len(order) + '}', r'\toprule',
+         r'Tracker & Detector & ' + ' & '.join(ab) + r' \\', r'\midrule']
+    for trk, det, S in SY:
+        cells = []
+        for c in order:
+            i, d = S['decomposition']['ORACLE_ID'][c]['delta'], S['decomposition']['DROP'][c]['delta']
+            cells.append(r'\textbf{I}' if i > d else 'D')
+        t.append('%s & %s & %s \\\\' % (trk, det, ' & '.join(cells)))
+    t += [r'\bottomrule', r'\end{tabular}']
+    write_tab('tab_regime', '\n'.join(t) + '\n')
 # Table: join types of the linkers (released tracker, PCP-MV val)
 JK = json.load(open(RES/'deca_hota_idf1_v1'/'join_kinds.json'))
 names = {'HEUR': 'Rule', 'LEARN20': r'Learned ($\tau{=}0.2$)', 'LEARNSEL': r'Learned ($\tau{=}0.13$)'}

@@ -1267,4 +1267,8 @@ car +4.66+1.39, drop +5.49; ped +4.28+5.44, drop +11.27; bus +4.85-0.48, drop +2
 bicycle +2.80+3.17, drop +33.56; truck +4.00+1.39, drop +16.50; trailer +6.53-2.63, drop +23.02. Real tracks <1-11%.
 Reading: the detector sets the regime. Same tracker on PCP-MV detections: fragmentation-limited (12-56% real tracks);
 on CenterPoint: false-box-limited like Fast-Poly/3DMOTFormer (drop largest in 5/7; car and bus identity larger).
+Correction (2x2 view, Table tab_regime): larger lever per class, identity (I) vs drop (D):
+PUB/PCP-MV I in 5/7 (truck, trailer D); PUB/CenterPoint I in 2/7 (car 6.0 vs 5.5, bus 4.4 vs 2.3);
+FP/CP and MF/CP I in 0/7. Detector change flips 3 classes, tracker change flips 2: both matter, the detector more.
+"The detector, not the tracker" in the paper was overstated; reworded.
 Published-tracker rescoring (deca_published_trackers_v1: Poly-MOT, SimpleTrack, MCTrack) still running.

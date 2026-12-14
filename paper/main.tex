@@ -230,10 +230,19 @@ gives a different answer. These trackers keep many low-score tracks: only 1--25\
 3DMOTFormer's are real, against 12--56\% for the released tracker. Removing false boxes is then the largest lever in
 every class ($+3.4$ to $+31.5$), and the identity headroom is smaller for Fast-Poly ($+2.5$ to $+5.9$) and comparable
 for 3DMOTFormer ($+2.9$ to $+11.2$), with a larger share in quality. Fast-Poly's car tracks already reach every
-level that perfect identity reaches. The detector, not the tracker, decides the regime: the released tracker run on the
-same CenterPoint detections behaves like the other two (under 1 to 11\% of tracks real; dropping false boxes $+2.3$ to
-$+33.6$, the largest lever in five of seven classes). The open lever thus depends on the system, so the decomposition
-should be run for each system rather than assumed.
+level that perfect identity reaches. Table~\ref{tab:regime} separates tracker from detector by running the released
+tracker on CenterPoint detections as well. With the tracker fixed, changing the detector moves the larger lever from
+identity to false boxes in three classes (identity leads in five of seven on PCP-MV, two on CenterPoint; under 1 to 11\%
+of its CenterPoint tracks are real). With the detector fixed, changing the tracker moves it in two (car and bus, where
+the released tracker's identity lead is small: $+6.0$ against $+5.5$ for car). Both matter, the detector more. The open
+lever thus depends on the system, so the decomposition should be run for each system rather than assumed.
+
+\begin{table}[t]
+\centering\caption{Larger of the two oracle gains per class (val): \textbf{I}, perfect identity; D, drop false boxes.}
+\label{tab:regime}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
+\input{tables/tab_regime}
+\end{table}
 
 \section{Fragment Linking and Invisible Joins}\label{sec:linker}
 \begin{table}[t]
