@@ -1305,3 +1305,14 @@ Reading: the penalty comes from boxes after a track's last detection (90k of 108
 forecasts at least match evaluator interpolation. Paper: sec:ownpred retitled, Eq. predscore s_t = gamma s_t0,
 abstract/contribution/conclusion restated; interaction + gap counts added to linker and gapfill sections.
 Poly-MOT/CP raw: I1 72.96, I0 71.32 (+1.64); PM_RULE I1 72.96. Bootstrap pending.
+
+## 35. Qualitative figures (14 Dec, evening)
+deca_qualitative_v1 (find*.py search val, render*.py draw; every box read from the dataset and saved submissions):
+Fig. 1 scene-0925 (val scene 120), Kalman track 2, frames 0-20: evaluator fills frames 11 and 15 within 0.24/0.26 m of
+GT; frame 15 person hidden behind a tree, no tracker box within 2 m (frame 11 rejected: track 1 covers the person).
+Fig. qualterm scene-0968 (131), Kalman track 12: pedestrian turns, KF_PRED forecasts go straight, drift 0.5->3.9 m
+(2.5 m at frame 17), no other pedestrian nearer. Fig. qualjoin scene-0632 (75), released tracker fragments 33 (frames
+14-17) + 67 (22-23) joined by the rule linker; striped bollard detected as pedestrian; no pedestrian GT in the scene;
+evaluator fills frames 18-21. Rejected candidates: multi-gap/annotation-ending (scene 120 id 2 full), static person
+(129/12), empty camera view (5/22), boxes split across cameras (120/6), night scene (146).
+Poly-MOT/CP done: I1-I0 +1.63 [+1.06,+2.31], positive all 7 classes; rule linker +0.00.

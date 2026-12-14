@@ -227,6 +227,14 @@ not control for it can attribute to a method what is in part the evaluator's gap
 \caption{Per-class effect of a tracker's own gap predictions, with 95\% intervals.}
 \label{fig:ownpred}
 \end{figure}
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig_qual_term}
+\caption{A tracker's own boxes after its last detection (nuScenes val, scene-0968; Kalman tracker, PCP-MV
+detections). The pedestrian turns, the detector loses them, and the constant-velocity forecasts (red) continue
+straight, 2.5\,m off the person by frame 17. Each forecast beyond 2\,m is a false positive while the person is still
+missed; leaving these frames empty would cost only the miss.}
+\label{fig:qualterm}
+\end{figure}
 \begin{table}[t]
 \centering\caption{Val AMOTA and rank with evaluator interpolation on and off. Bold ranks change.}
 \label{tab:ranking}
@@ -246,7 +254,7 @@ tracker fills its gaps itself, the evaluator has nothing left to interpolate and
 73.23).
 
 The penalty comes from where the boxes are, and its size from their score. On PCP-MV detections, 90k of the 108k
-predicted boxes follow a track's final detection, so no real detection ever confirms them. Keeping only the
+predicted boxes follow a track's final detection, so no real detection ever confirms them (Fig.~\ref{fig:qualterm}). Keeping only the
 predictions inside gaps that later close, which needs hindsight and is therefore an upper bound rather than an
 online policy, turns the loss into a gain over leaving gaps empty: $+0.55$ [$+0.05$, $+1.08$] ($\gamma=0.5$),
 pedestrians $+0.41$ [$+0.02$, $+0.77$]. The tracker's forecasts inside gaps are thus at least as good as the evaluator's
@@ -326,6 +334,14 @@ lever thus depends on the system, so the decomposition should be run for each sy
 \footnotesize\setlength{\tabcolsep}{4pt}
 \input{tables/tab_joins}
 \end{table}
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig_qual_join}
+\caption{A join that no metric sees (nuScenes val, scene-0632; released tracker, PCP-MV detections). The detector
+reports a striped bollard as a pedestrian; the rule linker joins two such false fragments (blue, purple) and the
+evaluator interpolates four more boxes between them (orange). No ground-truth pedestrian is in the scene, so AssA and
+IDF1 do not change; the filled boxes are false positives.}
+\label{fig:qualjoin}
+\end{figure}
 \begin{figure*}[t]
 \centering\includegraphics[width=\textwidth]{fig_linker_sweep}
 \caption{Linker effect on AssA and IDF1 at every score threshold, with evaluator interpolation on and off.}
@@ -346,7 +362,7 @@ A gradient-boosted join classifier trained on 32 train scenes doubles the precis
 its AMOTA, HOTA and IDF1. Its AMOTA gain on the released tracker, $+0.99$, falls to $+0.12$ without interpolation, an
 interaction (Eq.~\eqref{eq:interaction}) of $\delta=+0.87$ [$+0.01$, $+1.22$]. For the rule linker on the other five
 tracker/detector pairs, $\delta$ ranges from $-0.20$ to $+0.28$ and is never significantly positive. Table~\ref{tab:joins} explains why: 1{,}101 of the rule's 1{,}608 wrong joins connect two
-\emph{false} fragments. Such joins change no metric, because neither fragment matches an object, so avoiding them earns
+\emph{false} fragments (Fig.~\ref{fig:qualjoin}). Such joins change no metric, because neither fragment matches an object, so avoiding them earns
 nothing. Joins that merge two different real objects, the ones that harm identity, number 156 for the rule. Precision
 of a join classifier is therefore the wrong objective; only joins between real objects should count.
 
