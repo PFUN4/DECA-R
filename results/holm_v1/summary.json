@@ -8,7 +8,7 @@
     2.879113767695701
    ],
    "p": 0.0001,
-   "p_holm": 0.0008,
+   "p_holm": 0.0009000000000000001,
    "sig_raw": true,
    "sig_holm": true
   },
@@ -20,7 +20,7 @@
     3.8745785212309864
    ],
    "p": 0.0001,
-   "p_holm": 0.0008,
+   "p_holm": 0.0009000000000000001,
    "sig_raw": true,
    "sig_holm": true
   },
@@ -32,7 +32,7 @@
     2.3396799274047737
    ],
    "p": 0.0001,
-   "p_holm": 0.0008,
+   "p_holm": 0.0009000000000000001,
    "sig_raw": true,
    "sig_holm": true
   },
@@ -44,7 +44,7 @@
     2.123612269556033
    ],
    "p": 0.0001,
-   "p_holm": 0.0008,
+   "p_holm": 0.0009000000000000001,
    "sig_raw": true,
    "sig_holm": true
   },
@@ -56,7 +56,7 @@
     1.6874081543327921
    ],
    "p": 0.1114,
-   "p_holm": 0.2228,
+   "p_holm": 0.3342,
    "sig_raw": false,
    "sig_holm": false
   },
@@ -68,7 +68,7 @@
     0.671178819926279
    ],
    "p": 0.5098,
-   "p_holm": 0.5098,
+   "p_holm": 1,
    "sig_raw": false,
    "sig_holm": false
   },
@@ -80,7 +80,7 @@
     2.3089760773011307
    ],
    "p": 0.0001,
-   "p_holm": 0.0008,
+   "p_holm": 0.0009000000000000001,
    "sig_raw": true,
    "sig_holm": true
   },
@@ -92,9 +92,21 @@
     2.760830864178006
    ],
    "p": 0.0001,
-   "p_holm": 0.0008,
+   "p_holm": 0.0009000000000000001,
    "sig_raw": true,
    "sig_holm": true
+  },
+  {
+   "name": "SimpleTrack / CP",
+   "delta": 0.274107434799975,
+   "ci95": [
+    -0.03281568900618509,
+    0.6661538795471678
+   ],
+   "p": 0.6134,
+   "p_holm": 1,
+   "sig_raw": false,
+   "sig_holm": false
   }
  ],
  "own predicted boxes (vs no own boxes or vs all six frames)": [
@@ -264,7 +276,7 @@
     -0.1561327101252197
    ],
    "p": 0.0001,
-   "p_holm": 0.0007,
+   "p_holm": 0.0008,
    "sig_raw": true,
    "sig_holm": true
   },
@@ -315,6 +327,18 @@
    "p_holm": 1,
    "sig_raw": false,
    "sig_holm": false
+  },
+  {
+   "name": "SimpleTrack / CP",
+   "delta": 1.416134389331769,
+   "ci95": [
+    0.6496465422473616,
+    2.010321513920706
+   ],
+   "p": 0.0002,
+   "p_holm": 0.0014,
+   "sig_raw": true,
+   "sig_holm": true
   }
  ],
  "linker x interpolation interaction": [

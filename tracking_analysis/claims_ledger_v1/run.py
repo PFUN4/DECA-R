@@ -20,7 +20,8 @@ ci = lambda S, k, i, c='mean': b(S, k, c)['ci95'][i]
 pt = lambda S, a: 100*S['point'][a]['mean'] if isinstance(S['point'][a], dict) and 'mean' in S['point'][a] else 100*sum(S['point'][a][c] for c in C)/7
 GAP = [d(A, 'BASE_I1 - BASE_I0'), d(A, 'KF_I1 - KF_I0'), d(FP, 'FP_I1 - FP_I0'), d(Bd, 'PUB_I1 - PUB_I0'), d(PM, 'PM_I1 - PM_I0'), d(MC, 'MC_I1 - MC_I0')]
 mfp = G2['3DMOTFormer / CenterPoint']['pred']; share = lambda o: sum(o['pred']['filled'].values())/sum(o['pred']['total_in_tracks'].values())
-others = [share(o) for k, o in G2.items() if 'own boxes' not in k and '3DMOTFormer' not in k]
+others = [share(o) for k, o in G2.items() if 'own boxes' not in k and '3DMOTFormer' not in k and 'SimpleTrack' not in k]
+ST = L('deca_published_trackers_v1/ST/summary.json'); stp = G2['SimpleTrack / CenterPoint']
 OID, DRP = D1['decomposition']['ORACLE_ID'], D1['decomposition']['DROP']
 R5 = ['car', 'pedestrian', 'bus', 'motorcycle', 'bicycle']
 rs = lambda S, c: S['structure'][c]['real_tracks']/S['structure'][c]['tracks']
@@ -85,6 +86,12 @@ LEDGER = [  # (as written, value, source)
  ('1101', JK['HEUR']['total']['both_false'], ''), ('1608', sum(v for k, v in JK['HEUR']['total'].items() if k != 'same'), ''),
  ('156', JK['HEUR']['total']['diff_objects'], ''),
  ('72.96', pt(PM, 'PM_I1'), ''), ('72.67', pt(MC, 'MC_I1'), ''),
+ ('+0.27', d(ST, 'ST_I1 - ST_I0'), 'ST gapfill'), ('-0.03', ci(ST, 'ST_I1 - ST_I0', 0), ''),
+ ('425', sum(stp['pred']['filled'].values()), 'gap_count_v2 ST filled'), ('0.09', 100*share(stp), 'ST share'),
+ ('+1.42', d(ST, 'ST_RULE_I1 - ST_I1'), 'ST linker'), ('+0.65', ci(ST, 'ST_RULE_I1 - ST_I1', 0), ''), ('+2.01', ci(ST, 'ST_RULE_I1 - ST_I1', 1), ''),
+ ('+0.73', d(ST, 'ST_RULE_I0 - ST_I0'), 'ST linker I0'), ('+0.32', ci(ST, 'ST_RULE_I0 - ST_I0', 0), ''), ('+1.26', ci(ST, 'ST_RULE_I0 - ST_I0', 1), ''),
+ ('68.87', pt(ST, 'ST_I1'), 'ST reproduction'),
+ ('0.1', (lambda m: 0.1 if m < 0.1 else m)(max(abs(d(PM, 'PM_RULE_I1 - PM_I1')), abs(d(MC, 'MC_RULE_I1 - MC_I1')))), 'PM/MC linker: bound test, passes iff max |delta| < 0.1'),
 ]
 EXTERNAL = {'66.7': 'SimpleTrack Table 10', '68.7': 'SimpleTrack Table 9 (2 Hz)', '71.2': '3DMOTFormer paper', '73.1': 'Poly-MOT README val',
             '74.0': 'MCTrack README val', '66.8': 'CenterPoint val detections (released file)', '0.637': 'Dimitrievski 2022',

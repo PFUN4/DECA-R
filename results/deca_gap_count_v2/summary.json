@@ -416,5 +416,47 @@
     "trailer": 11221
    }
   }
+ },
+ "SimpleTrack / CenterPoint": {
+  "gt": {
+   "filled": {
+    "car": 5274,
+    "pedestrian": 1923,
+    "truck": 390,
+    "motorcycle": 122,
+    "bicycle": 169,
+    "bus": 50,
+    "trailer": 94
+   },
+   "total_in_tracks": {
+    "pedestrian": 25423,
+    "car": 58317,
+    "truck": 9650,
+    "bicycle": 1993,
+    "motorcycle": 1977,
+    "bus": 2112,
+    "trailer": 2425
+   }
+  },
+  "pred": {
+   "filled": {
+    "car": 222,
+    "motorcycle": 3,
+    "trailer": 43,
+    "bus": 50,
+    "truck": 76,
+    "bicycle": 10,
+    "pedestrian": 21
+   },
+   "total_in_tracks": {
+    "car": 132054,
+    "bus": 7837,
+    "trailer": 24605,
+    "truck": 54959,
+    "pedestrian": 107337,
+    "bicycle": 118990,
+    "motorcycle": 53361
+   }
+  }
  }
 }

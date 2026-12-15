@@ -1,5 +1,5 @@
 {
- "checked": 117,
+ "checked": 129,
  "failed": 0,
  "entries": [
   {
@@ -586,6 +586,66 @@
    "written": "72.67",
    "derived": 72.66622351472262,
    "source": ""
+  },
+  {
+   "written": "+0.27",
+   "derived": 0.274107434799975,
+   "source": "ST gapfill"
+  },
+  {
+   "written": "-0.03",
+   "derived": -0.03281568900618509,
+   "source": ""
+  },
+  {
+   "written": "425",
+   "derived": 425,
+   "source": "gap_count_v2 ST filled"
+  },
+  {
+   "written": "0.09",
+   "derived": 0.08514594014140237,
+   "source": "ST share"
+  },
+  {
+   "written": "+1.42",
+   "derived": 1.416134389331769,
+   "source": "ST linker"
+  },
+  {
+   "written": "+0.65",
+   "derived": 0.6496465422473616,
+   "source": ""
+  },
+  {
+   "written": "+2.01",
+   "derived": 2.010321513920706,
+   "source": ""
+  },
+  {
+   "written": "+0.73",
+   "derived": 0.7298941840633622,
+   "source": "ST linker I0"
+  },
+  {
+   "written": "+0.32",
+   "derived": 0.32266855003220435,
+   "source": ""
+  },
+  {
+   "written": "+1.26",
+   "derived": 1.2604704763263257,
+   "source": ""
+  },
+  {
+   "written": "68.87",
+   "derived": 68.86936877634989,
+   "source": "ST reproduction"
+  },
+  {
+   "written": "0.1",
+   "derived": 0.1,
+   "source": "PM/MC linker: bound test, passes iff max |delta| < 0.1"
   }
  ],
  "external": {

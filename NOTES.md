@@ -1409,3 +1409,18 @@ control: I0r equals the official I0 exactly for all five submissions that have o
   coincide with no detection (paper said 31%, origin unrecorded). Score-signature cross-check rejected (stored track score != last output score).
 - Linker HOTA/IDF1 depend on the threshold protocol: common (BASE, chosen on train) +0.69/+0.91; own-best -0.15/-0.35 (CIs include 0). Paper states both.
 - Limitations section added; "code is public" -> "will be released".
+
+## 44. SimpleTrack and MCTrack decomposition (15 Dec 2026, evening)
+- SimpleTrack (05c96bb, 2 Hz GIoU config, CenterPoint val): I1 68.87 (68.7 reported), I0 68.60. Gap-fill +0.27 [-0.03, +0.67],
+  two-sided p 0.61: not significant. The bootstrap distribution is right-skewed (31% of draws in [-0.04, 0], long positive tail
+  from bus, 9 differing scenes); verified by reproducing it from per-scene tables (scratch check), not a bug.
+- Mechanism, from its code: unmatched tracks output nothing (Validity.valid needs recent_state 1) and die at the second
+  missed frame (max_age_since_update 2), so a gap is at most one frame. Devkit fills 425 boxes (0.09%), like 3DMOTFormer (518, 0.08%).
+  Both are consistent with the mechanism, not counter-evidence.
+- Rule linker on SimpleTrack: +1.42 [+0.65, +2.01] (survives Holm, 8 tests), +0.73 [+0.32, +1.26] with interpolation off.
+- Gap-fill family now nine pairs: 6/9 significant, all six survive Holm. Paper: "six of nine"; ranking "fourth of fifteen".
+- MCTrack decomposition done (15:50); merged into results/deca_allclass_decomposition_v2 as MC. Real-track share 1-23%.
+- Fixed: abstract still said "nothing is tuned on validation data" (H is); now states the exception.
+- Deadlock: rerun_ST.sh waited on `pgrep -f chain_published`, which matched my watchers' own command lines; ST
+  decomposition launched directly at ~17:15. Lesson: never pgrep -f on a word that watcher commands also contain.
+- Claims ledger: 129 numbers, 0 failed (bound claims now tested as bounds).

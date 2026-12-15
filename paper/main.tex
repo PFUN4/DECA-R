@@ -27,7 +27,7 @@ Aberdeen, U.K. (e-mail: f.nkume@rgu.ac.uk; ms.mekala@rgu.ac.uk; e.elyan@rgu.ac.u
 \begin{abstract}
 AMOTA, the primary metric of the nuScenes tracking benchmark, is computed after the official evaluator linearly
 interpolates every gap inside a predicted track. We show that this step is a large and uncontrolled part of reported
-results. Turning it off for predictions alone lowers AMOTA by 1.6 to 2.9 points in six of eight tracker/detector
+results. Turning it off for predictions alone lowers AMOTA by 1.6 to 2.9 points in six of nine tracker/detector
 pairs, including three published trackers (Fast-Poly, Poly-MOT and MCTrack), for each of which the effect is positive
 in all seven classes. The metric also penalises a tracker's own predicted boxes that follow a track's last detection: a tracker
 that coasts through gaps scores lower than the same tracker leaving them empty (significantly so on LiDAR detections,
@@ -35,7 +35,7 @@ after adjustment for multiple tests), by up to 5.6 points for pedestrians, while
 an exact reach/quality decomposition of AMOTA with ground-truth oracles, show that most erroneous track joins connect
 two false tracks and are invisible to AMOTA, HOTA and IDF1 alike, and give a training-free fragment linker whose
 association gains hold for greedy trackers on two detectors. All results use paired scene-bootstrap intervals and
-nothing is tuned on validation data. We recommend reporting AMOTA with evaluator interpolation disabled alongside the
+nothing is tuned on validation data except one prediction horizon, which we mark. We recommend reporting AMOTA with evaluator interpolation disabled alongside the
 official score, and release code to do so.
 \end{abstract}
 
@@ -63,7 +63,7 @@ We study this effect with a simple control, the same evaluation with interpolati
 only, applied to three trackers on two detectors, and with diagnostics that locate where a tracker's AMOTA headroom
 lies. Our contributions are:
 \begin{enumerate}
-\item \emph{Evaluator gap-filling is a large, general effect.} It is worth 1.6--2.9 AMOTA in six of eight
+\item \emph{Evaluator gap-filling is a large, general effect.} It is worth 1.6--2.9 AMOTA in six of nine
 tracker/detector pairs, including Fast-Poly~\cite{li2024fastpoly}, Poly-MOT~\cite{li2023polymot} and
 MCTrack~\cite{wang2024mctrack}, for each of which it is positive in every class
 (Sec.~\ref{sec:gapfill}).
@@ -167,8 +167,8 @@ association that keeps tracks for six frames, either leaving missed frames empty
 into them; (iii) Fast-Poly~\cite{li2024fastpoly} with its authors' code and configuration, unchanged; (iv)
 3DMOTFormer~\cite{ding20233dmotformer}, trained with its authors' configuration on CenterPoint train detections. We
 trained it on CPU, which needed a one-line fix to its matching code (on CPU an in-place update made it reject every
-match); it reaches 70.6 AMOTA on val, against 71.2 reported; and (v) Poly-MOT~\cite{li2023polymot} and
-MCTrack~\cite{wang2024mctrack} with their authors' code (commits 5fead68 and a648ee2) and nuScenes configurations, on
+match); it reaches 70.6 AMOTA on val, against 71.2 reported; and (v) Poly-MOT~\cite{li2023polymot}, MCTrack~\cite{wang2024mctrack} and SimpleTrack~\cite{pang2022simpletrack}
+with their authors' code (commits 5fead68, a648ee2 and 05c96bb) and nuScenes configurations (SimpleTrack's 2\,Hz GIoU setting), on
 CenterPoint val detections (MCTrack's own converter, pointed at val instead of its hard-coded test set). All
 settings were fixed before any val run.
 
@@ -181,8 +181,8 @@ and
 \label{eq:boot}
 \end{equation}
 intervals are the 2.5 and 97.5 percentiles of $\Delta^{*}_b$, and $p$ is the two-sided bootstrap proportion. We call
-an effect significant when its interval excludes 0. Within each family of tests behind one claim (gap-filling, eight
-pairs; own predicted boxes, 11 tests; rule linker, seven; linker interaction, six) we also apply Holm's adjustment and
+an effect significant when its interval excludes 0. Within each family of tests behind one claim (gap-filling, nine
+pairs; own predicted boxes, 11 tests; rule linker, eight; linker interaction, six) we also apply Holm's adjustment and
 state when a result does not survive it. Whether a linker's gain depends on interpolation is
 tested with the paired interaction
 \begin{equation}
@@ -214,11 +214,13 @@ we take the baseline's best-HOTA threshold on train scenes and apply it to every
 \label{fig:gapfill}
 \end{figure}
 Table~\ref{tab:gapfill} and Fig.~\ref{fig:gapfill} compare each tracker with and without the evaluator's
-interpolation. The gain is significant in six of eight pairs, from $+1.56$ to $+2.85$ AMOTA, all six
-surviving Holm adjustment over the eight pairs, not significant in a seventh ($+0.87$ [$-0.16$, $+1.69$], $p=0.11$), and near zero for 3DMOTFormer ($+0.21$ [$-0.08$, $+0.67$]). 3DMOTFormer keeps an unmatched
+interpolation. The gain is significant in six of nine pairs, from $+1.56$ to $+2.85$ AMOTA, all six
+surviving Holm adjustment over the nine pairs, not significant in a seventh ($+0.87$ [$-0.16$, $+1.69$], $p=0.11$), and near zero for 3DMOTFormer ($+0.21$ [$-0.08$, $+0.67$]) and SimpleTrack ($+0.27$ [$-0.03$, $+0.67$]). 3DMOTFormer keeps an unmatched
 track for a few frames and writes a constant-velocity forecast of it, at a tenth of the track's score, into each missed
 frame (49\% of its output boxes coincide with no detection), so almost no gaps are left for the evaluator to fill: counted inside the devkit, after its range and bike-rack
-filtering, it fills 518 boxes (0.08\% of the boxes it evaluates), against 6--29\% for the other trackers: the mechanism of Sec.~\ref{sec:ownpred}. It is not specific to one detector or one tracker design: Fast-Poly, which already
+filtering, it fills 518 boxes (0.08\% of the boxes it evaluates), against 6--29\% for the trackers that gain. SimpleTrack leaves gaps
+empty but ends a track at its second missed frame, so a gap lasts one frame at most: 425 boxes are filled (0.09\%). Neither result is evidence against the
+effect; both trackers leave the evaluator nothing to fill, the mechanism of Sec.~\ref{sec:ownpred}. It is not specific to one detector or one tracker design: Fast-Poly, which already
 outputs predicted boxes for short gaps, still gains $+1.69$, positive in all seven classes (bicycle $+1.17$ to bus
 $+2.30$), and Poly-MOT and MCTrack, on the same detections, gain $+1.63$ [$+1.06$, $+2.31$] and $+2.31$ [$+1.39$, $+2.76$],
 also positive in every class. The effect is as large as the differences between recently published trackers, so AMOTA comparisons that do
@@ -302,7 +304,7 @@ not remove, the dependence on the evaluator. $H$ was chosen on the same val spli
 
 The choice can reorder methods (Table~\ref{tab:ranking}). On PCP-MV detections, the tracker that writes its own gap
 boxes ranks third of four with interpolation on and first with it off. On CenterPoint detections, MCTrack ranks
-fourth of thirteen with interpolation on and eighth with it off: its lead over 3DMOTFormer is $2.02$ points with
+fourth of fifteen with interpolation on and eighth with it off: its lead over 3DMOTFormer is $2.02$ points with
 interpolation and $-0.08$ without. The change is the difference in their gains from gap-filling ($+2.31$ and $+0.21$),
 whose intervals do not overlap; the ranks themselves are point estimates.
 
@@ -394,7 +396,8 @@ threshold ($+1.73$ [$+1.17$, $+2.29$]), but HOTA and IDF1 then change by $-0.15$
 AssA and IDF1 gains of about $+0.5$ remain, so the association improvement is real while its AMOTA value comes mostly
 from the interpolated boxes in joined gaps. On CenterPoint detections, the same greedy tracker gains AssA at every
 score threshold (Fig.~\ref{fig:sweep}). Trackers that already bridge gaps change by a few tenths at most: Fast-Poly, the Kalman tracker, and
-3DMOTFormer ($+0.43$ [$+0.02$, $+1.02$], $+0.15$ with interpolation off). The linker is therefore a repair for early track termination rather than a general gain.
+3DMOTFormer ($+0.43$ [$+0.02$, $+1.02$], $+0.15$ with interpolation off); Poly-MOT and MCTrack change by under 0.1. SimpleTrack, which ends tracks after two missed frames,
+gains $+1.42$ [$+0.65$, $+2.01$] AMOTA, and $+0.73$ [$+0.32$, $+1.26$] with interpolation off. The linker is therefore a repair for early track termination rather than a general gain.
 
 A gradient-boosted join classifier trained on 32 train scenes doubles the precision of the rule's joins, yet matches
 its AMOTA, HOTA and IDF1. Its AMOTA gain on the released tracker, $+0.99$, falls to $+0.12$ without interpolation, an
