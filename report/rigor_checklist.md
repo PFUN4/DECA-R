@@ -36,3 +36,6 @@ Status: OPEN = not yet done; DONE = verified, with how.
   devkit gives 518 filled prediction boxes for 3DMOTFormer. Found because the predictions-only interpolation fix (run_split)
   moved MF bus by -2.05 when the control expected 0. Actions: recount inside the devkit for all submissions
   (deca_gap_count_v2); paper sentence marked with a todo; the run_split sanity check was built on the false premise and is replaced.
+- [ ] Reproduction check for Poly-MOT and MCTrack: compare our val AMOTA (72.96, 72.67) with the published val numbers, read from the papers.
+- [ ] Poly-MOT venue (IROS 2023?): verify before changing the bib from arXiv.
+- [ ] Holm adjustment over the horizon (9) and gap-fill (8+) comparisons.

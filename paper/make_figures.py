@@ -33,6 +33,9 @@ def save(fig, name):
     plt.close(fig); print('wrote', FIG/(name + '.pdf'))
 
 A, Bd, FP = load('deca_second_tracker_v1'), load('deca_second_detector_v1'), load('deca_fastpoly_v1')
+PUBT = [(n, k, json.load(open(RES/'deca_published_trackers_v1'/k/'summary.json')))   # published trackers, CenterPoint
+        for k, n in (('PM', 'Poly-MOT'), ('ST', 'SimpleTrack'), ('MC', 'MCTrack'))
+        if (RES/'deca_published_trackers_v1'/k/'summary.json').exists()]
 
 # ---------------------------------------------------------------- Fig. 2: devkit gap-filling gain, I1 - I0
 rows = [('Released greedy · PCP-MV', A['bootstrap']['BASE_I1 - BASE_I0']['mean']),
@@ -42,6 +45,7 @@ rows = [('Released greedy · PCP-MV', A['bootstrap']['BASE_I1 - BASE_I0']['mean'
         ('Kalman · CenterPoint', Bd['bootstrap']['KF_I1 - KF_I0']['mean'])]
 if (RES/'deca_3dmotformer_v1'/'summary.json').exists():
     rows.append(('3DMOTFormer · CenterPoint', load('deca_3dmotformer_v1')['bootstrap']['MF_I1 - MF_I0']['mean']))
+rows += [(n + ' · CenterPoint', S['bootstrap']['%s_I1 - %s_I0' % (k, k)]['mean']) for n, k, S in PUBT]
 fig, ax = plt.subplots(figsize=(COL, 0.3*len(rows) + 0.05))
 for y, (lab, b) in enumerate(rows[::-1]):
     d, lo, hi = ci(b); sig = lo > 0
@@ -108,6 +112,7 @@ MF = load('deca_3dmotformer_v1') if (RES/'deca_3dmotformer_v1'/'summary.json').e
 rows = [('Released greedy', 'PCP-MV', A, 'BASE'), ('Kalman', 'PCP-MV', A, 'KF'), ('Fast-Poly', 'CenterPoint', FP, 'FP'),
         ('Released greedy', 'CenterPoint', Bd, 'PUB'), ('Kalman', 'CenterPoint', Bd, 'KF')]
 if MF: rows.append(('3DMOTFormer', 'CenterPoint', MF, 'MF'))
+rows += [(n, 'CenterPoint', S, k) for n, k, S in PUBT]
 t = [r'\begin{tabular}{llcccc}', r'\toprule', r'Tracker & Detections & On & Off & $\Delta$ & 95\% CI \\', r'\midrule']
 for trk, det, S, arm in rows:
     b = S['bootstrap']['%s_I1 - %s_I0' % (arm, arm)]['mean']
@@ -144,7 +149,8 @@ groups = [('PCP-MV', [('Released greedy', A, 'BASE'), ('Kalman', A, 'KF'), ('Kal
                       ('Kalman + linker', A, 'KF_RULE')]),
           ('CenterPoint', [('Released greedy', Bd, 'PUB'), ('Released greedy + linker', Bd, 'PUB_RULE'), ('Kalman', Bd, 'KF'),
                            ('Kalman + own gap boxes', Bd, 'KF_PRED'), ('Kalman + linker', Bd, 'KF_RULE'),
-                           ('Fast-Poly', FP, 'FP'), ('Fast-Poly + linker', FP, 'FP_RULE')] + ([('3DMOTFormer', MF, 'MF'), ('3DMOTFormer + linker', MF, 'MF_RULE')] if MF else []))]
+                           ('Fast-Poly', FP, 'FP'), ('Fast-Poly + linker', FP, 'FP_RULE')] + ([('3DMOTFormer', MF, 'MF'), ('3DMOTFormer + linker', MF, 'MF_RULE')] if MF else [])
+                          + [e for n, k, S in PUBT for e in ((n, S, k), (n + ' + linker', S, k + '_RULE'))])]
 t = [r'\begin{tabular}{lcccc}', r'\toprule', r'Tracker & On & Rank & Off & Rank \\']
 for det, ents in groups:
     E = [(n, mean_pt(S, a + '_I1'), mean_pt(S, a + '_I0')) for n, S, a in ents]; R = ranks(E)

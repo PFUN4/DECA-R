@@ -1350,3 +1350,18 @@ frames after a miss; the track is still kept for 6 frames. H in {1,2,3} was fixe
 - The hindsight interior-only bound was +0.55 [+0.05, +1.08], so H1 comes close causally (point estimate), but its
   interval includes 0. H tuned on val: the paper says so. Nine comparisons, so Holm adjustment is still open in the checklist.
 - Paper: paragraph added to Sec. ownpred.
+
+## 39. MCTrack done; Poly-MOT and MCTrack in the tables (15 Dec 2026, 04:10 UTC)
+- MCTrack (authors' code, commit a648ee2, CenterPoint val via its own converter): I1 72.67, I0 70.36; I1-I0 +2.31 [+1.39, +2.76],
+  positive in all 7 classes (bicycle +0.65 to car +4.59). Rule linker -0.05 [-0.15, +0.14] (I1), +0.11 [-0.04, +0.19] (I0).
+  VALIDATE: recomputed equals official to 2e-16 in all four arms.
+- Poly-MOT and MCTrack were added to fig_gapfill, tab_gapfill and tab_ranking (make_figures.py PUBT; summaries in
+  results/deca_published_trackers_v1/<T>/summary.json). Poly-MOT had been missing from the figure and table.
+- Ranking on CenterPoint is no longer stable: MCTrack ranks 4th of 13 (on) and 8th (off). Its lead over 3DMOTFormer is
+  2.03 (on) and -0.08 (off); the gap-fill gains +2.31 and +0.21 have non-overlapping intervals. Paper text updated.
+- Counts now: significant in 6 of 8 pairs, borderline in KF/CP, null in MF. Abstract and contribution 1 updated. Recount
+  again after SimpleTrack.
+- Citations li2023polymot and wang2024mctrack are copied from each repository's README at the commits used. Poly-MOT's
+  venue (IROS 2023, per our run.py comment) is not verified, so the bib keeps the authors' arXiv form.
+- Not yet done: comparing our val AMOTA for Poly-MOT and MCTrack with their published val numbers (needs the papers, not memory).
+- SimpleTrack attempt 2 started at 03:50 UTC (it waited for the MC decomposition pattern match; no deadlock).

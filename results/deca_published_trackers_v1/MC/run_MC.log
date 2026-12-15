@@ -1,0 +1,23 @@
+TRACKER MC done after 3951 s
+TRACKS written; boxes 355153; rule joins 747
+JOB eval MC I1 exit 0
+JOB extract MC_I1 exit 0
+JOB eval MC I0 exit 0
+JOB extract MC_I0 exit 0
+JOB eval MC_RULE I1 exit 0
+JOB extract MC_RULE_I1 exit 0
+JOB eval MC_RULE I0 exit 0
+JOB extract MC_RULE_I0 exit 0
+VAL MC_I1        mean 72.67  bicy 53.65 bus 88.00 car 86.32 moto 75.88 pede 82.48 trai 50.89 truc 71.45
+VAL MC_I0        mean 70.36  bicy 53.00 bus 83.51 car 81.73 moto 73.14 pede 81.06 trai 49.96 truc 70.13
+VAL MC_RULE_I1   mean 72.62  bicy 53.39 bus 88.00 car 86.29 moto 75.89 pede 82.53 trai 50.90 truc 71.33
+VAL MC_RULE_I0   mean 70.47  bicy 53.68 bus 83.51 car 81.73 moto 73.16 pede 81.08 trai 49.96 truc 70.16
+VALIDATE MC_I1        max |official - recomputed| 1.11e-16
+VALIDATE MC_I0        max |official - recomputed| 2.22e-16
+VALIDATE MC_RULE_I1   max |official - recomputed| 1.11e-16
+VALIDATE MC_RULE_I0   max |official - recomputed| 1.11e-16
+BOOT MC_I1 - MC_I0              mean +2.31 [+1.39, +2.76] p(<=0) 0.0000 | bicy +0.65 bus +4.49 car +4.59 moto +2.74 pede +1.42 trai +0.93 truc +1.32
+BOOT MC_RULE_I1 - MC_I1         mean -0.05 [-0.15, +0.14] p(<=0) 0.6127 | bicy -0.25 bus +0.00 car -0.03 moto +0.01 pede +0.05 trai +0.00 truc -0.11
+BOOT MC_RULE_I0 - MC_I0         mean +0.11 [-0.04, +0.19] p(<=0) 0.3114 | bicy +0.68 bus +0.00 car +0.00 moto +0.02 pede +0.02 trai +0.01 truc +0.03
+BOOT MC_RULE_I1 - MC_RULE_I0    mean +2.15 [+1.32, +2.71] p(<=0) 0.0000 | bicy -0.29 bus +4.49 car +4.56 moto +2.73 pede +1.46 trai +0.93 truc +1.18
+DONE
