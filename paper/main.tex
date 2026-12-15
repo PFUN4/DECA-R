@@ -30,8 +30,8 @@ interpolates every gap inside a predicted track. We show that this step is a lar
 results. Turning it off for predictions alone lowers AMOTA by 1.6 to 2.9 points in six of eight tracker/detector
 pairs, including three published trackers (Fast-Poly, Poly-MOT and MCTrack), for each of which the effect is positive
 in all seven classes. The metric also penalises a tracker's own predicted boxes that follow a track's last detection: a tracker
-that coasts through gaps scores significantly lower than the same tracker leaving them empty, by up to 5.6 points
-for pedestrians, while its predictions inside gaps that later close score as well as the evaluator's interpolation. We introduce
+that coasts through gaps scores lower than the same tracker leaving them empty (significantly so on LiDAR detections,
+after adjustment for multiple tests), by up to 5.6 points for pedestrians, while its predictions inside gaps that later close score as well as the evaluator's interpolation. We introduce
 an exact reach/quality decomposition of AMOTA with ground-truth oracles, show that most erroneous track joins connect
 two false tracks and are invisible to AMOTA, HOTA and IDF1 alike, and give a training-free fragment linker whose
 association gains hold for greedy trackers on two detectors. All results use paired scene-bootstrap intervals and
@@ -68,7 +68,7 @@ tracker/detector pairs, including Fast-Poly~\cite{li2024fastpoly}, Poly-MOT~\cit
 MCTrack~\cite{wang2024mctrack}, for each of which it is positive in every class
 (Sec.~\ref{sec:gapfill}).
 \item \emph{Where a tracker's own predicted boxes are penalised.} A tracker that predicts boxes through gaps
-scores significantly lower than the same tracker leaving them empty, and turning interpolation off reverses the
+scores lower than the same tracker leaving them empty, and turning interpolation off reverses the
 ranking. The penalty comes from boxes after a track's last detection, and its size depends on their score; boxes
 inside gaps are not penalised (Sec.~\ref{sec:ownpred}).
 \item \emph{An exact reach/quality decomposition of AMOTA} with ground-truth oracles, which separates missing recall
@@ -180,7 +180,10 @@ and
 \Delta^{*}_b = \mathrm{AMOTA}_A(\mathbf w_b)-\mathrm{AMOTA}_B(\mathbf w_b),\qquad b=1,\dots,10{,}000;
 \label{eq:boot}
 \end{equation}
-intervals are the 2.5 and 97.5 percentiles of $\Delta^{*}_b$. Whether a linker's gain depends on interpolation is
+intervals are the 2.5 and 97.5 percentiles of $\Delta^{*}_b$, and $p$ is the two-sided bootstrap proportion. We call
+an effect significant when its interval excludes 0. Within each family of tests behind one claim (gap-filling, eight
+pairs; own predicted boxes, 11 tests; rule linker, seven; linker interaction, six) we also apply Holm's adjustment and
+state when a result does not survive it. Whether a linker's gain depends on interpolation is
 tested with the paired interaction
 \begin{equation}
 \delta = \big(\mathrm{AMOTA}^{\mathrm{I1}}_{\mathrm{link}}-\mathrm{AMOTA}^{\mathrm{I1}}_{\mathrm{base}}\big)
@@ -210,8 +213,8 @@ distance $d$, so that $\alpha=0.5$ matches the devkit's 2\,m threshold.
 \label{fig:gapfill}
 \end{figure}
 Table~\ref{tab:gapfill} and Fig.~\ref{fig:gapfill} compare each tracker with and without the evaluator's
-interpolation. The gain is significant in six of eight pairs, from $+1.56$ to $+2.85$ AMOTA, borderline in a seventh
-($+0.87$, $p=0.056$), and near zero for 3DMOTFormer ($+0.21$ [$-0.08$, $+0.67$]). 3DMOTFormer keeps an unmatched
+interpolation. The gain is significant in six of eight pairs, from $+1.56$ to $+2.85$ AMOTA, all six
+surviving Holm adjustment over the eight pairs, not significant in a seventh ($+0.87$ [$-0.16$, $+1.69$], $p=0.11$), and near zero for 3DMOTFormer ($+0.21$ [$-0.08$, $+0.67$]). 3DMOTFormer keeps an unmatched
 track for a few frames and writes its last box, at a tenth of its score, into each missed frame (31\% of its output
 boxes), so almost no gaps are left for the evaluator to fill: counted inside the devkit, after its range and bike-rack
 filtering, it fills 518 boxes (0.08\% of the boxes it evaluates), against 6--29\% for the other trackers: the mechanism of Sec.~\ref{sec:ownpred}. It is not specific to one detector or one tracker design: Fast-Poly, which already
@@ -264,16 +267,18 @@ tracker keeps an unmatched track for up to six frames and, when it predicts, sco
 s_t=\gamma\, s_{t_0},\qquad t_0<t\le t_0+6,
 \end{equation}
 where $s_{t_0}$ is the score of the track's last matched detection; we use $\gamma=0.5$, SimpleTrack uses
-$\gamma=0.01$~\cite{pang2022simpletrack}. With $\gamma=0.5$ the tracker scores significantly lower under the official
-metric than when it leaves the frames empty, on both detectors (Table~\ref{tab:ownpred}): $-0.54$ on PCP-MV
-detections and $-1.12$ on CenterPoint, and $-2.97$ and $-5.59$ for pedestrians (Fig.~\ref{fig:ownpred}). Once the
+$\gamma=0.01$~\cite{pang2022simpletrack}. With $\gamma=0.5$ the tracker scores lower under the official
+metric than when it leaves the frames empty, on both detectors (Table~\ref{tab:ownpred}): $-0.54$ [$-1.62$, $-0.01$] on
+PCP-MV detections and $-1.12$ [$-2.07$, $-0.34$] on CenterPoint, of which only the latter survives Holm adjustment over the
+11 tests of this section; and $-2.97$ and $-5.59$ for pedestrians (Fig.~\ref{fig:ownpred}). Once the
 tracker fills its gaps itself, the evaluator has nothing left to interpolate and the two settings agree (73.22 vs.\
 73.23).
 
 The penalty comes from where the boxes are, and its size from their score. On PCP-MV detections, 90k of the 108k
 predicted boxes follow a track's final detection, so no real detection ever confirms them (Fig.~\ref{fig:qualterm}). Keeping only the
 predictions inside gaps that later close, which needs hindsight and is therefore an upper bound rather than an
-online policy, turns the loss into a gain over leaving gaps empty: $+0.55$ [$+0.05$, $+1.08$] ($\gamma=0.5$),
+online policy, turns the loss into a gain over leaving gaps empty: $+0.55$ [$+0.05$, $+1.08$] ($\gamma=0.5$; not significant after
+Holm adjustment),
 pedestrians $+0.41$ [$+0.02$, $+0.77$]. The tracker's forecasts inside gaps thus score at least as well as the evaluator's interpolation as
 implemented (Eq.~\eqref{eq:interp}). Correctly weighted interpolation raises this tracker's AMOTA by $0.48$
 (Sec.~\ref{sec:gapfill}), about the size of this bound; we did not evaluate the bound under corrected weights and do not
@@ -286,9 +291,10 @@ that keep a lost object in view, which is the opposite of what a downstream plan
 
 An online rule needs no hindsight: output a predicted box only for the first $H$ frames after a miss, while the track
 itself is still kept for six. We fixed $H\in\{1,2,3\}$ in advance and report all three ($\gamma=0.5$, PCP-MV detections,
-interpolation on; intervals not adjusted for multiple comparisons). With $H=1$ the gain over leaving gaps empty is
+interpolation on). With $H=1$ the gain over leaving gaps empty is
 $+0.51$ [$-0.08$, $+1.01$] (pedestrians $+0.54$), close to the hindsight bound in point estimate, though its interval
-includes 0, and $+1.05$ [$+0.66$, $+1.89$] over writing all six frames (pedestrians $+3.50$). Longer horizons lose the gain:
+includes 0, and $+1.05$ [$+0.66$, $+1.89$] over writing all six frames (pedestrians $+3.50$). All three gains over writing six frames survive Holm adjustment; the gains over
+leaving gaps empty do not. Longer horizons lose the gain:
 $+0.48$ [$-0.30$, $+0.96$] for $H=2$ and $+0.08$ [$-0.72$, $+0.63$] for $H=3$, where pedestrians fall to $-1.24$. With
 $H=1$ the evaluator still fills the longer gaps and adds $+1.10$ [$+0.62$, $+1.73$], so a short horizon reduces, but does
 not remove, the dependence on the evaluator. $H$ was chosen on the same val split it is evaluated on.
@@ -390,7 +396,8 @@ score threshold (Fig.~\ref{fig:sweep}). Trackers that already bridge gaps change
 
 A gradient-boosted join classifier trained on 32 train scenes doubles the precision of the rule's joins, yet matches
 its AMOTA, HOTA and IDF1. Its AMOTA gain on the released tracker, $+0.99$, falls to $+0.12$ without interpolation, an
-interaction (Eq.~\eqref{eq:interaction}) of $\delta=+0.87$ [$+0.01$, $+1.22$]. For the rule linker on the other five
+interaction (Eq.~\eqref{eq:interaction}) of $\delta=+0.87$ [$+0.01$, $+1.22$] ($p=0.046$; not significant after Holm
+adjustment over the six interaction tests). For the rule linker on the other five
 tracker/detector pairs, $\delta$ ranges from $-0.20$ to $+0.28$ and is never significantly positive. Table~\ref{tab:joins} explains why: 1{,}101 of the rule's 1{,}608 wrong joins connect two
 \emph{false} fragments (Fig.~\ref{fig:qualjoin}). Such joins change no metric, because neither fragment matches an object, so avoiding them earns
 nothing. Joins that merge two different real objects, the ones that harm identity, number 156 for the rule. Precision
@@ -400,14 +407,25 @@ With interpolation on, joining can also cost: the evaluator fills each joined ga
 become false positives when low-score fragments are kept, so HOTA and IDF1 fall at low score thresholds
 (Fig.~\ref{fig:sweep}). Better gap boxes, for example from a learned motion model, are a direct target for future work.
 
+\section{Limitations}\label{sec:limits}
+All results are on nuScenes val with one evaluator. Among the evaluators we read (TrackEval for KITTI, Argoverse~2
+and Waymo Open, at stated commits), none fills gaps in predicted tracks, so the gap-filling effect is specific to
+nuScenes; Argoverse~2 and Waymo instead choose their score threshold on the evaluated set, which we do not study. We use
+two detectors, both with LiDAR (LiDAR-only CenterPoint and LiDAR--camera PCP-MV); camera-only and radar detections are
+not tested. Published trackers are run with their authors' code on CenterPoint detections and reach 70.6 (3DMOTFormer,
+71.2 reported), 72.96 (Poly-MOT, 73.1 reported), 72.67 (MCTrack, 74.0 reported) and 68.87 AMOTA (SimpleTrack at
+2\,Hz, 68.7 reported); the MCTrack gap is unexplained. The online horizon $H$ was chosen on the split it is evaluated
+on, and the interior-only arm needs hindsight. Intervals are per comparison; Holm-adjusted conclusions are stated
+where they differ.
+
 \section{Recommendations and Conclusion}
-The nuScenes evaluator's gap-filling is worth up to three AMOTA points, depends on the tracker, and penalises
+The nuScenes evaluator's gap-filling is worth up to three AMOTA points (more with its interpolation weights corrected), depends on the tracker, and penalises
 predicted boxes after a track's last detection. We recommend that tracking papers (i) report AMOTA with evaluator interpolation
 disabled alongside the official score, (ii) report HOTA or IDF1 for any claimed association gain, and (iii) state
 whether the tracker outputs its own predicted boxes, and with what score. The reach/quality decomposition and oracles locate where a
 tracker can still improve; on the trackers we studied, the largest open lever is false-track suppression for large
-vehicles rather than association. Code for the interpolation control, the decomposition and all experiments is
-public.
+vehicles rather than association. Code for the interpolation control, the decomposition and all experiments will be
+released.
 
 \section*{Acknowledgment}
 The authors thank Robert Gordon University for access to its DGX computing resources.

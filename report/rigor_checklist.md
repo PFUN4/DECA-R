@@ -38,3 +38,18 @@ Status: OPEN = not yet done; DONE = verified, with how.
 - [ ] Reproduction check for Poly-MOT and MCTrack: compare our val AMOTA (72.96, 72.67) with the published val numbers, read from the papers.
 - [ ] Poly-MOT venue (IROS 2023?): verify before changing the bib from arXiv.
 - [ ] Holm adjustment over the horizon (9) and gap-fill (8+) comparisons.
+
+## Done 15 Dec (afternoon)
+- [x] Evaluator audit: report/evaluator_audit.md (nuScenes, AV2 b7321d1, Waymo 99a4cb3, TrackEval 12c8791; file + function each).
+- [x] Reproduction check: Poly-MOT 72.96 vs 73.1 (README val table, 5fead68); MCTrack 72.67 vs 74.0 (README, a648ee2; gap
+  unexplained, stated in Limitations); SimpleTrack 68.87 vs 68.7 (paper Table 9, 2 Hz); 3DMOTFormer 70.6 vs 71.2.
+- [x] Bibliography: all 27 entries checked against a publisher, proceedings, CVF or repository page. Corrected: CAST
+  (full names), Offline-Poly (6 authors), OptiPMB (8 authors, vol/no/pages), Poly-MOT (IROS 2023, pages, DOI),
+  SimpleTrack (DOI), Fast-Poly (DOI), GRAE (pages), JDT3D (DOI), permanence (DOI), StrongSORT (vol/pages/DOI),
+  PCP-MV (full names; pages 2740-2747 REMOVED: unverifiable, ICRA TOC lists p. 1751).
+- [x] Prior-art search: report/prior_art_search.md (5 queries, dates, hits). Nothing isolates interpolation; wording has no "first" claim.
+- [x] Multiple comparisons: tracking_analysis/holm_v1, results/holm_v1/holm.md. Survive Holm: gap-fill 6/8; own boxes
+  KF_PRED-KF on CP only, H1-3 vs all-six; rule linker KF/CP (negative); interaction KF/CP (negative). Learned-linker
+  interaction +0.87 (p 0.046) and the hindsight bound +0.55 do NOT survive; the paper says so. "p=0.056" (one-sided) replaced by two-sided p=0.11.
+  Caveat: bootstrap distributions can be skewed (KF/PCP rule linker: point +0.14, p_le_0 0.49); percentile CIs and p are consistent.
+- [x] Limitations section added. "Code is public" changed to "will be released" (repo visibility not confirmed).

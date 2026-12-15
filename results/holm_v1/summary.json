@@ -1,0 +1,394 @@
+{
+ "gapfill (I1 - I0)": [
+  {
+   "name": "Released greedy / PCP-MV",
+   "delta": 2.2383394376495724,
+   "ci95": [
+    1.7620734924582055,
+    2.879113767695701
+   ],
+   "p": 0.0001,
+   "p_holm": 0.0008,
+   "sig_raw": true,
+   "sig_holm": true
+  },
+  {
+   "name": "Kalman / PCP-MV",
+   "delta": 2.852031632537766,
+   "ci95": [
+    2.078109409056799,
+    3.8745785212309864
+   ],
+   "p": 0.0001,
+   "p_holm": 0.0008,
+   "sig_raw": true,
+   "sig_holm": true
+  },
+  {
+   "name": "Fast-Poly / CP",
+   "delta": 1.6929463536293987,
+   "ci95": [
+    1.1378750623469849,
+    2.3396799274047737
+   ],
+   "p": 0.0001,
+   "p_holm": 0.0008,
+   "sig_raw": true,
+   "sig_holm": true
+  },
+  {
+   "name": "Released greedy / CP",
+   "delta": 1.5579095602871185,
+   "ci95": [
+    0.7915342273281193,
+    2.123612269556033
+   ],
+   "p": 0.0001,
+   "p_holm": 0.0008,
+   "sig_raw": true,
+   "sig_holm": true
+  },
+  {
+   "name": "Kalman / CP",
+   "delta": 0.8726355304147004,
+   "ci95": [
+    -0.16346743829173338,
+    1.6874081543327921
+   ],
+   "p": 0.1114,
+   "p_holm": 0.2228,
+   "sig_raw": false,
+   "sig_holm": false
+  },
+  {
+   "name": "3DMOTFormer / CP",
+   "delta": 0.2061484533895097,
+   "ci95": [
+    -0.08164226916847789,
+    0.671178819926279
+   ],
+   "p": 0.5098,
+   "p_holm": 0.5098,
+   "sig_raw": false,
+   "sig_holm": false
+  },
+  {
+   "name": "Poly-MOT / CP",
+   "delta": 1.6335814260410197,
+   "ci95": [
+    1.0595843840661052,
+    2.3089760773011307
+   ],
+   "p": 0.0001,
+   "p_holm": 0.0008,
+   "sig_raw": true,
+   "sig_holm": true
+  },
+  {
+   "name": "MCTrack / CP",
+   "delta": 2.3051932780124074,
+   "ci95": [
+    1.3911115157510296,
+    2.760830864178006
+   ],
+   "p": 0.0001,
+   "p_holm": 0.0008,
+   "sig_raw": true,
+   "sig_holm": true
+  }
+ ],
+ "own predicted boxes (vs no own boxes or vs all six frames)": [
+  {
+   "name": "KF_PRED - KF / PCP-MV",
+   "delta": -0.5351665547093432,
+   "ci95": [
+    -1.619727231737936,
+    -0.0118431138070497
+   ],
+   "p": 0.04540000000000011,
+   "p_holm": 0.27240000000000064,
+   "sig_raw": true,
+   "sig_holm": false
+  },
+  {
+   "name": "KF_PRED - KF / CP",
+   "delta": -1.123372436723813,
+   "ci95": [
+    -2.0736178435014527,
+    -0.34017673780761615
+   ],
+   "p": 0.004999999999999893,
+   "p_holm": 0.03999999999999915,
+   "sig_raw": true,
+   "sig_holm": true
+  },
+  {
+   "name": "gamma 0.01, all - KF",
+   "delta": 0.12330599726971814,
+   "ci95": [
+    -0.8799313259946747,
+    0.7984280905225214
+   ],
+   "p": 0.9199999999999999,
+   "p_holm": 1,
+   "sig_raw": false,
+   "sig_holm": false
+  },
+  {
+   "name": "gamma 0.5, interior (hindsight) - KF",
+   "delta": 0.5510100223871328,
+   "ci95": [
+    0.052910673526103964,
+    1.0775458121079138
+   ],
+   "p": 0.0294,
+   "p_holm": 0.20579999999999998,
+   "sig_raw": true,
+   "sig_holm": false
+  },
+  {
+   "name": "gamma 0.01, interior (hindsight) - KF",
+   "delta": 0.6133017058244317,
+   "ci95": [
+    -0.03171907290754671,
+    1.1825358700656918
+   ],
+   "p": 0.065,
+   "p_holm": 0.325,
+   "sig_raw": false,
+   "sig_holm": false
+  },
+  {
+   "name": "H1 - KF",
+   "delta": 0.513600957925231,
+   "ci95": [
+    -0.07757353819497881,
+    1.006152262479162
+   ],
+   "p": 0.099,
+   "p_holm": 0.396,
+   "sig_raw": false,
+   "sig_holm": false
+  },
+  {
+   "name": "H2 - KF",
+   "delta": 0.48085289491295313,
+   "ci95": [
+    -0.29620760294561094,
+    0.9569908007559307
+   ],
+   "p": 0.3174,
+   "p_holm": 0.9522,
+   "sig_raw": false,
+   "sig_holm": false
+  },
+  {
+   "name": "H3 - KF",
+   "delta": 0.07586605981689809,
+   "ci95": [
+    -0.71696127970132,
+    0.631184020428358
+   ],
+   "p": 0.8566,
+   "p_holm": 1,
+   "sig_raw": false,
+   "sig_holm": false
+  },
+  {
+   "name": "H1 - KF_PRED",
+   "delta": 1.0487675126345741,
+   "ci95": [
+    0.6583401311082457,
+    1.8909824146613152
+   ],
+   "p": 0.0001,
+   "p_holm": 0.0011,
+   "sig_raw": true,
+   "sig_holm": true
+  },
+  {
+   "name": "H2 - KF_PRED",
+   "delta": 1.0160194496222963,
+   "ci95": [
+    0.6588730862150555,
+    1.586026085267597
+   ],
+   "p": 0.0001,
+   "p_holm": 0.0011,
+   "sig_raw": true,
+   "sig_holm": true
+  },
+  {
+   "name": "H3 - KF_PRED",
+   "delta": 0.6110326145262412,
+   "ci95": [
+    0.39122921407887395,
+    1.0950658872963128
+   ],
+   "p": 0.0001,
+   "p_holm": 0.0011,
+   "sig_raw": true,
+   "sig_holm": true
+  }
+ ],
+ "rule linker (I1)": [
+  {
+   "name": "Kalman / PCP-MV",
+   "delta": 0.1391560951622295,
+   "ci95": [
+    -0.07788481964070615,
+    0.24846707995385314
+   ],
+   "p": 0.9808,
+   "p_holm": 1,
+   "sig_raw": false,
+   "sig_holm": false
+  },
+  {
+   "name": "Released greedy / CP",
+   "delta": 0.11672269874319907,
+   "ci95": [
+    -0.3562880179106906,
+    0.7360315973912603
+   ],
+   "p": 0.4984,
+   "p_holm": 1,
+   "sig_raw": false,
+   "sig_holm": false
+  },
+  {
+   "name": "Kalman / CP",
+   "delta": -0.232282261080341,
+   "ci95": [
+    -0.35366185584430915,
+    -0.1561327101252197
+   ],
+   "p": 0.0001,
+   "p_holm": 0.0007,
+   "sig_raw": true,
+   "sig_holm": true
+  },
+  {
+   "name": "Fast-Poly / CP",
+   "delta": 0.2734189972038892,
+   "ci95": [
+    -0.06987443146914074,
+    0.3635264040437308
+   ],
+   "p": 0.3366,
+   "p_holm": 1,
+   "sig_raw": false,
+   "sig_holm": false
+  },
+  {
+   "name": "3DMOTFormer / CP",
+   "delta": 0.4277012602062813,
+   "ci95": [
+    0.022325820487555426,
+    1.0210062750996942
+   ],
+   "p": 0.0414,
+   "p_holm": 0.2484,
+   "sig_raw": true,
+   "sig_holm": false
+  },
+  {
+   "name": "Poly-MOT / CP",
+   "delta": 0.00011295963320279157,
+   "ci95": [
+    -0.07485930686273679,
+    0.14204385477799722
+   ],
+   "p": 0.91,
+   "p_holm": 1,
+   "sig_raw": false,
+   "sig_holm": false
+  },
+  {
+   "name": "MCTrack / CP",
+   "delta": -0.047406491171841925,
+   "ci95": [
+    -0.1477397753345025,
+    0.13700403063858418
+   ],
+   "p": 0.7746,
+   "p_holm": 1,
+   "sig_raw": false,
+   "sig_holm": false
+  }
+ ],
+ "linker x interpolation interaction": [
+  {
+   "name": "Kalman / PCP-MV, rule linker",
+   "delta": 0.1324970266669112,
+   "ci95": [
+    -0.3106212416091911,
+    0.23954565309867584
+   ],
+   "p": 0.9381999999999999,
+   "p_holm": 1,
+   "sig_raw": false,
+   "sig_holm": false
+  },
+  {
+   "name": "Released greedy / CenterPoint, rule linker",
+   "delta": 0.0018787815590171064,
+   "ci95": [
+    -0.5170997809781019,
+    0.41075432218582586
+   ],
+   "p": 0.8426,
+   "p_holm": 1,
+   "sig_raw": false,
+   "sig_holm": false
+  },
+  {
+   "name": "Kalman / CenterPoint, rule linker",
+   "delta": -0.20092620818813467,
+   "ci95": [
+    -0.3160832745672851,
+    -0.1424964516737992
+   ],
+   "p": 0.0001,
+   "p_holm": 0.0006000000000000001,
+   "sig_raw": true,
+   "sig_holm": true
+  },
+  {
+   "name": "Fast-Poly / CenterPoint, rule linker",
+   "delta": 0.2442616161955069,
+   "ci95": [
+    -0.2137273613677787,
+    0.32125539738608
+   ],
+   "p": 0.7526,
+   "p_holm": 1,
+   "sig_raw": false,
+   "sig_holm": false
+  },
+  {
+   "name": "3DMOTFormer / CenterPoint, rule linker",
+   "delta": 0.27639086013426795,
+   "ci95": [
+    -0.09664614443028186,
+    0.5918178285477698
+   ],
+   "p": 0.1628,
+   "p_holm": 0.6512,
+   "sig_raw": false,
+   "sig_holm": false
+  },
+  {
+   "name": "Released greedy / PCP-MV, learned linker (tau 0.2)",
+   "delta": 0.868308777236082,
+   "ci95": [
+    0.014107367023719924,
+    1.2200558677508981
+   ],
+   "p": 0.0456,
+   "p_holm": 0.228,
+   "sig_raw": true,
+   "sig_holm": false
+  }
+ ]
+}
