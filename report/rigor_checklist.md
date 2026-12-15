@@ -53,3 +53,9 @@ Status: OPEN = not yet done; DONE = verified, with how.
   interaction +0.87 (p 0.046) and the hindsight bound +0.55 do NOT survive; the paper says so. "p=0.056" (one-sided) replaced by two-sided p=0.11.
   Caveat: bootstrap distributions can be skewed (KF/PCP rule linker: point +0.14, p_le_0 0.49); percentile CIs and p are consistent.
 - [x] Limitations section added. "Code is public" changed to "will be released" (repo visibility not confirmed).
+- [x] Reproducibility: clean clone of 7a1272e regenerates every table byte-identically and every figure identically
+  apart from PDF dates (now removed: metadata CreationDate None); the claims ledger passes on the clone.
+- [x] Intro: "nothing is selected on validation data" corrected (the horizon H is selected on val; tau of the learned
+  linker was chosen on train, verified in deca_gapfill_v2/run.py). "Our code is public" + GitHub URL removed (repo
+  visibility unconfirmed; the user decides whether to name it).
+- [ ] Page budget: 7 pages (page 7 about half full with IEEEtran). Needs a content decision at drafting.

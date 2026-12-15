@@ -28,7 +28,7 @@ def zero(ax, axis='x'):
 def grid(ax, axis='x'):
     ax.grid(axis=axis, color=GRID, lw=0.5, zorder=0); ax.set_axisbelow(True)
 def save(fig, name):
-    fig.savefig(FIG/(name + '.pdf'))
+    fig.savefig(FIG/(name + '.pdf'), metadata={'CreationDate': None})   # deterministic bytes
     if os.environ.get('PREVIEW_DIR'): fig.savefig(Path(os.environ['PREVIEW_DIR'])/(name + '.png'), dpi=220)
     plt.close(fig); print('wrote', FIG/(name + '.pdf'))
 

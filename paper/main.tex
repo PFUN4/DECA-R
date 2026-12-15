@@ -78,8 +78,8 @@ trailer are limited by false tracks (Sec.~\ref{sec:decomp}).
 AMOTA, HOTA and IDF1 all ignore; a training-free linker improves association for greedy trackers on two detectors
 but not for trackers that already bridge gaps (Sec.~\ref{sec:linker}).
 \end{enumerate}
-All intervals are paired scene bootstraps, nothing is selected on validation data, and our code is
-public.\footnote{\url{https://github.com/PFUN4/DECA-R}}
+All intervals are paired scene bootstraps, and nothing is selected on validation data except the
+prediction horizon of Sec.~\ref{sec:ownpred}, which is marked as such.
 
 
 \begin{figure}[t]
