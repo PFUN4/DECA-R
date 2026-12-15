@@ -29,3 +29,10 @@ Status: OPEN = not yet done; DONE = verified, with how.
 - Synthesis numbers vs our tables: all match. 19/23 cited papers' numbers checked in their text.
 - PCP-MV modality confirmed from config and docs (LiDAR-camera, 9 past sweeps).
 - Score-policy bootstrap: arm-name parsing bug found and fixed; untagged regeneration equals KF_PRED exactly.
+
+## Error log
+- 2026-12-15 01:30 UTC. The "3DMOTFormer: evaluator adds 0 boxes" claim was wrong. deca_gap_count_v1 counted gaps in the raw
+  submission; the devkit filters by class range and bike racks before building tracks, which opens gaps. Instrumenting the
+  devkit gives 518 filled prediction boxes for 3DMOTFormer. Found because the predictions-only interpolation fix (run_split)
+  moved MF bus by -2.05 when the control expected 0. Actions: recount inside the devkit for all submissions
+  (deca_gap_count_v2); paper sentence marked with a todo; the run_split sanity check was built on the false premise and is replaced.

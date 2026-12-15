@@ -196,6 +196,10 @@ CrossTracker and ADA-Track++ do not extract, so their table numbers remain unche
 Dimitrievski et al.\ (IEEE SENSORS 2022) disable averaging and interpolation \emph{together} and see a ranking
 reversal. OptiPMB reports HOTA without confidence or interpolation (confirmed, p.\,11). No paper isolates interpolation
 on frozen submissions. The paper's intro and related work were rewritten accordingly (no ``first'' claim).
+\item \textbf{Correction (15 Dec):} counted inside the devkit (\texttt{deca\_gap\_count\_v2}, after its range and
+bike-rack filtering), the evaluator fills 518 3DMOTFormer boxes (0.08\%), not 0; the v1 count used the raw submission.
+Shares: released greedy 6.3\% (PCP-MV) and 14.4\% (CenterPoint), Kalman 12.7\% and 28.6\%, Fast-Poly 11.6\%,
+Poly-MOT 16.1\%, MCTrack 18.8\%; own-box variants 0.03\% and 0.36\%. Found by a failed negative control.
 \item \textbf{Evaluator-filled boxes per submission} (\texttt{deca\_gap\_count\_v1}): 3DMOTFormer 0, Fast-Poly 12\%,
 released greedy 6\% (PCP-MV) and 15\% (CenterPoint), Kalman 13\% and 30\%, Poly-MOT 17\%. Zero filled boxes explains
 3DMOTFormer's near-zero effect; the share does not predict the size of the effect across trackers.

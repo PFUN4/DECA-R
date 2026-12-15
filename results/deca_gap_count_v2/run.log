@@ -1,0 +1,11 @@
+Released greedy / PCP-MV           pred filled    8555 of   135370 (0.0632)  ped   2223  gt filled 8022
+Kalman / PCP-MV                    pred filled   18465 of   145280 (0.1271)  ped   4058  gt filled 8022
+Kalman+own boxes / PCP-MV          pred filled      63 of   206328 (0.0003)  ped      6  gt filled 8022
+Released greedy / CenterPoint      pred filled   63451 of   441134 (0.1438)  ped  12203  gt filled 8022
+Kalman / CenterPoint               pred filled  151404 of   529087 (0.2862)  ped  27013  gt filled 8022
+Kalman+own boxes / CenterPoint     pred filled    3820 of  1052741 (0.0036)  ped     72  gt filled 8022
+Fast-Poly / CenterPoint            pred filled   38965 of   336445 (0.1158)  ped   5169  gt filled 8022
+3DMOTFormer / CenterPoint          pred filled     518 of   631991 (0.0008)  ped     34  gt filled 8022
+Poly-MOT / CenterPoint             pred filled   62416 of   388531 (0.1606)  ped   8713  gt filled 8022
+MCTrack / CenterPoint              pred filled   62530 of   332852 (0.1879)  ped   7056  gt filled 8022
+DONE

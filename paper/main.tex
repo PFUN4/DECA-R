@@ -210,8 +210,8 @@ Table~\ref{tab:gapfill} and Fig.~\ref{fig:gapfill} compare each tracker with and
 interpolation. The gain is significant in four of six pairs, from $+1.56$ to $+2.85$ AMOTA, borderline in a fifth
 ($+0.87$, $p=0.056$), and near zero for 3DMOTFormer ($+0.21$ [$-0.08$, $+0.67$]). 3DMOTFormer keeps an unmatched
 track for a few frames and writes its last box, at a tenth of its score, into each missed frame (31\% of its output
-boxes), so no gaps are left for the evaluator to fill (it adds 0 boxes, against 12--30\% of the submitted boxes
-for the other trackers): the mechanism of Sec.~\ref{sec:ownpred}. It is not specific to one detector or one tracker design: Fast-Poly, which already
+boxes), so almost no gaps are left for the evaluator to fill: counted inside the devkit, after its range and bike-rack
+filtering, it fills 518 boxes (0.08\% of the boxes it evaluates), against 6--29\% for the other trackers: the mechanism of Sec.~\ref{sec:ownpred}. It is not specific to one detector or one tracker design: Fast-Poly, which already
 outputs predicted boxes for short gaps, still gains $+1.69$, positive in all seven classes (bicycle $+1.17$ to bus
 $+2.30$). The effect is as large as the differences between recently published trackers, so AMOTA comparisons that do
 not control for it can attribute to a method what is in part the evaluator's gap-filling. Pedestrians gain most

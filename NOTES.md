@@ -1323,3 +1323,19 @@ det/transfusion/secfpn/camera+lidar/swint_v0p075/convfuser.yaml; sweeps_num 9 (p
 Our two detectors therefore span two modalities: CenterPoint (LiDAR) and PCP-MV (LiDAR-camera). Paper protocol updated.
 Coverage plan (tracker paradigms x detector modalities) and evaluator audit (TrackEval/KITTI, AV2, Waymo, nuScenes)
 queued; AV2 evaluator has no interpolation but tunes per-class score thresholds on the evaluated set (to be confirmed).
+
+## 37. Correction: evaluator-filled boxes counted inside the devkit (15 Dec 2026, 01:50 UTC)
+- The predictions-only interpolation fix (deca_interp_fix_v1/run_split.py, arm p) moved 3DMOTFormer bus by -2.05 AMOTA, so
+  the sanity check "MF p == I1" failed. Its premise, "3DMOTFormer has 0 evaluator-filled boxes" (deca_gap_count_v1), was wrong.
+- Cause: v1 counted interior gaps in the raw submission. The devkit filters by class range and bike racks BEFORE building
+  tracks (grouped by tracking_id), so a track that leaves range and returns gets a gap, which the devkit fills.
+- deca_gap_count_v2 counts inside the devkit by instrumenting loaders.interpolate_tracking_boxes. Prediction boxes filled,
+  as a share of the boxes in tracks after filtering:
+  PUB/PCP 8,555 (6.3%), KF/PCP 18,465 (12.7%), KF_PRED/PCP 63 (0.03%), PUB/CP 63,451 (14.4%), KF/CP 151,404 (28.6%),
+  KF_PRED/CP 3,820 (0.36%), FP 38,965 (11.6%), MF 518 (0.08%), PM 62,416 (16.1%), MC 62,530 (18.8%). GT filled: 8,022.
+  SimpleTrack pending its rerun.
+- Paper: the "adds 0 boxes, against 12-30%" sentence is now "518 boxes (0.08%), against 6-29%". The old "12-30%" was also
+  wrong at its low end (PUB/PCP is 6.3% in both counts).
+- run_split: arms p and g each make GT and predictions disagree about filled positions. They decompose I1c and are not
+  alternative evaluators. The sanity check is replaced by a harness control (arm n: same wrappers, no correction, must equal
+  official I1 exactly). The rerun is queued after attempt 1 exits.
