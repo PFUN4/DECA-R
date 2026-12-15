@@ -272,6 +272,15 @@ ends in most classes, not in all. Under score averaging (Eq.~\eqref{eq:avg}) the
 real box in their track. The official metric thus rewards a tracker for dropping, or scoring down, exactly the boxes
 that keep a lost object in view, which is the opposite of what a downstream planner needs.
 
+An online rule needs no hindsight: output a predicted box only for the first $H$ frames after a miss, while the track
+itself is still kept for six. We fixed $H\in\{1,2,3\}$ in advance and report all three ($\gamma=0.5$, PCP-MV detections,
+interpolation on; intervals not adjusted for multiple comparisons). With $H=1$ the gain over leaving gaps empty is
+$+0.51$ [$-0.08$, $+1.01$] (pedestrians $+0.54$), close to the hindsight bound in point estimate, though its interval
+includes 0, and $+1.05$ [$+0.66$, $+1.89$] over writing all six frames (pedestrians $+3.50$). Longer horizons lose the gain:
+$+0.48$ [$-0.30$, $+0.96$] for $H=2$ and $+0.08$ [$-0.72$, $+0.63$] for $H=3$, where pedestrians fall to $-1.24$. With
+$H=1$ the evaluator still fills the longer gaps and adds $+1.10$ [$+0.62$, $+1.73$], so a short horizon reduces, but does
+not remove, the dependence on the evaluator. $H$ was chosen on the same val split it is evaluated on.
+
 The choice can reorder methods (Table~\ref{tab:ranking}). On PCP-MV detections, the tracker that writes its own gap
 boxes ranks third of four with interpolation on and first with it off. On CenterPoint detections the ranking is
 stable, because the gains are similar across trackers there.

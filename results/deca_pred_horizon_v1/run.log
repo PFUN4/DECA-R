@@ -1,0 +1,36 @@
+TRACKS KF_H1 boxes 152400
+TRACKS KF_H2 boxes 172514
+TRACKS KF_H3 boxes 190184
+CHECK: regenerated 0.5x run equals deca_second_tracker_v1 KF_PRED exactly
+JOB eval KF_H1 I0 exit 0
+JOB eval KF_H1 I1 exit 0
+JOB eval KF_H2 I1 exit 0
+JOB eval KF_H2 I0 exit 0
+JOB eval KF_H3 I1 exit 0
+JOB eval KF_H3 I0 exit 0
+JOB extract KF_H1_I0 exit 0
+JOB extract KF_H1_I1 exit 0
+JOB extract KF_H2_I1 exit 0
+JOB extract KF_H2_I0 exit 0
+JOB extract KF_H3_I1 exit 0
+JOB extract KF_H3_I0 exit 0
+VAL KF_H1_I0       mean 73.17  bicy 65.90 bus 84.02 car 84.95 moto 79.04 pede 78.31 trai 48.20 truc 71.75
+VAL KF_H1_I1       mean 74.27  bicy 67.29 bus 83.56 car 86.25 moto 79.54 pede 81.26 trai 49.01 truc 72.98
+VAL KF_H2_I0       mean 73.52  bicy 66.44 bus 84.00 car 85.62 moto 78.96 pede 79.04 trai 48.73 truc 71.87
+VAL KF_H2_I1       mean 74.24  bicy 66.61 bus 84.95 car 85.78 moto 80.27 pede 80.37 trai 48.89 truc 72.79
+VAL KF_H3_I0       mean 73.46  bicy 65.72 bus 83.69 car 85.37 moto 79.73 pede 79.37 trai 48.32 truc 72.03
+VAL KF_H3_I1       mean 73.83  bicy 65.73 bus 84.67 car 85.44 moto 80.42 pede 79.49 trai 48.61 truc 72.46
+VAL KF_I0          mean 70.90  bicy 63.11 bus 80.70 car 83.83 moto 76.29 pede 75.52 trai 47.55 truc 69.32
+VAL KF_I1          mean 73.76  bicy 66.05 bus 83.08 car 85.24 moto 80.32 pede 80.72 trai 48.72 truc 72.15
+VAL KF_PRED_I0     mean 73.23  bicy 65.43 bus 84.70 car 84.80 moto 79.85 pede 77.75 trai 48.20 truc 71.89
+VAL KF_PRED_I1     mean 73.22  bicy 65.35 bus 84.70 car 84.80 moto 79.85 pede 77.76 trai 48.20 truc 71.89
+BOOT KF_H1_I1 - KF_I1             mean +0.51 [-0.08, +1.01] | ped +0.54
+BOOT KF_H2_I1 - KF_I1             mean +0.48 [-0.30, +0.96] | ped -0.36
+BOOT KF_H3_I1 - KF_I1             mean +0.08 [-0.72, +0.63] | ped -1.24
+BOOT KF_H1_I1 - KF_PRED_I1        mean +1.05 [+0.66, +1.89] | ped +3.50
+BOOT KF_H2_I1 - KF_PRED_I1        mean +1.02 [+0.66, +1.59] | ped +2.61
+BOOT KF_H3_I1 - KF_PRED_I1        mean +0.61 [+0.39, +1.10] | ped +1.73
+BOOT KF_H1_I1 - KF_H1_I0          mean +1.10 [+0.62, +1.73] | ped +2.95
+BOOT KF_H2_I1 - KF_H2_I0          mean +0.71 [+0.15, +1.05] | ped +1.33
+BOOT KF_H3_I1 - KF_H3_I0          mean +0.37 [-0.01, +0.58] | ped +0.11
+DONE

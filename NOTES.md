@@ -1339,3 +1339,14 @@ queued; AV2 evaluator has no interpolation but tunes per-class score thresholds 
 - run_split: arms p and g each make GT and predictions disagree about filled positions. They decompose I1c and are not
   alternative evaluators. The sanity check is replaced by a harness control (arm n: same wrappers, no correction, must equal
   official I1 exactly). The rerun is queued after attempt 1 exits.
+
+## 38. Online horizon test: done (15 Dec 2026, 02:00 UTC)
+deca_pred_horizon_v1: Kalman tracker on PCP-MV detections, own predicted box at gamma=0.5 written only for the first H
+frames after a miss; the track is still kept for 6 frames. H in {1,2,3} was fixed in advance. CHECK passed (regenerated
+0.5x run equals KF_PRED exactly).
+- vs KF_I1 (no own boxes): H1 +0.51 [-0.08, +1.01] (ped +0.54); H2 +0.48 [-0.30, +0.96] (ped -0.36); H3 +0.08 [-0.72, +0.63] (ped -1.24).
+- vs KF_PRED_I1 (all 6 frames): H1 +1.05 [+0.66, +1.89] (ped +3.50); H2 +1.02 [+0.66, +1.59]; H3 +0.61 [+0.39, +1.10].
+- I1-I0 within an arm: H1 +1.10 [+0.62, +1.73]; H2 +0.71 [+0.15, +1.05]; H3 +0.37 [-0.01, +0.58].
+- The hindsight interior-only bound was +0.55 [+0.05, +1.08], so H1 comes close causally (point estimate), but its
+  interval includes 0. H tuned on val: the paper says so. Nine comparisons, so Holm adjustment is still open in the checklist.
+- Paper: paragraph added to Sec. ownpred.
