@@ -1,0 +1,20 @@
+JOB PUB_PCP I0c exit 0
+JOB PUB_PCP I0r exit 0
+JOB KF_PCP I0c exit 0
+JOB KF_PCP I0r exit 0
+JOB FP_CP I0c exit 0
+JOB FP_CP I0r exit 0
+JOB PUB_CP I0c exit 0
+JOB PUB_CP I0r exit 0
+JOB MF_CP I0c exit 0
+JOB KF_CP I0c exit 0
+JOB MF_CP I0r exit 0
+JOB KF_CP I0r exit 0
+PUB_PCP  gain official +2.238  corrected +2.346  (ped +4.01 -> +4.01)  I0 check no official I0
+KF_PCP   gain official +2.852  corrected +3.303  (ped +5.20 -> +5.31)  I0 check yes
+FP_CP    gain official +1.693  corrected +1.847  (ped +2.12 -> +2.23)  I0 check yes
+PUB_CP   gain official +1.558  corrected +1.639  (ped +1.46 -> +1.44)  I0 check yes
+MF_CP    gain official +0.206  corrected +0.257  (ped +0.08 -> +0.10)  I0 check yes
+KF_CP    gain official +0.873  corrected +0.887  (ped +1.28 -> +1.25)  I0 check yes
+HARNESS CONTROL OK: I0r equals the official I0 wherever one exists
+DONE

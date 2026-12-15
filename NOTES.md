@@ -1376,3 +1376,23 @@ Differences from official I1 (mean of 7 classes): combined correction c, predict
   control arm n) is running.
 - Queued next: run_gain.py, the gap-fill gain under the corrected evaluator, I1c - I0c (I0c: predictions not interpolated,
   GT corrected), with a harness control I0r == official I0. This is the number the paper's todo needs.
+
+## 41. Guard deadlock fixed (15 Dec 2026, 09:10 UTC)
+- From about 07:00 to 09:05 the guard kept every evaluation paused. It compared memory.current, which includes about 13 GB of
+  reclaimable file cache, with the 44 GB threshold. Paused processes keep their memory, so the total never fell, and each
+  check re-paused the youngest process even when it was already stopped. All three evals ended up in state T.
+- Fix (run_guard/guard.sh): thresholds use anon memory from memory.stat; only running processes are candidates; the last
+  running eval is never paused; resume is FIFO. All three resumed at 09:05 (anon 31.5 GB of 50). No results affected:
+  a paused process continues unchanged, and nothing was killed.
+
+## 42. Gap-fill gain under corrected interpolation weights: done (15 Dec 2026, ~11:40 UTC)
+run_gain.py computes I1c - I0c, where I0c has predictions not interpolated and GT built with the corrected weight. Harness
+control: I0r equals the official I0 exactly for all five submissions that have one.
+  official -> corrected: PUB_PCP +2.24 -> +2.35 | KF_PCP +2.85 -> +3.30 | FP +1.69 -> +1.85 | PUB_CP +1.56 -> +1.64 |
+  KF_CP +0.87 -> +0.89 | MF +0.21 -> +0.26 (pedestrians within 0.11).
+- The gain is the same or larger in every pair, so it is not an artefact of the devkit bug.
+- Split rerun: harness control n passed (I1n == I1 exactly).
+- Paper: the todo is replaced by a "devkit's interpolation weights" paragraph in Sec. gapfill. The Sec. ownpred forecast
+  sentence now says the hindsight bound (+0.55) is about the size of the correction (+0.48) and makes no claim that the
+  forecasts beat linear interpolation (the bound was not evaluated under corrected weights).
+- Not done: Poly-MOT, MCTrack and SimpleTrack under corrected weights; no bootstrap intervals for the corrected gains.

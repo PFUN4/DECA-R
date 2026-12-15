@@ -1,0 +1,44 @@
+{
+ "PUB_PCP": {
+  "official": 2.2383394376495716,
+  "corrected": 2.346274978173568,
+  "official_ped": 4.005696223244703,
+  "corrected_ped": 4.010090438837565,
+  "I0_harness_checked": false
+ },
+ "KF_PCP": {
+  "official": 2.8520316325377735,
+  "corrected": 3.303437332276758,
+  "official_ped": 5.204605725215339,
+  "corrected_ped": 5.3126836655857606,
+  "I0_harness_checked": true
+ },
+ "FP_CP": {
+  "official": 1.692946353629381,
+  "corrected": 1.846900465774425,
+  "official_ped": 2.1181477710748853,
+  "corrected_ped": 2.22595184973452,
+  "I0_harness_checked": true
+ },
+ "PUB_CP": {
+  "official": 1.557909560287115,
+  "corrected": 1.6390736809007933,
+  "official_ped": 1.4627048738121262,
+  "corrected_ped": 1.4399870415078064,
+  "I0_harness_checked": true
+ },
+ "MF_CP": {
+  "official": 0.20614845338951682,
+  "corrected": 0.2565961087969981,
+  "official_ped": 0.08016441320146672,
+  "corrected_ped": 0.09802455478243877,
+  "I0_harness_checked": true
+ },
+ "KF_CP": {
+  "official": 0.872635530414712,
+  "corrected": 0.8866993623096562,
+  "official_ped": 1.2797778808238625,
+  "corrected_ped": 1.2512107038588183,
+  "I0_harness_checked": true
+ }
+}

@@ -221,8 +221,15 @@ also positive in every class. The effect is as large as the differences between 
 not control for it can attribute to a method what is in part the evaluator's gap-filling. Pedestrians gain most
 ($+4$ to $+5$ on PCP-MV detections), because their tracks fragment most often.
 
-\todo{Add the devkit interpolation-weight result here: predictions-only and GT-only corrected AMOTA for all
-submissions (deca\_interp\_fix\_v1, run\_split.py), with intervals.}
+\textbf{The devkit's interpolation weights.} As written, Eq.~\eqref{eq:interp} gives each endpoint the other's
+weight, so boxes filled into gaps of two or more frames are mirrored in time, in ground truth and predictions alike.
+Correcting the weight on both sides raises AMOTA by $+0.06$ to $+0.48$ on six submissions, and the gain from
+gap-filling, recomputed with corrected ground truth in both settings, is the same or larger in every pair: $+2.35$
+vs.\ $+2.24$ and $+3.30$ vs.\ $+2.85$ on PCP-MV detections; $+1.85$ vs.\ $+1.69$ (Fast-Poly), $+1.64$ vs.\ $+1.56$,
+$+0.89$ vs.\ $+0.87$ and $+0.26$ vs.\ $+0.21$ on CenterPoint (point estimates; corrected vs.\ official). The effect is
+therefore not an artefact of the weighting; the official numbers, if anything, understate it. Correcting one side
+alone is not a valid evaluator: ground truth and predictions then disagree about where a filled box lies, which
+moved 3DMOTFormer's bus AMOTA by $-2.05$.
 
 \section{A Tracker's Own Predicted Boxes}\label{sec:ownpred}
 \begin{table}[t]
@@ -268,8 +275,9 @@ predicted boxes follow a track's final detection, so no real detection ever conf
 predictions inside gaps that later close, which needs hindsight and is therefore an upper bound rather than an
 online policy, turns the loss into a gain over leaving gaps empty: $+0.55$ [$+0.05$, $+1.08$] ($\gamma=0.5$),
 pedestrians $+0.41$ [$+0.02$, $+0.77$]. The tracker's forecasts inside gaps thus score at least as well as the evaluator's interpolation as
-implemented (Eq.~\eqref{eq:interp}), whose weights are mirrored in gaps of two or more frames; the comparison with
-correctly weighted interpolation is reported in Sec.~\ref{sec:gapfill}. With all predictions kept at SimpleTrack's $\gamma=0.01$, the
+implemented (Eq.~\eqref{eq:interp}). Correctly weighted interpolation raises this tracker's AMOTA by $0.48$
+(Sec.~\ref{sec:gapfill}), about the size of this bound; we did not evaluate the bound under corrected weights and do not
+claim that the forecasts beat linear interpolation. With all predictions kept at SimpleTrack's $\gamma=0.01$, the
 seven-class difference vanishes ($+0.12$ [$-0.88$, $+0.80$]), but pedestrians still lose $-2.01$ [$-3.55$, $-0.62$].
 SimpleTrack's gain from predicted boxes and our loss are therefore consistent: a low score hides boxes after a track
 ends in most classes, not in all. Under score averaging (Eq.~\eqref{eq:avg}) these boxes also lower the score of every

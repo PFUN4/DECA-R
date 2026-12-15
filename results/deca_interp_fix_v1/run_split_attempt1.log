@@ -1,0 +1,22 @@
+JOB PUB_PCP p exit 0
+JOB MF_CP p exit 0
+JOB KF_PCP p exit 0
+JOB FP_CP p exit 0
+JOB PUB_CP p exit 0
+JOB KF_CP p exit 0
+JOB MF_CP g exit 0
+JOB PUB_PCP g exit 0
+JOB KF_PCP g exit 0
+JOB FP_CP g exit 0
+JOB PUB_CP g exit 0
+JOB KF_CP g exit 0
+PUB_PCP  I1c-I1 +0.169 (ped +0.03)  I1p-I1 +0.127 (ped +0.01)  I1g-I1 +0.037 (ped +0.03)
+KF_PCP   I1c-I1 +0.478 (ped +0.13)  I1p-I1 +0.366 (ped +0.00)  I1g-I1 +0.231 (ped -0.10)
+FP_CP    I1c-I1 +0.384 (ped +0.39)  I1p-I1 -0.087 (ped -0.18)  I1g-I1 +0.016 (ped +0.28)
+PUB_CP   I1c-I1 +0.148 (ped +0.21)  I1p-I1 -0.289 (ped -0.00)  I1g-I1 -0.288 (ped +0.18)
+MF_CP    I1c-I1 +0.132 (ped +0.41)  I1p-I1 -0.310 (ped -0.03)  I1g-I1 -0.246 (ped +0.36)
+KF_CP    I1c-I1 +0.063 (ped +0.14)  I1p-I1 -0.378 (ped -0.21)  I1g-I1 -0.390 (ped -0.00)
+Traceback (most recent call last):
+  File "run_split.py", line 47, in <module>
+    res[n][s] = d
+AssertionError: sanity: predictions-only fix moved 3DMOTFormer
