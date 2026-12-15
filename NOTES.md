@@ -1424,3 +1424,14 @@ control: I0r equals the official I0 exactly for all five submissions that have o
 - Deadlock: rerun_ST.sh waited on `pgrep -f chain_published`, which matched my watchers' own command lines; ST
   decomposition launched directly at ~17:15. Lesson: never pgrep -f on a word that watcher commands also contain.
 - Claims ledger: 129 numbers, 0 failed (bound claims now tested as bounds).
+
+## 45. Horizon H chosen on train (15 Dec 2026, evening)
+- deca_horizon_train_v1: rule fixed in the docstring before the run: argmax mean AMOTA (I1) over H in {1,2,3} on TRAIN32,
+  ties to smaller H. Sanity: predictions-off run equals deca_second_tracker_v1 TRAIN_KF exactly.
+- TRAIN32 mean AMOTA: H0 86.52, H1 86.16, H2 85.75, H3 85.20, H6 84.57. CHOSEN H = 1 (same as the val choice).
+- Ordering H1 > H2 > H3 > H6 replicates on train. But on train H0 (gaps empty) beats H1 by 0.37; on val H1 - H0 is
+  +0.51 [-0.08, +1.01] (n.s.). So the claim stays: H1 beats writing six frames (Holm-significant); no claim that it
+  beats leaving gaps empty. Train detections miss less (H1 AMOTA 86.2 train vs 74.3 val).
+- Paper: "chosen on val" removed from abstract, intro and limitations; the train result and its caveat are stated.
+- Ledger caught 3 errors in my first wording (0.36 -> 0.37; 86.5 and 73.8 were from mismatched arms); fixed.
+- StreamPETR plan + DGX checklist drafted (report/streampetr_plan.md); MonoDIS link verified live (200, 676 MB).

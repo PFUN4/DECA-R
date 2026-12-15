@@ -35,7 +35,7 @@ after adjustment for multiple tests), by up to 5.6 points for pedestrians, while
 an exact reach/quality decomposition of AMOTA with ground-truth oracles, show that most erroneous track joins connect
 two false tracks and are invisible to AMOTA, HOTA and IDF1 alike, and give a training-free fragment linker whose
 association gains hold for greedy trackers on two detectors. All results use paired scene-bootstrap intervals and
-nothing is tuned on validation data except one prediction horizon, which we mark. We recommend reporting AMOTA with evaluator interpolation disabled alongside the
+nothing is tuned on validation data. We recommend reporting AMOTA with evaluator interpolation disabled alongside the
 official score, and release code to do so.
 \end{abstract}
 
@@ -78,8 +78,7 @@ trailer are limited by false tracks (Sec.~\ref{sec:decomp}).
 AMOTA, HOTA and IDF1 all ignore; a training-free linker improves association for greedy trackers on two detectors
 but not for trackers that already bridge gaps (Sec.~\ref{sec:linker}).
 \end{enumerate}
-All intervals are paired scene bootstraps, and nothing is selected on validation data except the
-prediction horizon of Sec.~\ref{sec:ownpred}, which is marked as such.
+All intervals are paired scene bootstraps, and nothing is selected on validation data.
 
 
 \begin{figure}[t]
@@ -300,7 +299,10 @@ includes 0, and $+1.05$ [$+0.66$, $+1.89$] over writing all six frames (pedestri
 leaving gaps empty do not. Longer horizons lose the gain:
 $+0.48$ [$-0.30$, $+0.96$] for $H=2$ and $+0.08$ [$-0.72$, $+0.63$] for $H=3$, where pedestrians fall to $-1.24$. With
 $H=1$ the evaluator still fills the longer gaps and adds $+1.10$ [$+0.62$, $+1.73$], so a short horizon reduces, but does
-not remove, the dependence on the evaluator. $H$ was chosen on the same val split it is evaluated on.
+not remove, the dependence on the evaluator. Choosing $H$ on 32 train scenes, by a rule fixed before the run (highest
+AMOTA over $H\in\{1,2,3\}$), also gives $H=1$, and the ordering $H=1>2>3>6$ holds there; on train, however, leaving gaps
+empty scores 0.37 above $H=1$, consistent with the val interval including 0 (with $H=1$, AMOTA is 86.2 on train against 74.3 on val, so
+train detections miss less).
 
 The choice can reorder methods (Table~\ref{tab:ranking}). On PCP-MV detections, the tracker that writes its own gap
 boxes ranks third of four with interpolation on and first with it off. On CenterPoint detections, MCTrack ranks
@@ -419,8 +421,8 @@ nuScenes; Argoverse~2 and Waymo instead choose their score threshold on the eval
 two detectors, both with LiDAR (LiDAR-only CenterPoint and LiDAR--camera PCP-MV); camera-only and radar detections are
 not tested. Published trackers are run with their authors' code on CenterPoint detections and reach 70.6 (3DMOTFormer,
 71.2 reported), 72.96 (Poly-MOT, 73.1 reported), 72.67 (MCTrack, 74.0 reported) and 68.87 AMOTA (SimpleTrack at
-2\,Hz, 68.7 reported); the MCTrack gap is unexplained. The online horizon $H$ was chosen on the split it is evaluated
-on, and the interior-only arm needs hindsight. Intervals are per comparison; Holm-adjusted conclusions are stated
+2\,Hz, 68.7 reported); the MCTrack gap is unexplained. The interior-only arm needs hindsight, and the train scenes used to choose $H$ have far
+fewer missed detections than val. Intervals are per comparison; Holm-adjusted conclusions are stated
 where they differ.
 
 \section{Recommendations and Conclusion}

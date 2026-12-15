@@ -12,6 +12,7 @@ PS, HZ, G2 = L('deca_pred_score_v1/summary.json'), L('deca_pred_horizon_v1/summa
 IF, IG, ISP = L('deca_interp_fix_v1/summary.json'), L('deca_interp_fix_v1/summary_gain.json'), L('deca_interp_fix_v1/summary_split.json')
 D1, D2, BC = L('deca_allclass_decomposition_v1/summary.json'), L('deca_allclass_decomposition_v2/summary.json'), L('deca_box_counts_v1/summary.json')
 HI, JK, LI = L('deca_hota_idf1_v1/summary.json'), L('deca_hota_idf1_v1/join_kinds.json'), L('deca_linker_interaction_v1/summary.json')
+HT = L('deca_horizon_train_v1/summary.json')['train']
 GV, HO = L('deca_gapfill_v2/summary.json'), L('holm_v1/summary.json')
 C = ['bicycle', 'bus', 'car', 'motorcycle', 'pedestrian', 'trailer', 'truck']
 b = lambda S, k, c='mean': S['bootstrap'][k][c]
@@ -85,6 +86,8 @@ LEDGER = [  # (as written, value, source)
  ('-0.20', min(rule_int), 'rule interaction min'), ('+0.28', max(rule_int), 'rule interaction max'),
  ('1101', JK['HEUR']['total']['both_false'], ''), ('1608', sum(v for k, v in JK['HEUR']['total'].items() if k != 'same'), ''),
  ('156', JK['HEUR']['total']['diff_objects'], ''),
+ ('0.37', 100*(HT['TRAIN_H0']['mean']['amota'] - HT['TRAIN_H1']['mean']['amota']), 'train H0-H1'),
+ ('86.2', 100*HT['TRAIN_H1']['mean']['amota'], 'train H1 AMOTA'), ('74.3', 100*L('deca_pred_horizon_v1/summary.json')['point']['KF_H1_I1']['mean'], 'val H1 AMOTA'),
  ('72.96', pt(PM, 'PM_I1'), ''), ('72.67', pt(MC, 'MC_I1'), ''),
  ('+0.27', d(ST, 'ST_I1 - ST_I0'), 'ST gapfill'), ('-0.03', ci(ST, 'ST_I1 - ST_I0', 0), ''),
  ('425', sum(stp['pred']['filled'].values()), 'gap_count_v2 ST filled'), ('0.09', 100*share(stp), 'ST share'),

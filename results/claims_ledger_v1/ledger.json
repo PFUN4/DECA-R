@@ -1,5 +1,5 @@
 {
- "checked": 129,
+ "checked": 132,
  "failed": 0,
  "entries": [
   {
@@ -576,6 +576,21 @@
    "written": "156",
    "derived": 156,
    "source": ""
+  },
+  {
+   "written": "0.37",
+   "derived": 0.36613406989397523,
+   "source": "train H0-H1"
+  },
+  {
+   "written": "86.2",
+   "derived": 86.15620345143132,
+   "source": "train H1 AMOTA"
+  },
+  {
+   "written": "74.3",
+   "derived": 74.26909534866142,
+   "source": "val H1 AMOTA"
   },
   {
    "written": "72.96",

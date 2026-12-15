@@ -58,4 +58,5 @@ Status: OPEN = not yet done; DONE = verified, with how.
 - [x] Intro: "nothing is selected on validation data" corrected (the horizon H is selected on val; tau of the learned
   linker was chosen on train, verified in deca_gapfill_v2/run.py). "Our code is public" + GitHub URL removed (repo
   visibility unconfirmed; the user decides whether to name it).
+- [x] H chosen on train (deca_horizon_train_v1): H=1, as on val; limitation removed.
 - [ ] Page budget: 7 pages (page 7 about half full with IEEEtran). Needs a content decision at drafting.
