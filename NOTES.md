@@ -1396,3 +1396,16 @@ control: I0r equals the official I0 exactly for all five submissions that have o
   sentence now says the hindsight bound (+0.55) is about the size of the correction (+0.48) and makes no claim that the
   forecasts beat linear interpolation (the bound was not evaluated under corrected weights).
 - Not done: Poly-MOT, MCTrack and SimpleTrack under corrected weights; no bootstrap intervals for the corrected gains.
+
+## 43. Rigor pass (15 Dec 2026, afternoon)
+- Evaluator audit (report/evaluator_audit.md): only nuScenes fills prediction gaps; AV2 and Waymo choose the score
+  threshold on the evaluated set; KITTI/TrackEval does neither.
+- Reproduction: Poly-MOT 72.96 vs 73.1; MCTrack 72.67 vs 74.0 (gap unexplained, in Limitations); SimpleTrack 68.87 vs 68.7 (2 Hz).
+- Bibliography: all 27 entries verified; 11 corrected; PCP-MV pages removed (unverifiable).
+- Prior art: report/prior_art_search.md; nothing isolates interpolation.
+- Holm (results/holm_v1): gap-fill 6/8 survive; the hindsight bound, the learned-linker interaction and KF_PRED-KF on PCP-MV do not; paper wording updated.
+- Claims ledger (results/claims_ledger_v1): 117 numbers re-derived, 10 errors found and fixed (see checklist).
+  Largest: 3DMOTFormer writes a constant-velocity forecast (not its last box) at 0.1x score, and 48.5% of its output boxes
+  coincide with no detection (paper said 31%, origin unrecorded). Score-signature cross-check rejected (stored track score != last output score).
+- Linker HOTA/IDF1 depend on the threshold protocol: common (BASE, chosen on train) +0.69/+0.91; own-best -0.15/-0.35 (CIs include 0). Paper states both.
+- Limitations section added; "code is public" -> "will be released".

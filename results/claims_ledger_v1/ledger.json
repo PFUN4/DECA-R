@@ -1,0 +1,602 @@
+{
+ "checked": 117,
+ "failed": 0,
+ "entries": [
+  {
+   "written": "1.6",
+   "derived": 1.5579095602871185,
+   "source": "smallest significant gap-fill gain"
+  },
+  {
+   "written": "2.9",
+   "derived": 2.852031632537766,
+   "source": "largest significant gap-fill gain"
+  },
+  {
+   "written": "5.6",
+   "derived": 5.5872769767723485,
+   "source": "second_detector KF_PRED-KF ped"
+  },
+  {
+   "written": "70.6",
+   "derived": 70.64279934454773,
+   "source": "3dmotformer point MF_I1"
+  },
+  {
+   "written": "+1.56",
+   "derived": 1.5579095602871185,
+   "source": "gapfill min"
+  },
+  {
+   "written": "+2.85",
+   "derived": 2.852031632537766,
+   "source": "gapfill max"
+  },
+  {
+   "written": "-0.16",
+   "derived": -0.16346743829173338,
+   "source": "KF/CP ci lo"
+  },
+  {
+   "written": "+1.69",
+   "derived": 1.6874081543327921,
+   "source": "KF/CP ci hi"
+  },
+  {
+   "written": "0.11",
+   "derived": 0.1114,
+   "source": "holm_v1 two-sided p"
+  },
+  {
+   "written": "+0.21",
+   "derived": 0.2061484533895097,
+   "source": "MF gapfill"
+  },
+  {
+   "written": "-0.08",
+   "derived": -0.08164226916847789,
+   "source": "MF ci lo"
+  },
+  {
+   "written": "+0.67",
+   "derived": 0.671178819926279,
+   "source": "MF ci hi"
+  },
+  {
+   "written": "49",
+   "derived": 48.51401097675249,
+   "source": "box_counts 3DMOTFormer non-detection share"
+  },
+  {
+   "written": "518",
+   "derived": 518,
+   "source": "gap_count_v2 MF filled"
+  },
+  {
+   "written": "0.08",
+   "derived": 0.08196319251381744,
+   "source": "gap_count_v2 MF share"
+  },
+  {
+   "written": "6",
+   "derived": 6.319716333013223,
+   "source": "gap_count_v2 min share, other trackers"
+  },
+  {
+   "written": "29",
+   "derived": 28.61608771336283,
+   "source": "gap_count_v2 max share"
+  },
+  {
+   "written": "+1.17",
+   "derived": 1.1683878907468692,
+   "source": "FP bicycle"
+  },
+  {
+   "written": "+2.30",
+   "derived": 2.29819495254725,
+   "source": "FP bus"
+  },
+  {
+   "written": "+1.63",
+   "derived": 1.6335814260410197,
+   "source": "PM"
+  },
+  {
+   "written": "+1.06",
+   "derived": 1.0595843840661052,
+   "source": "PM lo"
+  },
+  {
+   "written": "+2.31",
+   "derived": 2.3051932780124074,
+   "source": "MC"
+  },
+  {
+   "written": "+1.39",
+   "derived": 1.3911115157510296,
+   "source": "MC lo"
+  },
+  {
+   "written": "+2.76",
+   "derived": 2.760830864178006,
+   "source": "MC hi"
+  },
+  {
+   "written": "+0.06",
+   "derived": 0.06345673388521275,
+   "source": "interp_fix min I1c-I1"
+  },
+  {
+   "written": "+0.48",
+   "derived": 0.4778326996551024,
+   "source": "interp_fix max"
+  },
+  {
+   "written": "+2.35",
+   "derived": 2.346274978173568,
+   "source": "gain corrected PUB_PCP"
+  },
+  {
+   "written": "+3.30",
+   "derived": 3.303437332276758,
+   "source": "gain corrected KF_PCP"
+  },
+  {
+   "written": "+1.85",
+   "derived": 1.846900465774425,
+   "source": "FP corrected"
+  },
+  {
+   "written": "+1.64",
+   "derived": 1.6390736809007933,
+   "source": "PUB_CP corrected"
+  },
+  {
+   "written": "+0.89",
+   "derived": 0.8866993623096562,
+   "source": "KF_CP corrected"
+  },
+  {
+   "written": "+0.26",
+   "derived": 0.2565961087969981,
+   "source": "MF corrected"
+  },
+  {
+   "written": "-2.05",
+   "derived": -2.0494207968745792,
+   "source": "split MF p bus"
+  },
+  {
+   "written": "-0.54",
+   "derived": -0.5351665547093432,
+   "source": "KF_PRED-KF PCP"
+  },
+  {
+   "written": "-1.62",
+   "derived": -1.619727231737936,
+   "source": ""
+  },
+  {
+   "written": "-0.01",
+   "derived": -0.0118431138070497,
+   "source": ""
+  },
+  {
+   "written": "-1.12",
+   "derived": -1.123372436723813,
+   "source": "KF_PRED-KF CP"
+  },
+  {
+   "written": "-2.07",
+   "derived": -2.0736178435014527,
+   "source": ""
+  },
+  {
+   "written": "-0.34",
+   "derived": -0.34017673780761615,
+   "source": ""
+  },
+  {
+   "written": "-2.97",
+   "derived": -2.965535465739011,
+   "source": "ped PCP"
+  },
+  {
+   "written": "-5.59",
+   "derived": -5.5872769767723485,
+   "source": "ped CP"
+  },
+  {
+   "written": "73.22",
+   "derived": 73.22032783602685,
+   "source": "point"
+  },
+  {
+   "written": "73.23",
+   "derived": 73.22975867090733,
+   "source": "point"
+  },
+  {
+   "written": "90056",
+   "derived": 90056,
+   "source": "box_counts terminal"
+  },
+  {
+   "written": "108545",
+   "derived": 108545,
+   "source": "own predicted"
+  },
+  {
+   "written": "+0.55",
+   "derived": 0.5510100223871328,
+   "source": "hindsight"
+  },
+  {
+   "written": "+0.05",
+   "derived": 0.052910673526103964,
+   "source": ""
+  },
+  {
+   "written": "+1.08",
+   "derived": 1.0775458121079138,
+   "source": ""
+  },
+  {
+   "written": "+0.41",
+   "derived": 0.4058962809340372,
+   "source": "ped"
+  },
+  {
+   "written": "+0.02",
+   "derived": 0.02101898616406502,
+   "source": ""
+  },
+  {
+   "written": "+0.77",
+   "derived": 0.7709630369552244,
+   "source": ""
+  },
+  {
+   "written": "0.48",
+   "derived": 0.4778326996551024,
+   "source": "KF_PCP correction"
+  },
+  {
+   "written": "+0.12",
+   "derived": 0.12330599726971814,
+   "source": "gamma 0.01"
+  },
+  {
+   "written": "-0.88",
+   "derived": -0.8799313259946747,
+   "source": ""
+  },
+  {
+   "written": "+0.80",
+   "derived": 0.7984280905225214,
+   "source": ""
+  },
+  {
+   "written": "-2.01",
+   "derived": -2.0071097501098256,
+   "source": ""
+  },
+  {
+   "written": "-3.55",
+   "derived": -3.5536492975054808,
+   "source": ""
+  },
+  {
+   "written": "-0.62",
+   "derived": -0.6159942330541613,
+   "source": ""
+  },
+  {
+   "written": "+0.51",
+   "derived": 0.513600957925231,
+   "source": "H1"
+  },
+  {
+   "written": "+1.01",
+   "derived": 1.006152262479162,
+   "source": ""
+  },
+  {
+   "written": "+0.54",
+   "derived": 0.5381668483035451,
+   "source": ""
+  },
+  {
+   "written": "+1.05",
+   "derived": 1.0487675126345741,
+   "source": ""
+  },
+  {
+   "written": "+0.66",
+   "derived": 0.6583401311082457,
+   "source": ""
+  },
+  {
+   "written": "+1.89",
+   "derived": 1.8909824146613152,
+   "source": ""
+  },
+  {
+   "written": "+3.50",
+   "derived": 3.503702314042556,
+   "source": ""
+  },
+  {
+   "written": "-0.30",
+   "derived": -0.29620760294561094,
+   "source": "H2 lo"
+  },
+  {
+   "written": "+0.96",
+   "derived": 0.9569908007559307,
+   "source": ""
+  },
+  {
+   "written": "+0.08",
+   "derived": 0.07586605981689809,
+   "source": "H3"
+  },
+  {
+   "written": "-0.72",
+   "derived": -0.71696127970132,
+   "source": ""
+  },
+  {
+   "written": "+0.63",
+   "derived": 0.631184020428358,
+   "source": ""
+  },
+  {
+   "written": "-1.24",
+   "derived": -1.2382652873744515,
+   "source": ""
+  },
+  {
+   "written": "+1.10",
+   "derived": 1.1021526715108143,
+   "source": "H1 I1-I0"
+  },
+  {
+   "written": "+0.62",
+   "derived": 0.6235483574408279,
+   "source": ""
+  },
+  {
+   "written": "+1.73",
+   "derived": 1.7313411643427326,
+   "source": ""
+  },
+  {
+   "written": "2.02",
+   "derived": 2.0234241701748914,
+   "source": "MC-MF on"
+  },
+  {
+   "written": "-0.08",
+   "derived": -0.07562065444800226,
+   "source": "MC-MF off"
+  },
+  {
+   "written": "+4.5",
+   "derived": 4.475187345950281,
+   "source": "reach min"
+  },
+  {
+   "written": "+7.0",
+   "derived": 7.011498334759467,
+   "source": "reach max"
+  },
+  {
+   "written": "67",
+   "derived": 67.41140387951639,
+   "source": "reach share min (bus excluded: reach > total)"
+  },
+  {
+   "written": "82",
+   "derived": 82.4021629920336,
+   "source": "reach share max"
+  },
+  {
+   "written": "+6.6",
+   "derived": 6.6386206018624545,
+   "source": "bicycle identity"
+  },
+  {
+   "written": "21",
+   "derived": 20.952380952380953,
+   "source": "truck real"
+  },
+  {
+   "written": "15",
+   "derived": 14.681440443213297,
+   "source": "trailer real"
+  },
+  {
+   "written": "+10.8",
+   "derived": 10.846170213746909,
+   "source": ""
+  },
+  {
+   "written": "+15.8",
+   "derived": 15.780657701033963,
+   "source": ""
+  },
+  {
+   "written": "25",
+   "derived": 25.48182483532569,
+   "source": "FP real max"
+  },
+  {
+   "written": "0.4",
+   "derived": 0.3841977783345862,
+   "source": "MF real min"
+  },
+  {
+   "written": "12",
+   "derived": 11.562454664152039,
+   "source": "MF real max"
+  },
+  {
+   "written": "56",
+   "derived": 56.338672768878716,
+   "source": "released real max"
+  },
+  {
+   "written": "+3.3",
+   "derived": 3.3484992118687718,
+   "source": "drop min"
+  },
+  {
+   "written": "+31.5",
+   "derived": 31.474103491648066,
+   "source": "drop max"
+  },
+  {
+   "written": "+2.5",
+   "derived": 2.510871142975035,
+   "source": ""
+  },
+  {
+   "written": "+5.8",
+   "derived": 5.847746931179387,
+   "source": ""
+  },
+  {
+   "written": "+2.9",
+   "derived": 2.914942546628485,
+   "source": ""
+  },
+  {
+   "written": "+11.2",
+   "derived": 11.197196905277373,
+   "source": ""
+  },
+  {
+   "written": "+6.0",
+   "derived": 6.044508557853057,
+   "source": ""
+  },
+  {
+   "written": "+5.5",
+   "derived": 5.494073913750642,
+   "source": ""
+  },
+  {
+   "written": "+1.27",
+   "derived": 1.2665407158529929,
+   "source": "common AssA"
+  },
+  {
+   "written": "+0.91",
+   "derived": 0.90981300006866,
+   "source": ""
+  },
+  {
+   "written": "+0.69",
+   "derived": 0.6863626512182086,
+   "source": ""
+  },
+  {
+   "written": "+1.73",
+   "derived": 1.7251314955758046,
+   "source": "own AssA"
+  },
+  {
+   "written": "-0.15",
+   "derived": -0.15292840857872303,
+   "source": ""
+  },
+  {
+   "written": "-0.35",
+   "derived": -0.351201406488999,
+   "source": ""
+  },
+  {
+   "written": "+0.43",
+   "derived": 0.4277012602062813,
+   "source": ""
+  },
+  {
+   "written": "+1.02",
+   "derived": 1.0210062750996942,
+   "source": ""
+  },
+  {
+   "written": "+0.15",
+   "derived": 0.15131040007201335,
+   "source": ""
+  },
+  {
+   "written": "+0.99",
+   "derived": 0.9899766851084291,
+   "source": "learned"
+  },
+  {
+   "written": "+0.87",
+   "derived": 0.868308777236082,
+   "source": ""
+  },
+  {
+   "written": "+1.22",
+   "derived": 1.2200558677508981,
+   "source": ""
+  },
+  {
+   "written": "0.046",
+   "derived": 0.0456,
+   "source": "two-sided p"
+  },
+  {
+   "written": "-0.20",
+   "derived": -0.20092620818813467,
+   "source": "rule interaction min"
+  },
+  {
+   "written": "+0.28",
+   "derived": 0.27639086013426795,
+   "source": "rule interaction max"
+  },
+  {
+   "written": "1101",
+   "derived": 1101,
+   "source": ""
+  },
+  {
+   "written": "1608",
+   "derived": 1608,
+   "source": ""
+  },
+  {
+   "written": "156",
+   "derived": 156,
+   "source": ""
+  },
+  {
+   "written": "72.96",
+   "derived": 72.95593152065383,
+   "source": ""
+  },
+  {
+   "written": "72.67",
+   "derived": 72.66622351472262,
+   "source": ""
+  }
+ ],
+ "external": {
+  "66.7": "SimpleTrack Table 10",
+  "68.7": "SimpleTrack Table 9 (2 Hz)",
+  "71.2": "3DMOTFormer paper",
+  "73.1": "Poly-MOT README val",
+  "74.0": "MCTrack README val",
+  "66.8": "CenterPoint val detections (released file)",
+  "0.637": "Dimitrievski 2022",
+  "0.623": "Dimitrievski 2022",
+  "0.562": "Dimitrievski 2022"
+ }
+}

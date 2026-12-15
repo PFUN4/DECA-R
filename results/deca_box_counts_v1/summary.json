@@ -1,0 +1,18 @@
+{
+ "kalman_pcpmv": {
+  "kf_boxes": 126926,
+  "kf_pred_boxes": 235471,
+  "own_predicted": 108545,
+  "terminal": 90056,
+  "interior": 18489,
+  "ids_in_kf_pred_not_in_kf": null
+ },
+ "3dmotformer_cp": {
+  "boxes": 896440,
+  "not_a_detection": 434899,
+  "share": 0.48514010976752486,
+  "method": "position: box centre more than 1 cm from every CenterPoint detection of its class in the sample",
+  "rejected_check": "score signature (0.1 x previous output score) finds 4.9%; invalid: the 0.1 factor applies to the track score stored in the tracker (eval/tracker.py, trainer.py score_factor), which differs from the last output score (e.g. 0.154 -> 0.015). Detection-backed boxes match a detection to 1e-5 m; 461,541 such boxes fit within 507,598 input detections.",
+  "mechanism": "inactive tracks: translation += velocity*0.5 per frame (constant velocity), score x0.1 (3DMOTFormer eval/tracker.py, trainer/trainer.py)"
+ }
+}

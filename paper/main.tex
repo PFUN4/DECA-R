@@ -198,7 +198,8 @@ TrackEval~\cite{luiten2020trackeval} that matches TrackEval's own code exactly o
 \label{eq:hota}
 \end{equation}
 as defined by Luiten et al.~\cite{luiten2021hota}, and the similarity $S=\max(0,1-d/4\,\mathrm m)$ of BEV centre
-distance $d$, so that $\alpha=0.5$ matches the devkit's 2\,m threshold.
+distance $d$, so that $\alpha=0.5$ matches the devkit's 2\,m threshold. These metrics need a score threshold: per class,
+we take the baseline's best-HOTA threshold on train scenes and apply it to every arm on val.
 
 \section{Evaluator Gap-Filling Across Trackers}\label{sec:gapfill}
 \begin{table}[t]
@@ -215,8 +216,8 @@ distance $d$, so that $\alpha=0.5$ matches the devkit's 2\,m threshold.
 Table~\ref{tab:gapfill} and Fig.~\ref{fig:gapfill} compare each tracker with and without the evaluator's
 interpolation. The gain is significant in six of eight pairs, from $+1.56$ to $+2.85$ AMOTA, all six
 surviving Holm adjustment over the eight pairs, not significant in a seventh ($+0.87$ [$-0.16$, $+1.69$], $p=0.11$), and near zero for 3DMOTFormer ($+0.21$ [$-0.08$, $+0.67$]). 3DMOTFormer keeps an unmatched
-track for a few frames and writes its last box, at a tenth of its score, into each missed frame (31\% of its output
-boxes), so almost no gaps are left for the evaluator to fill: counted inside the devkit, after its range and bike-rack
+track for a few frames and writes a constant-velocity forecast of it, at a tenth of the track's score, into each missed
+frame (49\% of its output boxes coincide with no detection), so almost no gaps are left for the evaluator to fill: counted inside the devkit, after its range and bike-rack
 filtering, it fills 518 boxes (0.08\% of the boxes it evaluates), against 6--29\% for the other trackers: the mechanism of Sec.~\ref{sec:ownpred}. It is not specific to one detector or one tracker design: Fast-Poly, which already
 outputs predicted boxes for short gaps, still gains $+1.69$, positive in all seven classes (bicycle $+1.17$ to bus
 $+2.30$), and Poly-MOT and MCTrack, on the same detections, gain $+1.63$ [$+1.06$, $+2.31$] and $+2.31$ [$+1.39$, $+2.76$],
@@ -274,7 +275,7 @@ PCP-MV detections and $-1.12$ [$-2.07$, $-0.34$] on CenterPoint, of which only t
 tracker fills its gaps itself, the evaluator has nothing left to interpolate and the two settings agree (73.22 vs.\
 73.23).
 
-The penalty comes from where the boxes are, and its size from their score. On PCP-MV detections, 90k of the 108k
+The penalty comes from where the boxes are, and its size from their score. On PCP-MV detections, 90,056 of the 108,545
 predicted boxes follow a track's final detection, so no real detection ever confirms them (Fig.~\ref{fig:qualterm}). Keeping only the
 predictions inside gaps that later close, which needs hindsight and is therefore an upper bound rather than an
 online policy, turns the loss into a gain over leaving gaps empty: $+0.55$ [$+0.05$, $+1.08$] ($\gamma=0.5$; not significant after
@@ -301,7 +302,7 @@ not remove, the dependence on the evaluator. $H$ was chosen on the same val spli
 
 The choice can reorder methods (Table~\ref{tab:ranking}). On PCP-MV detections, the tracker that writes its own gap
 boxes ranks third of four with interpolation on and first with it off. On CenterPoint detections, MCTrack ranks
-fourth of thirteen with interpolation on and eighth with it off: its lead over 3DMOTFormer is $2.03$ points with
+fourth of thirteen with interpolation on and eighth with it off: its lead over 3DMOTFormer is $2.02$ points with
 interpolation and $-0.08$ without. The change is the difference in their gains from gap-filling ($+2.31$ and $+0.21$),
 whose intervals do not overlap; the ranks themselves are point estimates.
 
@@ -324,11 +325,11 @@ We pair this with ground-truth oracles that each fix one kind of error: \emph{pe
 of the ground-truth object it covers, \emph{join fragments} merges tracks of the same object, and \emph{drop false
 boxes} deletes boxes that cover no object (Table~\ref{tab:decomp}).
 
-Two regimes appear. For car, pedestrian, bus, motorcycle and bicycle, the identity headroom is almost all reach
-($+4.5$ to $+7.5$): fragmented tracks fail to reach the highest recall levels. It is fragmentation rather than
+Two regimes appear. For car, pedestrian, bus, motorcycle and bicycle, the identity headroom is mostly reach
+($+4.5$ to $+7.0$, 67--82\% of it): fragmented tracks fail to reach the highest recall levels. It is fragmentation rather than
 identity switches; bicycle has one devkit ID switch, yet perfect identity is worth $+6.6$. Truck and trailer are
 instead limited by false tracks: only 21\% and 15\% of their tracks are real, and removing false boxes is worth
-$+10.9$ and $+15.8$, far more than any association fix. The decomposition thus tells a method designer which lever is
+$+10.8$ and $+15.8$, far more than any association fix. The decomposition thus tells a method designer which lever is
 open before any method is built.
 
 \begin{table}[t]
@@ -339,13 +340,13 @@ detections, val (AMOTA points, Eq.~\ref{eq:decomp}).}
 \input{tables/tab_decomp_trackers}
 \end{table}
 The same analysis on Fast-Poly~\cite{li2024fastpoly} and 3DMOTFormer~\cite{ding20233dmotformer} (Table~\ref{tab:decomp_trackers})
-gives a different answer. These trackers keep many low-score tracks: only 1--25\% of Fast-Poly's tracks and 0.4--12\% of
+gives a different answer. These trackers keep many low-score tracks: under 1 to 25\% of Fast-Poly's tracks and 0.4--12\% of
 3DMOTFormer's are real, against 12--56\% for the released tracker. Removing false boxes is then the largest lever in
-every class ($+3.4$ to $+31.5$), and the identity headroom is smaller for Fast-Poly ($+2.5$ to $+5.9$) and comparable
+every class ($+3.3$ to $+31.5$), and the identity headroom is smaller for Fast-Poly ($+2.5$ to $+5.8$) and comparable
 for 3DMOTFormer ($+2.9$ to $+11.2$), with a larger share in quality. Fast-Poly's car tracks already reach every
 level that perfect identity reaches. Table~\ref{tab:regime} separates tracker from detector by running the released
 tracker on CenterPoint detections as well. With the tracker fixed, changing the detector moves the larger lever from
-identity to false boxes in three classes (identity leads in five of seven on PCP-MV, two on CenterPoint; under 1 to 11\%
+identity to false boxes in three classes (identity leads in five of seven on PCP-MV, two on CenterPoint; under 1 to 12\%
 of its CenterPoint tracks are real). With the detector fixed, changing the tracker moves it in two (car and bus, where
 the released tracker's identity lead is small: $+6.0$ against $+5.5$ for car). Both matter, the detector more. The open
 lever thus depends on the system, so the decomposition should be run for each system rather than assumed.
@@ -388,7 +389,8 @@ to a track start of the same class at most six frames later if the constant-velo
 $1\,\mathrm{m}\cdot\sqrt{1+g}$ for a gap of $g$ frames, with one-to-one Hungarian assignment.
 
 On the released tracker with PCP-MV detections it adds $+1.10$ AMOTA, and significant association gains: AssA $+1.27$,
-IDF1 $+0.91$, HOTA $+0.69$ (Table~\ref{tab:linker}). With interpolation off, the AMOTA gain falls to $\approx +0.1$, but
+IDF1 $+0.91$, HOTA $+0.69$ (Table~\ref{tab:linker}). The AssA gain holds when each arm uses its own best
+threshold ($+1.73$ [$+1.17$, $+2.29$]), but HOTA and IDF1 then change by $-0.15$ and $-0.35$, both intervals including 0. With interpolation off, the AMOTA gain falls to $\approx +0.1$, but
 AssA and IDF1 gains of about $+0.5$ remain, so the association improvement is real while its AMOTA value comes mostly
 from the interpolated boxes in joined gaps. On CenterPoint detections, the same greedy tracker gains AssA at every
 score threshold (Fig.~\ref{fig:sweep}). Trackers that already bridge gaps change by a few tenths at most: Fast-Poly, the Kalman tracker, and

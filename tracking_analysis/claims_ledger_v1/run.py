@@ -1,0 +1,105 @@
+"""Curated claims ledger for paper/main.tex. Each entry: the number as written, the exact source (file and key), and the
+value re-derived from results/. The check fails if the re-derived value does not round to the written number, or if
+the written number is no longer in main.tex. Numbers from cited papers are listed under EXTERNAL with their source.
+Generated tables (paper/tables/*.tex) are not covered here: make_figures.py writes them from results/ directly."""
+import json, re, sys
+from pathlib import Path
+REPO = Path(__file__).resolve().parents[2]; RES = REPO/'results'; TEX = (REPO/'paper'/'main.tex').read_text()
+def L(p): return json.load(open(RES/p))
+A, Bd, FP = L('deca_second_tracker_v1/summary.json'), L('deca_second_detector_v1/summary.json'), L('deca_fastpoly_v1/summary.json')
+MF, PM, MC = L('deca_3dmotformer_v1/summary.json'), L('deca_published_trackers_v1/PM/summary.json'), L('deca_published_trackers_v1/MC/summary.json')
+PS, HZ, G2 = L('deca_pred_score_v1/summary.json'), L('deca_pred_horizon_v1/summary.json'), L('deca_gap_count_v2/summary.json')
+IF, IG, ISP = L('deca_interp_fix_v1/summary.json'), L('deca_interp_fix_v1/summary_gain.json'), L('deca_interp_fix_v1/summary_split.json')
+D1, D2, BC = L('deca_allclass_decomposition_v1/summary.json'), L('deca_allclass_decomposition_v2/summary.json'), L('deca_box_counts_v1/summary.json')
+HI, JK, LI = L('deca_hota_idf1_v1/summary.json'), L('deca_hota_idf1_v1/join_kinds.json'), L('deca_linker_interaction_v1/summary.json')
+GV, HO = L('deca_gapfill_v2/summary.json'), L('holm_v1/summary.json')
+C = ['bicycle', 'bus', 'car', 'motorcycle', 'pedestrian', 'trailer', 'truck']
+b = lambda S, k, c='mean': S['bootstrap'][k][c]
+d = lambda S, k, c='mean': b(S, k, c)['delta']
+ci = lambda S, k, i, c='mean': b(S, k, c)['ci95'][i]
+pt = lambda S, a: 100*S['point'][a]['mean'] if isinstance(S['point'][a], dict) and 'mean' in S['point'][a] else 100*sum(S['point'][a][c] for c in C)/7
+GAP = [d(A, 'BASE_I1 - BASE_I0'), d(A, 'KF_I1 - KF_I0'), d(FP, 'FP_I1 - FP_I0'), d(Bd, 'PUB_I1 - PUB_I0'), d(PM, 'PM_I1 - PM_I0'), d(MC, 'MC_I1 - MC_I0')]
+mfp = G2['3DMOTFormer / CenterPoint']['pred']; share = lambda o: sum(o['pred']['filled'].values())/sum(o['pred']['total_in_tracks'].values())
+others = [share(o) for k, o in G2.items() if 'own boxes' not in k and '3DMOTFormer' not in k]
+OID, DRP = D1['decomposition']['ORACLE_ID'], D1['decomposition']['DROP']
+R5 = ['car', 'pedestrian', 'bus', 'motorcycle', 'bicycle']
+rs = lambda S, c: S['structure'][c]['real_tracks']/S['structure'][c]['tracks']
+LEARN = LI['Released greedy / PCP-MV, learned linker (tau 0.2)']['mean']
+rule_int = [v['mean']['interaction'] for k, v in LI.items() if 'rule' in k]
+hc, ho = HI['bootstrap']['common|I1|HEUR - BASE'], HI['bootstrap']['own|I1|HEUR - BASE']
+holm = {r['name']: r for r in HO['gapfill (I1 - I0)']}
+LEDGER = [  # (as written, value, source)
+ ('1.6', min(GAP), 'smallest significant gap-fill gain'), ('2.9', max(GAP), 'largest significant gap-fill gain'),
+ ('5.6', -d(Bd, 'KF_PRED_I1 - KF_I1', 'pedestrian'), 'second_detector KF_PRED-KF ped'),
+ ('70.6', pt(MF, 'MF_I1'), '3dmotformer point MF_I1'),
+ ('+1.56', d(Bd, 'PUB_I1 - PUB_I0'), 'gapfill min'), ('+2.85', d(A, 'KF_I1 - KF_I0'), 'gapfill max'),
+ ('-0.16', ci(Bd, 'KF_I1 - KF_I0', 0), 'KF/CP ci lo'), ('+1.69', ci(Bd, 'KF_I1 - KF_I0', 1), 'KF/CP ci hi'),
+ ('0.11', holm['Kalman / CP']['p'], 'holm_v1 two-sided p'),
+ ('+0.21', d(MF, 'MF_I1 - MF_I0'), 'MF gapfill'), ('-0.08', ci(MF, 'MF_I1 - MF_I0', 0), 'MF ci lo'), ('+0.67', ci(MF, 'MF_I1 - MF_I0', 1), 'MF ci hi'),
+ ('49', 100*BC['3dmotformer_cp']['share'], 'box_counts 3DMOTFormer non-detection share'),
+ ('518', sum(mfp['filled'].values()), 'gap_count_v2 MF filled'), ('0.08', 100*share(G2['3DMOTFormer / CenterPoint']), 'gap_count_v2 MF share'),
+ ('6', 100*min(others), 'gap_count_v2 min share, other trackers'), ('29', 100*max(others), 'gap_count_v2 max share'),
+ ('+1.17', d(FP, 'FP_I1 - FP_I0', 'bicycle'), 'FP bicycle'), ('+2.30', d(FP, 'FP_I1 - FP_I0', 'bus'), 'FP bus'),
+ ('+1.63', d(PM, 'PM_I1 - PM_I0'), 'PM'), ('+1.06', ci(PM, 'PM_I1 - PM_I0', 0), 'PM lo'), ('+2.31', d(MC, 'MC_I1 - MC_I0'), 'MC'),
+ ('+1.39', ci(MC, 'MC_I1 - MC_I0', 0), 'MC lo'), ('+2.76', ci(MC, 'MC_I1 - MC_I0', 1), 'MC hi'),
+ ('+0.06', min(v['delta']['mean'] for v in IF.values()), 'interp_fix min I1c-I1'), ('+0.48', max(v['delta']['mean'] for v in IF.values()), 'interp_fix max'),
+ ('+2.35', IG['PUB_PCP']['corrected'], 'gain corrected PUB_PCP'), ('+3.30', IG['KF_PCP']['corrected'], 'gain corrected KF_PCP'),
+ ('+1.85', IG['FP_CP']['corrected'], 'FP corrected'), ('+1.64', IG['PUB_CP']['corrected'], 'PUB_CP corrected'),
+ ('+0.89', IG['KF_CP']['corrected'], 'KF_CP corrected'), ('+0.26', IG['MF_CP']['corrected'], 'MF corrected'),
+ ('-2.05', ISP['MF_CP']['p']['bus'], 'split MF p bus'),
+ ('-0.54', d(A, 'KF_PRED_I1 - KF_I1'), 'KF_PRED-KF PCP'), ('-1.62', ci(A, 'KF_PRED_I1 - KF_I1', 0), ''), ('-0.01', ci(A, 'KF_PRED_I1 - KF_I1', 1), ''),
+ ('-1.12', d(Bd, 'KF_PRED_I1 - KF_I1'), 'KF_PRED-KF CP'), ('-2.07', ci(Bd, 'KF_PRED_I1 - KF_I1', 0), ''), ('-0.34', ci(Bd, 'KF_PRED_I1 - KF_I1', 1), ''),
+ ('-2.97', d(A, 'KF_PRED_I1 - KF_I1', 'pedestrian'), 'ped PCP'), ('-5.59', d(Bd, 'KF_PRED_I1 - KF_I1', 'pedestrian'), 'ped CP'),
+ ('73.22', pt(A, 'KF_PRED_I1'), 'point'), ('73.23', pt(A, 'KF_PRED_I0'), 'point'),
+ ('90056', BC['kalman_pcpmv']['terminal'], 'box_counts terminal'), ('108545', BC['kalman_pcpmv']['own_predicted'], 'own predicted'),
+ ('+0.55', d(PS, 'KF_P05_INT_I1 - KF_I1'), 'hindsight'), ('+0.05', ci(PS, 'KF_P05_INT_I1 - KF_I1', 0), ''), ('+1.08', ci(PS, 'KF_P05_INT_I1 - KF_I1', 1), ''),
+ ('+0.41', d(PS, 'KF_P05_INT_I1 - KF_I1', 'pedestrian'), 'ped'), ('+0.02', ci(PS, 'KF_P05_INT_I1 - KF_I1', 0, 'pedestrian'), ''), ('+0.77', ci(PS, 'KF_P05_INT_I1 - KF_I1', 1, 'pedestrian'), ''),
+ ('0.48', IF['KF_PCP']['delta']['mean'], 'KF_PCP correction'),
+ ('+0.12', d(PS, 'KF_P01_I1 - KF_I1'), 'gamma 0.01'), ('-0.88', ci(PS, 'KF_P01_I1 - KF_I1', 0), ''), ('+0.80', ci(PS, 'KF_P01_I1 - KF_I1', 1), ''),
+ ('-2.01', d(PS, 'KF_P01_I1 - KF_I1', 'pedestrian'), ''), ('-3.55', ci(PS, 'KF_P01_I1 - KF_I1', 0, 'pedestrian'), ''), ('-0.62', ci(PS, 'KF_P01_I1 - KF_I1', 1, 'pedestrian'), ''),
+ ('+0.51', d(HZ, 'KF_H1_I1 - KF_I1'), 'H1'), ('+1.01', ci(HZ, 'KF_H1_I1 - KF_I1', 1), ''), ('+0.54', d(HZ, 'KF_H1_I1 - KF_I1', 'pedestrian'), ''),
+ ('+1.05', d(HZ, 'KF_H1_I1 - KF_PRED_I1'), ''), ('+0.66', ci(HZ, 'KF_H1_I1 - KF_PRED_I1', 0), ''), ('+1.89', ci(HZ, 'KF_H1_I1 - KF_PRED_I1', 1), ''),
+ ('+3.50', d(HZ, 'KF_H1_I1 - KF_PRED_I1', 'pedestrian'), ''),
+ ('-0.30', ci(HZ, 'KF_H2_I1 - KF_I1', 0), 'H2 lo'), ('+0.96', ci(HZ, 'KF_H2_I1 - KF_I1', 1), ''), ('+0.08', d(HZ, 'KF_H3_I1 - KF_I1'), 'H3'),
+ ('-0.72', ci(HZ, 'KF_H3_I1 - KF_I1', 0), ''), ('+0.63', ci(HZ, 'KF_H3_I1 - KF_I1', 1), ''), ('-1.24', d(HZ, 'KF_H3_I1 - KF_I1', 'pedestrian'), ''),
+ ('+1.10', d(HZ, 'KF_H1_I1 - KF_H1_I0'), 'H1 I1-I0'), ('+0.62', ci(HZ, 'KF_H1_I1 - KF_H1_I0', 0), ''), ('+1.73', ci(HZ, 'KF_H1_I1 - KF_H1_I0', 1), ''),
+ ('2.02', pt(MC, 'MC_I1') - pt(MF, 'MF_I1'), 'MC-MF on'), ('-0.08', pt(MC, 'MC_I0') - pt(MF, 'MF_I0'), 'MC-MF off'),
+ ('+4.5', min(OID[c]['reach'] for c in R5), 'reach min'), ('+7.0', max(OID[c]['reach'] for c in R5), 'reach max'),
+ ('67', 100*min(OID[c]['reach']/OID[c]['delta'] for c in ['car', 'pedestrian', 'motorcycle', 'bicycle']), 'reach share min (bus excluded: reach > total)'),
+ ('82', 100*max(OID[c]['reach']/OID[c]['delta'] for c in ['car', 'pedestrian', 'motorcycle', 'bicycle']), 'reach share max'),
+ ('+6.6', OID['bicycle']['delta'], 'bicycle identity'), ('21', 100*rs(D1, 'truck'), 'truck real'), ('15', 100*rs(D1, 'trailer'), 'trailer real'),
+ ('+10.8', DRP['truck']['delta'], ''), ('+15.8', DRP['trailer']['delta'], ''),
+ ('25', 100*max(rs(D2['FP'], c) for c in C), 'FP real max'), ('0.4', 100*min(rs(D2['MF'], c) for c in C), 'MF real min'),
+ ('12', 100*max(rs(D2['MF'], c) for c in C), 'MF real max'), ('56', 100*max(rs(D1, c) for c in C), 'released real max'),
+ ('+3.3', min(D2[t]['decomposition']['DROP'][c]['delta'] for t in ('FP', 'MF') for c in C), 'drop min'),
+ ('+31.5', max(D2[t]['decomposition']['DROP'][c]['delta'] for t in ('FP', 'MF') for c in C), 'drop max'),
+ ('+2.5', min(D2['FP']['decomposition']['ORACLE_ID'][c]['delta'] for c in C), ''), ('+5.8', max(D2['FP']['decomposition']['ORACLE_ID'][c]['delta'] for c in C), ''),
+ ('+2.9', min(D2['MF']['decomposition']['ORACLE_ID'][c]['delta'] for c in C), ''), ('+11.2', max(D2['MF']['decomposition']['ORACLE_ID'][c]['delta'] for c in C), ''),
+ ('+6.0', D2['PUB']['decomposition']['ORACLE_ID']['car']['delta'], ''), ('+5.5', D2['PUB']['decomposition']['DROP']['car']['delta'], ''),
+ ('+1.27', hc['AssA']['delta'], 'common AssA'), ('+0.91', hc['IDF1']['delta'], ''), ('+0.69', hc['HOTA']['delta'], ''),
+ ('+1.73', ho['AssA']['delta'], 'own AssA'), ('-0.15', ho['HOTA']['delta'], ''), ('-0.35', ho['IDF1']['delta'], ''),
+ ('+0.43', d(MF, 'MF_RULE_I1 - MF_I1'), ''), ('+1.02', ci(MF, 'MF_RULE_I1 - MF_I1', 1), ''), ('+0.15', d(MF, 'MF_RULE_I0 - MF_I0'), ''),
+ ('+0.99', LEARN['link_I1'], 'learned'), ('+0.87', LEARN['interaction'], ''), ('+1.22', LEARN['ci95'][1], ''),
+ ('0.046', HO['linker x interpolation interaction'][-1]['p'], 'two-sided p'),
+ ('-0.20', min(rule_int), 'rule interaction min'), ('+0.28', max(rule_int), 'rule interaction max'),
+ ('1101', JK['HEUR']['total']['both_false'], ''), ('1608', sum(v for k, v in JK['HEUR']['total'].items() if k != 'same'), ''),
+ ('156', JK['HEUR']['total']['diff_objects'], ''),
+ ('72.96', pt(PM, 'PM_I1'), ''), ('72.67', pt(MC, 'MC_I1'), ''),
+]
+EXTERNAL = {'66.7': 'SimpleTrack Table 10', '68.7': 'SimpleTrack Table 9 (2 Hz)', '71.2': '3DMOTFormer paper', '73.1': 'Poly-MOT README val',
+            '74.0': 'MCTrack README val', '66.8': 'CenterPoint val detections (released file)', '0.637': 'Dimitrievski 2022',
+            '0.623': 'Dimitrievski 2022', '0.562': 'Dimitrievski 2022'}
+flat = TEX.replace('{,}', '').replace('$', '')
+flat = re.sub(r'(?<=\d),(?=\d{3})', '', flat)
+bad = 0
+for w, v, src in LEDGER:
+    dec = len(w.split('.')[1]) if '.' in w else 0; ok_val = abs(round(v, dec) - float(w)) < 1e-9 or abs(v - float(w)) <= 0.5*10**-dec + 1e-9
+    ok_txt = re.search(r'(?<![\d.])' + re.escape(w) + r'(?![\d])', flat) is not None
+    if not (ok_val and ok_txt): bad += 1; print('FAIL %-7s derived %.4f  in_text=%s  (%s)' % (w, v, ok_txt, src))
+for w, s in EXTERNAL.items():
+    if w not in flat: print('EXTERNAL not in text:', w, s)
+(RES/'claims_ledger_v1').mkdir(exist_ok=True)
+json.dump(dict(checked=len(LEDGER), failed=bad, entries=[dict(written=w, derived=v, source=s) for w, v, s in LEDGER], external=EXTERNAL),
+          open(RES/'claims_ledger_v1'/'ledger.json', 'w'), indent=1)
+print('ledger: %d numbers re-derived, %d failed; %d external, sourced' % (len(LEDGER), bad, len(EXTERNAL)))
+sys.exit(1 if bad else 0)

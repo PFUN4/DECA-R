@@ -4,7 +4,7 @@ Every numeric claim in `paper/main.tex` must trace to a file in `results/` produ
 Status: OPEN = not yet done; DONE = verified, with how.
 
 ## Open
-- Claims ledger: list every number in main.tex with its source file and key; re-derive each from the summaries by script.
+- [x] Claims ledger: tracking_analysis/claims_ledger_v1 re-derives 117 text numbers from results/ (0 failures) + 9 external with sources. Found and fixed 10 errors: reach range +7.5->+7.0 and "almost all"->"mostly (67-82%)"; truck +10.9->+10.8; FP real "1-25%"->"under 1 to 25%"; drop +3.4->+3.3; FP identity +5.9->+5.8; released/CP real "under 1 to 11%"->"12%"; 108k->108,545 (exact); MC-MF lead 2.03->2.02; 3DMOTFormer "31% own boxes, writes its last box"->"49% coincide with no detection, constant-velocity forecast" (deca_box_counts_v1). Also: HOTA/IDF1 threshold protocol now stated, with the own-threshold sensitivity.
 - [x] Devkit interpolation weights: DONE 15 Dec. Corrected gain I1c-I0c >= official in all 6 pairs; harness controls (I1n, I0r) exact. Split arms reported as a decomposition only.
   Sec. V forecast sentence revisited (no claim that forecasts beat linear interpolation). The "MF p == 0" sanity premise was false (section 37).
 - Multiple comparisons: state the number of tests per table; report which conclusions survive Holm correction, or
