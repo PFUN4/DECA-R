@@ -1,0 +1,21 @@
+{
+ "NDS": 57.13,
+ "mAP": 48.18,
+ "published": {
+  "NDS": 57.1,
+  "mAP": 48.2
+ },
+ "reproduced": true,
+ "per_class_AP": {
+  "car": 66.04,
+  "truck": 44.58,
+  "bus": 47.41,
+  "trailer": 26.16,
+  "construction_vehicle": 17.14,
+  "pedestrian": 54.34,
+  "motorcycle": 50.24,
+  "bicycle": 48.69,
+  "traffic_cone": 65.31,
+  "barrier": 61.91
+ }
+}
