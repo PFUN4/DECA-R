@@ -1365,3 +1365,14 @@ frames after a miss; the track is still kept for 6 frames. H in {1,2,3} was fixe
   venue (IROS 2023, per our run.py comment) is not verified, so the bib keeps the authors' arXiv form.
 - Not yet done: comparing our val AMOTA for Poly-MOT and MCTrack with their published val numbers (needs the papers, not memory).
 - SimpleTrack attempt 2 started at 03:50 UTC (it waited for the MC decomposition pattern match; no deadlock).
+
+## 40. Interpolation-weight split, attempt 1 (15 Dec 2026, ~04:30 UTC)
+Differences from official I1 (mean of 7 classes): combined correction c, predictions only p, GT only g.
+  PUB_PCP c +0.169  p +0.127  g +0.037 | KF_PCP c +0.478  p +0.366  g +0.231 | FP_CP c +0.384  p -0.087  g +0.016
+  PUB_CP  c +0.148  p -0.289  g -0.288 | MF_CP  c +0.132  p -0.310  g -0.246 | KF_CP c +0.063  p -0.378  g -0.390
+- The arms are not additive: p and g each make GT and predictions disagree about filled positions. Only c is an evaluator.
+- All corrections are at most 0.48, against official gap-fill gains of 1.6 to 2.9.
+- The attempt stopped at the old sanity assert, as expected (section 37), with summary_split.json saved. run_split2 (harness
+  control arm n) is running.
+- Queued next: run_gain.py, the gap-fill gain under the corrected evaluator, I1c - I0c (I0c: predictions not interpolated,
+  GT corrected), with a harness control I0r == official I0. This is the number the paper's todo needs.
