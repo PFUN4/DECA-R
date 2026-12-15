@@ -27,12 +27,18 @@ mkdir -p $TP
 pip install numba==0.57.1
 # numpy 1.24 removed np.int (used by networkx 2.2, mmdet3d rc6, StreamPETR); 1.23.5 keeps it and satisfies nuscenes-devkit/numba/scipy
 pip install numpy==1.23.5
+# StreamPETR imports IPython (debug helper) in its sampler module; 8.12 is the last line supporting python 3.8
+pip install "ipython<8.13"
+# fvcore: imported by the EVA-ViT backbone module, which the plugin loads unconditionally (only missing module in a static scan of projects/)
+pip install fvcore
 
 # 4. flash-attn 0.2.2 (documented as optional; the chosen config uses it)
 pip install flash-attn==0.2.2 || echo "FLASH-ATTN FAILED: tell Claude (the docs allow running without it)"
 
 # 5. StreamPETR source (commit recorded) and the released checkpoint, each in its own folder
 [ -d $TP/StreamPETR ] || git clone https://github.com/exiawsh/StreamPETR.git $TP/StreamPETR
+# workspace links (StreamPETR configs inherit ../../../mmdetection3d/configs/_base_/...)
+W=$F/deca_streampetr_v1; for d in projects tools; do [ -e $W/$d ] || ln -s $TP/StreamPETR/$d $W/$d; done; [ -e $W/mmdetection3d ] || ln -s $TP/mmdetection3d $W/mmdetection3d
 (cd $TP/StreamPETR && git rev-parse HEAD | tee $F/deca_streampetr_v1/streampetr_commit.txt)
 mkdir -p $DL
 [ -f $DL/stream_petr_vov_flash_800_bs2_seq_24e.pth ] || wget -q -P $DL https://github.com/exiawsh/storage/releases/download/v1.0/stream_petr_vov_flash_800_bs2_seq_24e.pth

@@ -1,0 +1,15 @@
+{
+ "source": "/home/local/data/friday/downloads/streampetr/stream_petr_vov_flash_800_bs2_seq_24e.pth",
+ "globals": [
+  "collections.OrderedDict",
+  "torch.FloatStorage",
+  "torch.LongStorage",
+  "torch._utils._rebuild_tensor_v2"
+ ],
+ "outside_allowlist": [],
+ "tensors": 899,
+ "params": 84348056,
+ "classes": null,
+ "clean": "/home/local/data/friday/deca_streampetr_v1/stream_petr_vov_clean.pth",
+ "clean_sha256": "0c16b959235b5752a8a4cf356b7f92e73ef67eca0eb95c6ec2a27328b3800201"
+}
