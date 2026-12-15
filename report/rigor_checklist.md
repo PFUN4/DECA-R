@@ -6,8 +6,7 @@ Status: OPEN = not yet done; DONE = verified, with how.
 ## Open
 - Claims ledger: list every number in main.tex with its source file and key; re-derive each from the summaries by script.
 - [x] Devkit interpolation weights: DONE 15 Dec. Corrected gain I1c-I0c >= official in all 6 pairs; harness controls (I1n, I0r) exact. Split arms reported as a decomposition only.
-  intervals; 3DMOTFormer predictions-only must be exactly 0 (sanity, asserted). Then revisit every sentence that
-  compares against "the evaluator's interpolation" (Sec. V).
+  Sec. V forecast sentence revisited (no claim that forecasts beat linear interpolation). The "MF p == 0" sanity premise was false (section 37).
 - Multiple comparisons: state the number of tests per table; report which conclusions survive Holm correction, or
   state plainly that intervals are per-comparison. The linker interaction (+0.87 [+0.01, +1.22]) is one of six tests
   and must stay labelled borderline.
