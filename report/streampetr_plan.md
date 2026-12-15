@@ -40,7 +40,7 @@ LiDAR detections; this is stated, not tuned.
 ```
 Experiment and purpose: Run the published StreamPETR camera-only 3D detector (released checkpoint, no training) on the
   nuScenes val set (6,019 frames) to produce detections for a tracking-evaluation study (PCP-MV analysis paper).
-Approval status (who approved, when): NOT YET APPROVED - to be requested from the supervisor.
+Approval status (who approved, when): approved; user confirmed 15 Dec 2026 (40 GB template, imv-40gb-gpu-training).
 Maintainer agreement for more than one GPU (if needed): not needed (one GPU or less).
 Why it needs an A100 rather than Condor or Colab: It probably does NOT. Inference only, batch 1. Condor or Colab
   should be tried first; the DGX is the fallback only if StreamPETR's CUDA 11.1 / torch 1.9 stack cannot run there.

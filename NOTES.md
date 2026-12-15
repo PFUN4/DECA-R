@@ -1435,3 +1435,14 @@ control: I0r equals the official I0 exactly for all five submissions that have o
 - Paper: "chosen on val" removed from abstract, intro and limitations; the train result and its caveat are stated.
 - Ledger caught 3 errors in my first wording (0.36 -> 0.37; 86.5 and 73.8 were from mismatched arms); fixed.
 - StreamPETR plan + DGX checklist drafted (report/streampetr_plan.md); MonoDIS link verified live (200, 676 MB).
+
+## 46. Decomposition complete for six trackers; StreamPETR setup (15 Dec 2026, night)
+- SimpleTrack decomposition done 20:41; ST and PM merged into results/deca_allclass_decomposition_v2 (now PUB, FP, MF, PM, MC, ST).
+- Truck/trailer: DROP > ORACLE_ID on all six (DROP +16.5..+24.0, ID +1.5..+7.0). Bus is mixed (ID > DROP for PUB and ST),
+  so the conclusion now says "trucks and trailers", not "large vehicles".
+- StreamPETR env built (setup_env.sh); fixes needed: numba 0.57.1 (mmdet3d pins 0.53, incompatible with nuscenes-devkit's
+  numpy >= 1.22) and numpy 1.23.5 (1.24 removed np.int, used by networkx 2.2/mmdet3d/StreamPETR). PCP-MV/mmdet3d/ shadows the
+  install when run from PCP-MV: StreamPETR runs only from deca_streampetr_v1/.
+- Checkpoint check: pickle references only OrderedDict/FloatStorage/LongStorage/_rebuild_tensor_v2; weights_only load OK
+  (899 tensors, 84.3M params); clean copy sha256 0c16b959...; StreamPETR commit 95f6470.
+- MonoDIS camera run restructured into three lanes; guard2.sh covers it (old guard would have exited at ~21:00).
