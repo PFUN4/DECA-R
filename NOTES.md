@@ -1446,3 +1446,10 @@ control: I0r equals the official I0 exactly for all five submissions that have o
 - Checkpoint check: pickle references only OrderedDict/FloatStorage/LongStorage/_rebuild_tensor_v2; weights_only load OK
   (899 tensors, 84.3M params); clean copy sha256 0c16b959...; StreamPETR commit 95f6470.
 - MonoDIS camera run restructured into three lanes; guard2.sh covers it (old guard would have exited at ~21:00).
+
+## 47. Evaluator gap filling is time-reversed for gaps >= 2 frames; where filled boxes land (16 Dec 2026)
+- nuScenes devkit 1.1.11 `loaders.interpolate_tracks`: `right_ratio = (t_right - t)/(t_right - t_left)` is used as the weight on the RIGHT box, so for a gap of g >= 2 key frames the k-th filled box sits where the object was at step g+1-k. Verified with a constant-speed toy track (gap 2: true 1,2 -> devkit 2,1; gap 3: 1,2,3 -> 3,2,1; gap 1 exact). Same code on devkit master (fetched 16 Dec 2026). Reported upstream: issue #1141 (Mar 2025, open), fix PR #1192 (Feb 2026, open). We cite it; we do not claim to have found it. Applies to GT too: 8,022 GT boxes filled on val (gap 1: 2,520; 2: 1,530; 3+: 3,972).
+- `deca_filled_fate_v1`: replays the devkit loop (evaluation unchanged; filled counts equal deca_gap_count_v2 for all 11 LiDAR submissions, exactly). Share of filled predicted boxes within 2 m of a same-class GT box (official placement / time-correct), by gap length:
+  - PCP-MV: released greedy g1 0.49/0.49, g2 0.43/0.45; Kalman g3+ 0.33/0.34.
+  - CenterPoint: all trackers 0.03-0.23; e.g. Poly-MOT g1 0.14, g2 0.11, g3+ 0.06/0.06; MCTrack g1 0.23, g3+ 0.07/0.07.
+- Reading (bounded): at the 2 m level the reversal rarely changes whether a filled box lands near an object (official and time-correct shares differ by <= 0.02 except small-n cells: 3DMOTFormer g3+ n=366, released greedy/CenterPoint g3+ n=1,495). Most filled boxes on CenterPoint tracks land near no GT box. The diagnostic has no score thresholds and no one-to-one assignment, so it does not decompose AMOTA; the GT-side reversal is untested. Next: full re-evaluation with time-correct interpolation (pred and GT) for every pair.
