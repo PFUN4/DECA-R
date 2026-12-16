@@ -42,10 +42,12 @@ Experiment and purpose: Run the published StreamPETR camera-only 3D detector (re
   nuScenes val set (6,019 frames) to produce detections for a tracking-evaluation study (PCP-MV analysis paper).
 Approval status (who approved, when): approved; user confirmed 15 Dec 2026 (40 GB template, imv-40gb-gpu-training).
 Maintainer agreement for more than one GPU (if needed): not needed (one GPU or less).
-Why it needs an A100 rather than Condor or Colab: It probably does NOT. Inference only, batch 1. Condor or Colab
+Why it needs an A100 rather than Condor or Colab: It does NOT need an A100 (peak 1.7 GB). Reason to run on the DGX anyway:
+  the inputs (53 GB of nuScenes camera images) and the custom-built CUDA 11.1 environment live on the shared drive;
+  moving them to Colab/Condor costs more than this ~30-minute job. Use the smallest template. Originally: It probably does NOT. Inference only, batch 1. Condor or Colab
   should be tried first; the DGX is the fallback only if StreamPETR's CUDA 11.1 / torch 1.9 stack cannot run there.
-Measured peak VRAM (value, and how it was measured): TO BE MEASURED - 50-frame run, torch.cuda.max_memory_allocated()
-  in a finally block, written to the log.
+Measured peak VRAM (value, and how it was measured): 1.67 GB allocated (1.84 GB reserved), A100-SXM4-80GB, 2 scenes /
+  80 frames, torch.cuda.max_memory_allocated() in a finally block (logs/memory.jsonl, job friday-streampetr-measure, 15 Dec 2026).
 Workload type (training workload, or why a workspace): training workload (unattended inference job).
 GPU request (preset or portion, number of GPUs, and why): smallest template fitting the measurement plus margin;
   expected train-10g or train-20g.
@@ -54,8 +56,9 @@ Expected runtime per run, and number of runs: measurement run under 10 minutes; 
   1 hour (authors report 12.5 FPS on an RTX 3090 for this model); one run, rerun only on failure.
 Exit behaviour (what ends the job, which servers or child processes stop with it): the script ends after the last
   scene; no servers; set -eo pipefail; no keep-alive.
-Checkpointing or resume (interval, location, resume tested yes or no): results written per scene to the user's
-  folder on the shared drive; finished scenes skipped on restart; resume tested on the 50-frame run (yes/no: TBD).
+Checkpointing or resume (interval, location, resume tested yes or no): results written per 10-scene chunk to
+  deca_streampetr_v1/out/; finished chunks skipped on restart; resume tested: YES (second run logged 'SKIP m0 (done)',
+  recomputed m1 with the same 8,622 boxes).
 Image and special flags (for example --large-shm): image with the streampetr env (CUDA 11.1); --large-shm for the
   data loader.
 Deadline, if any: before the RA-L/IROS submission draft is final.

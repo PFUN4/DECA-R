@@ -1,5 +1,5 @@
 {
- "checked": 132,
+ "checked": 136,
  "failed": 0,
  "entries": [
   {
@@ -656,6 +656,26 @@
    "written": "68.87",
    "derived": 68.86936877634989,
    "source": "ST reproduction"
+  },
+  {
+   "written": "39",
+   "derived": 39.203899268887085,
+   "source": "filled near GT, PCP-MV min"
+  },
+  {
+   "written": "46",
+   "derived": 46.440677966101696,
+   "source": "PCP-MV max"
+  },
+  {
+   "written": "7",
+   "derived": 7.451614970520379,
+   "source": "filled near GT, CenterPoint min"
+  },
+  {
+   "written": "14",
+   "derived": 13.660935209846969,
+   "source": "CenterPoint max"
   },
   {
    "written": "0.1",

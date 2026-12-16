@@ -14,6 +14,10 @@ D1, D2, BC = L('deca_allclass_decomposition_v1/summary.json'), L('deca_allclass_
 HI, JK, LI = L('deca_hota_idf1_v1/summary.json'), L('deca_hota_idf1_v1/join_kinds.json'), L('deca_linker_interaction_v1/summary.json')
 HT = L('deca_horizon_train_v1/summary.json')['train']
 GV, HO = L('deca_gapfill_v2/summary.json'), L('holm_v1/summary.json')
+FF = L('deca_filled_fate_v1/summary.json')
+def ff(k, t='near_off'): o = FF[k]['pred']; return sum(v.get(t, 0) for v in o.values())/sum(v.get('n', 0) for v in o.values())
+GAIN6_PCP = ['Released greedy / PCP-MV', 'Kalman / PCP-MV']
+GAIN6_CP = ['Released greedy / CenterPoint', 'Fast-Poly / CenterPoint', 'Poly-MOT / CenterPoint', 'MCTrack / CenterPoint']
 C = ['bicycle', 'bus', 'car', 'motorcycle', 'pedestrian', 'trailer', 'truck']
 b = lambda S, k, c='mean': S['bootstrap'][k][c]
 d = lambda S, k, c='mean': b(S, k, c)['delta']
@@ -94,6 +98,8 @@ LEDGER = [  # (as written, value, source)
  ('+1.42', d(ST, 'ST_RULE_I1 - ST_I1'), 'ST linker'), ('+0.65', ci(ST, 'ST_RULE_I1 - ST_I1', 0), ''), ('+2.01', ci(ST, 'ST_RULE_I1 - ST_I1', 1), ''),
  ('+0.73', d(ST, 'ST_RULE_I0 - ST_I0'), 'ST linker I0'), ('+0.32', ci(ST, 'ST_RULE_I0 - ST_I0', 0), ''), ('+1.26', ci(ST, 'ST_RULE_I0 - ST_I0', 1), ''),
  ('68.87', pt(ST, 'ST_I1'), 'ST reproduction'),
+ ('39', 100*min(ff(k) for k in GAIN6_PCP), 'filled near GT, PCP-MV min'), ('46', 100*max(ff(k) for k in GAIN6_PCP), 'PCP-MV max'),
+ ('7', 100*min(ff(k) for k in GAIN6_CP), 'filled near GT, CenterPoint min'), ('14', 100*max(ff(k) for k in GAIN6_CP), 'CenterPoint max'),
  ('0.1', (lambda m: 0.1 if m < 0.1 else m)(max(abs(d(PM, 'PM_RULE_I1 - PM_I1')), abs(d(MC, 'MC_RULE_I1 - MC_I1')))), 'PM/MC linker: bound test, passes iff max |delta| < 0.1'),
 ]
 EXTERNAL = {'66.7': 'SimpleTrack Table 10', '68.7': 'SimpleTrack Table 9 (2 Hz)', '71.2': '3DMOTFormer paper', '73.1': 'Poly-MOT README val',
