@@ -19,11 +19,17 @@ mkdir -p "$T/report" && sed '/lmodern/d' "$REPO/report/progress.tex" > "$T/repor
 (cd "$T/report" && pdflatex -interaction=nonstopmode progress >/dev/null && pdflatex -interaction=nonstopmode progress | grep -E "^!|Output written") \
   || { echo "progress.tex does not compile; see $T/report/progress.log"; exit 1; }
 cp "$T/report/progress.pdf" "$REPO/report/progress_preview.pdf"
+# project explainer: compiled in the Overleaf layout (explainer next to paper/)
+mkdir -p "$T/ex" && cp "$REPO/report/project_explainer.tex" "$T/ex/" && cp -r "$REPO/paper" "$T/ex/paper"
+(cd "$T/ex" && pdflatex -interaction=nonstopmode project_explainer >/dev/null && bibtex project_explainer >/dev/null \
+  && pdflatex -interaction=nonstopmode project_explainer >/dev/null && pdflatex -interaction=nonstopmode project_explainer | grep -E "^!|Output written") \
+  || { echo "project_explainer.tex does not compile; see $T/ex/project_explainer.log"; exit 1; }
+cp "$T/ex/project_explainer.pdf" "$REPO/report/project_explainer_preview.pdf"
 rm -rf "$T"
 cd "$OL"; git pull -q --rebase 2>&1 | sed 's/olp_[A-Za-z0-9_]*/olp_***/g'
 mkdir -p deca_r_tracking_report
 rm -rf deca_r_tracking_report/paper && cp -r "$REPO/paper" deca_r_tracking_report/paper && rm -rf deca_r_tracking_report/paper/__pycache__
-cp "$REPO/report/report.tex" "$REPO/report/progress.tex" "$REPO/report/progress_preview.pdf" "$REPO/report/method_directions.tex" "$REPO/report/method_directions.pdf" deca_r_tracking_report/
+cp "$REPO/report/report.tex" "$REPO/report/progress.tex" "$REPO/report/progress_preview.pdf" "$REPO/report/method_directions.tex" "$REPO/report/method_directions.pdf" "$REPO/report/project_explainer.tex" deca_r_tracking_report/
 git add deca_r_tracking_report
 if git diff --cached --quiet; then echo "Overleaf already up to date"; exit 0; fi
 git -c user.name=PFUN4 -c user.email=funtech4444@gmail.com commit -qm "$MSG"

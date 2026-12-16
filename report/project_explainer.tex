@@ -1,0 +1,671 @@
+% Project explainer for the analysis paper "What Does AMOTA Reward?".
+% Lives in deca_r_tracking_report/ on Overleaf, next to the paper/ folder (figures, tables, references.bib are reused).
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{paper/figures/}}
+\setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}\setlength{\emergencystretch}{3em}
+\newcommand{\pp}{\,pp}
+\newenvironment{plainbox}{\par\smallskip\noindent\begin{minipage}{\linewidth}\hrule\smallskip\small}{\smallskip\hrule\end{minipage}\par\smallskip}
+
+\title{What Does AMOTA Reward?\\[0.3em]\large A complete explanation of the analysis-paper project:\\
+motivation, history, methods, findings, limitations and status}
+\author{F.~U.~Nkume\\ School of Computing, Engineering and Technology, Robert Gordon University}
+\date{Status as of 16 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document explains, in full and for a non-specialist reader, the research behind the paper
+\emph{What Does AMOTA Reward? Evaluator Gap-Filling in 3D Multi-Object Tracking}. It starts from the original goal,
+improving the tracking stage of the PCP-MV detector~\cite{li2025pcpmv} while keeping the detector fixed, and describes
+the methods tried towards that goal: a bidirectional motion-consistency association rule (small positive gains), a
+learned temporal-query tracker (a clear negative result), and several local fixes. These attempts showed that
+improvements were tiny compared with the noise of the benchmark, and that it was not known where the remaining room
+for improvement actually lay. The project therefore turned to analysis: measuring what the official nuScenes tracking
+metric (AMOTA) rewards before proposing a new method. The analysis found that the official evaluator's own
+post-processing, which fills gaps in submitted tracks, is worth up to about three AMOTA points, as much as the
+differences between recently published trackers. It also found that the metric penalises a tracker's own predicted
+boxes after it loses an object, and that the open lever differs by class: fragmentation for most classes, false tracks
+for trucks and trailers. The document explains every metric, method and statistical choice, with its justification,
+states the limitations, lists what is finished and what is still running, and ends with how the findings shape the
+follow-up method paper.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%==================================================================================================
+\section{How to read this document}
+The document is written so that someone without a background in tracking can follow it. Section~\ref{sec:background}
+explains the basic ideas (detection, tracking, the nuScenes benchmark and its metrics) with small examples. Sections~\ref{sec:start}
+and~\ref{sec:attempts} tell the story of the project: where it started and what was tried before the analysis paper.
+Section~\ref{sec:pivot} explains why the project turned to analysis. Sections~\ref{sec:related}--\ref{sec:findings} give
+the related work, the methods and the findings. Sections~\ref{sec:limits}--\ref{sec:method} cover limitations, status and
+the path to the method paper. A glossary is at the end.
+
+Two conventions are used throughout:
+\begin{itemize}[nosep]
+\item \textbf{Points.} Metrics such as AMOTA are between 0 and 1; we write them in \emph{points} (percent), so
+0.7282 is 72.82 points, and a change from 0.7282 to 0.7305 is $+0.23$ points.
+\item \textbf{Intervals.} A result written as $+2.24$ [$+1.76$, $+2.88$] means the measured change is $+2.24$ points and
+the 95\% confidence interval (Section~\ref{sec:stats}) runs from $+1.76$ to $+2.88$. If the interval does not include
+0, we call the result \emph{significant}.
+\end{itemize}
+
+%==================================================================================================
+\section{Background for the non-specialist}\label{sec:background}
+
+\subsection{Detection and tracking}
+A self-driving car carries cameras and a LiDAR (a laser scanner that measures distances as a cloud of 3D points). A
+\emph{3D object detector} looks at one moment of sensor data and outputs a list of \emph{boxes}: for each object it
+believes is present, a 3D box (position, size, heading), a class (car, pedestrian, \dots), a \emph{confidence score}
+between 0 and 1, and usually an estimated velocity. The detector looks at each moment separately; it does not know
+that the pedestrian it sees now is the same pedestrian it saw half a second ago.
+
+A \emph{tracker} adds that knowledge. It links boxes over time into \emph{tracks}, each with an identity number (ID):
+``this is pedestrian 17, here at time 1, here at time 2, \dots''. This is called \emph{multi-object tracking} (MOT).
+The most common design, and the one used throughout this project, is \emph{tracking-by-detection}: the detector runs
+first, and the tracker only decides which new box continues which existing track (\emph{association}), when to start
+a new track (\emph{birth}) and when to end one (\emph{death}). Planning and prediction modules in the car depend on these
+tracks: to predict where a pedestrian is going, the car must know where that same pedestrian has been.
+
+Typical tracker errors are:
+\begin{itemize}[nosep]
+\item \textbf{Identity switch (IDS):} a track jumps from one object to another (pedestrian 17 suddenly follows a different person).
+\item \textbf{Fragmentation:} one real object is covered by several short tracks, because the tracker lost it (for example
+when it was hidden behind a tree) and started a new track when it reappeared.
+\item \textbf{False tracks:} tracks built from detections that are not real objects (for example a bollard detected as a pedestrian).
+\item \textbf{Misses:} frames where a real object has no box.
+\end{itemize}
+
+\subsection{The nuScenes benchmark}
+nuScenes~\cite{caesar2020nuscenes} is the standard public dataset for this task: 1{,}000 driving scenes of 20 seconds,
+annotated with 3D boxes twice per second (each annotated moment is a \emph{key frame}). It is split into train (used
+to train models), val (150 scenes, 6{,}019 key frames, used to evaluate during research) and test (hidden labels,
+evaluated by the organisers). Tracking is evaluated on seven classes: bicycle, bus, car, motorcycle, pedestrian,
+trailer and truck. The organisers publish an \emph{official evaluator}, the nuScenes devkit~\cite{nuscenesdevkit}: a
+program that takes a file of tracks and computes the metrics. All results in the field, including the leaderboard
+and the papers we compare with, are produced by this program.
+
+\subsection{How the official metric, AMOTA, works}\label{sec:amota}
+The primary nuScenes tracking metric is AMOTA (average multi-object tracking accuracy). It is built in steps.
+
+\textbf{Step 1: matching.} At each key frame, predicted boxes are matched one-to-one to ground-truth (true, annotated)
+boxes. A prediction counts as a \emph{true positive} (TP) if its centre is within 2 metres of the matched ground-truth
+centre (measured on the ground plane). Unmatched predictions are \emph{false positives} (FP); unmatched ground-truth
+boxes are \emph{false negatives} (FN, misses). An ID switch (IDS) is counted when a ground-truth object is matched to a
+different track ID than before.
+
+\textbf{Step 2: MOTA at one threshold.} If only boxes with score above some threshold are kept, one can compute the
+classic CLEAR-MOT accuracy~\cite{bernardin2008clear}: $\mathrm{MOTA} = 1-(\mathrm{FP}+\mathrm{FN}+\mathrm{IDS})/P$, where
+$P$ is the number of ground-truth boxes. A low threshold keeps more boxes (fewer misses, more false positives); a high
+threshold the opposite.
+
+\textbf{Step 3: averaging over recall levels.} \emph{Recall} is the fraction of ground-truth boxes found. AMOTA sweeps
+the threshold so that recall takes 40 values $r$ between 0.1 and 1. At each level it computes a recall-normalised
+accuracy, MOTAR$_r$ (MOTA adjusted so that a tracker is not punished for misses that are unavoidable at that recall
+level), and AMOTA is the average of the 40 values. A recall level that the tracker never reaches (because even with all
+its boxes it does not find that fraction of objects) contributes zero.
+
+\textbf{Step 4 (hidden): post-processing.} Before any of this, the evaluator changes the submission in two ways that are
+easy to overlook (Fig.~\ref{fig:mechanism}):
+\begin{enumerate}[nosep]
+\item \emph{Score averaging.} Every box's score is replaced by the average score of its track.
+\item \emph{Gap-filling (interpolation).} If a track has boxes at frames 10 and 13 but not at 11 and 12, the evaluator
+inserts boxes at 11 and 12 by drawing a straight line between the boxes at 10 and 13. These invented boxes are then
+scored exactly like the tracker's own boxes: if they land within 2\,m of the object, they count as true positives.
+\end{enumerate}
+The second step is the central subject of this project. A tracker that loses an object for two frames and finds it
+again is credited with two boxes it never produced.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.85\linewidth]{fig_qualitative}
+\caption{Evaluator gap-filling on a real val scene (scene-0925). Gray: ground truth. Blue: the tracker's boxes.
+Orange: boxes the official evaluator inserts into the track's two gaps (frames 11 and 15). Both orange boxes lie within
+0.3\,m of the true position and are counted as correct. In frame 15 the pedestrian is hidden behind a tree and the
+tracker output nothing, yet the evaluator's box is credited.}
+\label{fig:mechanism}
+\end{figure}
+
+\subsection{Other metrics: HOTA and IDF1}
+AMOTA mixes detection quality and identity quality. Two other metrics are used to look at identity specifically:
+\begin{itemize}[nosep]
+\item \textbf{IDF1}~\cite{ristani2016idf1}: the fraction of boxes that are assigned to the right identity over the
+whole sequence, computed at one score threshold.
+\item \textbf{HOTA}~\cite{luiten2021hota}: the geometric mean of a detection accuracy (DetA) and an association accuracy
+(AssA), averaged over matching strictness levels. AssA measures, for each correctly detected box, how well its track
+and the true object's track overlap in time.
+\end{itemize}
+These are computed with TrackEval~\cite{luiten2020trackeval}, the reference implementation.
+
+\subsection{Why one or two points matter}
+Recent trackers on nuScenes are separated by one to two AMOTA points, and new methods are typically accepted on the
+strength of gains of that size~\cite{li2024fastpoly,ding20233dmotformer}. Anything in the evaluation that moves AMOTA by
+one to three points, without the tracker doing anything better, can therefore change which method looks best.
+
+%==================================================================================================
+\section{Where the project started: PCP-MV}\label{sec:start}
+The project began with PCP-MV~\cite{li2025pcpmv} (ICRA), a LiDAR--camera detector designed for crowded pedestrian
+scenes, with a CenterPoint-style~\cite{yin2021centerpoint} greedy tracker on top. The goal was to improve the
+\emph{tracking} stage: keep PCP-MV's detections fixed and find a better way to turn them into tracks, especially for
+pedestrians. Keeping the detector fixed is a deliberate scientific choice: any change in the result can then be
+attributed to the tracker alone, not to a different set of detections.
+
+\textbf{Reproduction.} The first step was to reproduce the published tracking numbers on nuScenes val with the
+released code and checkpoint (3 July 2026):
+
+\begin{center}\small
+\begin{tabular}{lcc}
+\toprule
+ & Overall AMOTA & Pedestrian AMOTA \\
+\midrule
+Paper, baseline (BEVFusion) & 72.6 & 77.7 \\
+Paper, baseline + proposed (DW+RE) & 73.0 & 79.5 \\
+\textbf{Our reproduction} & \textbf{72.8} & \textbf{79.5} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pedestrian AMOTA matched exactly; overall AMOTA was within 0.2 points. Per class: car 85.8, bus 82.8, pedestrian 79.5,
+motorcycle 76.9, truck 71.1, bicycle 64.9, trailer 48.8. This reproduction (called G100 in the internal records) is
+the reference point for everything that follows.
+
+\textbf{An important detail found during the audit.} The released tracking code offers both greedy and Hungarian
+(optimal) matching, but Hungarian matching is only used with a command-line flag that the reproduction command did not
+pass. The published numbers therefore come from the \emph{greedy} matcher, which keeps a lost track for three frames
+(\texttt{max\_age}=3). Any tracking improvement must be measured against this greedy tracker.
+
+%==================================================================================================
+\section{What was tried before the analysis paper}\label{sec:attempts}
+This section summarises the earlier method attempts. Their full records are kept in the project folders
+(\texttt{PCP-MV-Temporal-Association}, \texttt{R2\_FINAL\_CLOSEOUT}, \texttt{PCP-MV-O4B-Temporal-Query} and the
+\texttt{deca\_*} experiment folders); the numbers below are copied from those records.
+
+\subsection{Audit of the released association rule}
+The released tracker associates a new detection $i$ with an existing track $j$ by projecting the detection back in time
+with its own velocity, $c_i^{t-1} = c_i^t - v_i^t\Delta t$, and measuring the distance to the track's last position,
+$d_{ij} = \lVert c_i^{t-1} - c_j^{t-1}\rVert$. Pairs must have the same class and lie within a class-specific distance
+\emph{gate} (1.0\,m for pedestrians). Detections are processed one by one in their input order, each taking the closest
+free track (greedy assignment). Unmatched detections start new tracks; unmatched tracks are kept for up to three frames.
+
+\subsection{Confidence-priority association and a wider gate (mixed and negative)}
+Four controlled variants were tested on a development set of 100 val scenes, with a further 50 scenes held out:
+\begin{itemize}[nosep]
+\item \textbf{Wider pedestrian gate (1.5\,m):} a small development gain that reversed on the held-out scenes.
+\item \textbf{U1, confidence-prioritised greedy order} (high-confidence detections choose first): the highest development
+AMOTA, but worse identity continuity.
+\item \textbf{U2 and U3}, confidence priority only in particular conflict situations: worse than U1.
+\end{itemize}
+\textbf{Lesson:} detection confidence is not a reliable cue for identity decisions.
+
+\subsection{Bidirectional motion-consistency association, BMC-GA (small positive result)}
+The released cost uses only the \emph{detection's} velocity. BMC-GA also projects the \emph{track} forward with its
+own velocity and averages the two residuals:
+\begin{equation*}
+d^{\mathrm{BMC}}_{ij} = \tfrac12\big\lVert (c_i^t - v_i^t\Delta t) - c_j^{t-1}\big\rVert
+ + \tfrac12\big\lVert c_i^t - (c_j^{t-1} + v_j^{t-1}\Delta t)\big\rVert .
+\end{equation*}
+Everything else (gates, greedy order, \texttt{max\_age}) was left unchanged, and the change was applied to pedestrians
+only. The idea: a correct pairing should be consistent whichever object's motion is used to bridge the time step.
+
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+Evaluation (pedestrian, vs.\ G100) & AMOTA change & IDS change & FRAG change \\
+\midrule
+Development (100 scenes) & $+0.170$ & $-18$ & $-6$ \\
+Held-out reuse (50 scenes) & $+0.186$ & $-19$ & $-4$ \\
+Full val (150 scenes), official summary & $+0.189$ & $+20$ & $+4$ \\
+Full val at G100's exact score threshold & -- & $-33$ & $-8$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+BMC-GA improved pedestrian AMOTA consistently and reduced identity switches at matched operating points (at 24 of 34
+common recall points). The ``$+20$'' in the official summary arises because the evaluator reports IDS at a different
+score threshold for each method. Overall seven-class AMOTA moved by only $+0.03$ points.
+
+\textbf{Limits recorded at the time:} the held-out scenes had been seen in earlier experiments, so they are not an
+independent test; no confidence intervals were computed; and the gain (0.19 points on one class) is small relative to
+the differences that matter in the field. A follow-up (R2, selective joint reassignment within conflicting groups)
+gave $+0.123$ pedestrian AMOTA and $-17$ IDS on full val, but $+3$ fragmentations, and its report concluded that a
+distinct novel method had not been established.
+
+\subsection{Persistent temporal queries, O4-B (clear negative result)}
+O4-B tested a learned, transformer-style tracker: persistent \emph{temporal queries} (learned vectors that represent
+each tracked object), propagated with ego-motion and constant velocity, attending to the current fused RGB--LiDAR
+bird's-eye-view (BEV) features, with learned heads that predict class, box and whether to continue the track. The
+detector weights were frozen; 284{,}437 new parameters were trained for three epochs.
+
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule
+System (full val, 150 scenes) & AMOTA & MOTA & IDS & Boxes output \\
+\midrule
+G100 (released greedy) & 0.7282 & 0.6509 & 846 & 126{,}926 \\
+BMC-GA & 0.7285 & 0.6511 & 866 & 126{,}926 \\
+O4-B & 0.0189 & 0.0274 & 1{,}068 & 34{,}614 \\
+\bottomrule
+\end{tabular}
+\end{center}
+AMOTA collapsed. The diagnostics showed why: the temporal head \emph{re-predicted} boxes instead of keeping the
+detector's, produced far fewer boxes (34{,}614 against 126{,}926), and often disagreed with the detector on the class
+(for example 552 cases of pedestrian vs.\ bicycle). Freezing the detector's weights did not freeze its outputs.
+\textbf{Lesson:} a tracking method evaluated on a fixed detector must keep the detector's boxes, or the comparison is no
+longer about tracking. The result applies to this implementation, not to temporal attention in general.
+
+\subsection{Other local fixes}
+Further attempts on the released tracker included look-ahead matching, track merging, track confirmation, backward
+tracking, hand-crafted RGB and LiDAR appearance cues, and a small learned-feature pilot. Each fixed about as many
+identity switches as it created. Appearance cues chose the right option at a disputed match at close to chance
+(balanced accuracy 0.43--0.61), and the learned pilot did not beat its own baseline. Tuning \texttt{max\_age} gave only
+a small, mostly non-significant change.
+
+\subsection{What these attempts taught}
+\begin{enumerate}[nosep]
+\item Gains were small (tenths of a point) and inconsistent across metrics and scene subsets.
+\item There was no statistical test to say whether a change of 0.2 points was real or noise.
+\item It was not known \emph{where} the remaining room for improvement was: identity switches, fragmentation, false
+tracks, or something else.
+\item The evaluator's own processing (score averaging, gap-filling, threshold selection) visibly affected the numbers,
+for example the IDS reported at different thresholds for BMC-GA.
+\end{enumerate}
+
+%==================================================================================================
+\section{The pivot: understand first, then build}\label{sec:pivot}
+The decision (early December 2026) was to stop proposing methods and first answer three questions with measurements:
+\begin{description}[nosep,style=nextline]
+\item[Q1. How much room is there?] If association were perfect, how much would AMOTA improve, and is the remaining
+error in reach (recall levels never reached) or in quality?
+\item[Q2. What does the metric reward?] Which parts of the AMOTA score come from the tracker, and which from the
+evaluator's own processing?
+\item[Q3. Where is the lever?] For each class, is the larger gain in better identity or in fewer false tracks, and does
+that depend on the tracker and the detector?
+\end{description}
+The first measurement already changed the picture: with ground-truth identities given to PCP-MV's own boxes (same
+boxes, same scores), pedestrian AMOTA rose from 79.5 to 88.0, about 8.5 points. There \emph{was} room, far more than the
+0.2 points the methods had achieved. A first breakdown pointed away from identity switches: merging the separate tracks of
+the same person (a fix for fragmentation only) recovered 2.6 of the 8.5 points, whereas cutting tracks wherever they
+switched people lowered AMOTA by 2.1. The exact decomposition (Section~\ref{sec:f3}) later made this precise: for most
+classes the identity headroom is in \emph{reach}, the recall levels that broken tracks never attain. Fragmentation led
+directly to the evaluator's gap-filling: whether a short gap costs anything at all depends on whether the evaluator
+fills it.
+
+%==================================================================================================
+\section{What others have done, and what was missing}\label{sec:related}
+
+\subsection{3D tracking methods}
+Tracking-by-detection with greedy centre matching~\cite{yin2021centerpoint} and Kalman filters~\cite{weng2020ab3dmot}
+remain strong baselines. Learning-free trackers with class-specific motion models and association rules lead among
+online methods: SimpleTrack~\cite{pang2022simpletrack}, Poly-MOT~\cite{li2023polymot}, Fast-Poly~\cite{li2024fastpoly}
+and MCTrack~\cite{wang2024mctrack}. Learned association has been proposed, for example the graph transformer of
+3DMOTFormer~\cite{ding20233dmotformer}, as well as learned LiDAR trackers~\cite{kim2025grae,cheong2024jdt3d} and
+end-to-end camera trackers~\cite{li2023dqtrack,ding2024adatrack}. \emph{All} of these report AMOTA as computed by the
+official evaluator; we found none that reports results with the evaluator's gap-filling turned off.
+
+\subsection{Offline tracking and track completion}
+Offboard pipelines explicitly link broken tracks and fill them in~\cite{ma2023detzero,fan2023ctrl}; offline tracking
+with object permanence re-identifies objects after occlusion~\cite{liu2024permanence}; Offline-Poly~\cite{li2026offlinepoly}
+links, merges and refines online tracks; StrongSORT++~\cite{du2023strongsort} separates linking from interpolation in
+2D video. These works report AMOTA or MOTA/IDF1 without separating what they add from what the evaluator fills anyway.
+
+\subsection{Studies of metrics and evaluators}
+CLEAR MOT~\cite{bernardin2008clear} and IDF1~\cite{ristani2016idf1} score errors at one threshold; HOTA~\cite{luiten2021hota}
+balances detection and association; CAST~\cite{bai2026cast} separates momentary switches from sustained identity
+transfers. Closest to this project:
+\begin{itemize}[nosep]
+\item \textbf{SimpleTrack}~\cite{pang2022simpletrack} described the nuScenes evaluator's score averaging and
+interpolation, noted that they bring future information into an online evaluation, and showed that outputting motion
+predictions with a very low score raises AMOTA (66.7 to 68.7). It did not evaluate with interpolation off.
+\item \textbf{Dimitrievski et al.}~\cite{dimitrievski2022cooperative} disabled score averaging \emph{and} interpolation
+together and found that two trackers swap order. The effect of each step alone was not reported.
+\item \textbf{OptiPMB}~\cite{ding2025optipmb} reported HOTA on raw outputs, and Wojcikiewicz and
+Paez-Granados~\cite{wojcikiewicz2026beyond} separated output during a detector gap from identity recovered after it, on
+a different dataset (JRDB).
+\end{itemize}
+
+\subsection{The gap this project fills}
+Nobody had measured the evaluator's gap-filling \emph{on its own}: how many AMOTA points it contributes on a fixed
+submission, for which trackers, detectors and classes, with confidence intervals, and why. Nor had anyone related it to
+how each tracker outputs boxes when it loses an object, or provided a tool that locates a tracker's remaining headroom
+exactly. The analysis paper does all of these.
+
+%==================================================================================================
+\section{Methods, and why each choice was made}\label{sec:methods}
+
+\subsection{The core control: the same evaluation with gap-filling off}
+\textbf{What.} Each tracker's output is evaluated twice with the official devkit (v1.1.11): once unchanged
+(\emph{interpolation on}, I1, the official setting) and once with the gap-filling step skipped for the predicted tracks
+only (\emph{interpolation off}, I0). Nothing else changes: same file, same ground truth, same matching, same score
+averaging.
+
+\textbf{Why this design.} It isolates exactly one step of the evaluator. Changing the ground truth as well would
+measure something else; changing the tracker would mix tracker and evaluator effects. Because the submission file is
+identical in both arms, any difference is caused by the evaluator's gap-filling alone.
+
+\subsection{Trackers and detectors, and why these}
+\begin{itemize}[nosep]
+\item \textbf{Detectors.} PCP-MV (LiDAR + camera), the starting point of the project; CenterPoint's published LiDAR-only
+val detections~\cite{yin2021centerpoint} (66.8 NDS), the standard shared input used by most published trackers; and,
+added in December, two camera-only detectors (Section~\ref{sec:camera}). Using several detectors tests whether an
+effect depends on the input.
+\item \textbf{Trackers.} The released greedy tracker; a Kalman-filter tracker we wrote (two-stage association, keeps
+lost tracks for six frames), which can either leave missed frames empty or write its own predicted boxes into them;
+and five published trackers run with their authors' code and configurations, unchanged: Fast-Poly~\cite{li2024fastpoly},
+Poly-MOT~\cite{li2023polymot}, MCTrack~\cite{wang2024mctrack}, SimpleTrack~\cite{pang2022simpletrack} and
+3DMOTFormer~\cite{ding20233dmotformer} (trained with its authors' configuration).
+\item \textbf{Why authors' code, unchanged.} Re-implementing a tracker risks measuring our bugs instead of the method.
+Each published tracker's val AMOTA was checked against its paper: 70.6 vs.\ 71.2 (3DMOTFormer), 72.96 vs.\ 73.1
+(Poly-MOT), 72.67 vs.\ 74.0 (MCTrack, gap unexplained), 68.87 vs.\ 68.7 (SimpleTrack).
+\item \textbf{Why these trackers.} They cover the main designs: greedy matching, Kalman filtering, learning-free
+state-of-the-art (Fast-Poly, Poly-MOT, MCTrack), short track lifetimes (SimpleTrack) and learned association
+(3DMOTFormer). They also differ in how they handle missed frames, which turned out to be the key variable.
+\end{itemize}
+
+\subsection{Statistics: paired scene bootstrap}\label{sec:stats}
+\textbf{The problem.} AMOTA is computed on 150 val scenes. A different set of 150 scenes would give a somewhat different
+number. To decide whether a difference of, say, 0.5 points is real, we need to know how much it would vary.
+
+\textbf{The method.} We recompute AMOTA exactly from per-scene tables of matches (this reproduces every official
+per-class value to $10^{-15}$). Then, 10{,}000 times, we draw 150 scenes \emph{with replacement} from the 150 (some scenes
+appear twice, some not at all) and recompute the difference between the two arms on the same drawn scenes. The middle
+95\% of these 10{,}000 differences is the confidence interval.
+
+\textbf{Why scenes, and why paired.} Frames inside a scene are strongly correlated (the same objects, the same
+weather), so resampling individual frames would understate the uncertainty; the scene is the natural independent unit.
+Both arms are evaluated on the same drawn scenes (\emph{paired}), which cancels the large scene-to-scene variation that
+affects both arms equally and leaves only the variation in their difference.
+
+\textbf{Multiple tests.} When one claim rests on several tests (for example, nine tracker/detector pairs), the chance
+that at least one looks significant by luck grows. We apply Holm's adjustment within each family of tests and state
+whenever a result does not survive it.
+
+\subsection{Nothing tuned on validation data}
+Every setting (thresholds, horizons, linker parameters) was fixed before any val run, or chosen on train scenes by a
+rule written down in advance. For example, the prediction horizon $H$ (Section~\ref{sec:f2}) was chosen on 32 train scenes
+by ``highest AMOTA over $H\in\{1,2,3\}$, ties to the smaller''. \textbf{Why:} choosing settings on the same data used to
+report results inflates them; this was one of the weaknesses of the earlier method attempts.
+
+\subsection{Ground-truth oracles and the exact reach/quality decomposition}
+\textbf{Oracles} are deliberately unrealistic fixes that use the ground truth to remove one kind of error, to measure
+how much that error costs:
+\begin{itemize}[nosep]
+\item \emph{Perfect identity:} every box gets the ID of the ground-truth object it covers (detections unchanged).
+\item \emph{Join fragments:} tracks of the same object are merged.
+\item \emph{Drop false boxes:} boxes that cover no object are deleted.
+\end{itemize}
+\textbf{Decomposition.} Because unreached recall levels count as zero, AMOTA equals exactly $n\bar q/L$, where $n$ is the
+number of recall levels reached, $\bar q$ the mean accuracy at those levels and $L=40$. Any change therefore splits
+exactly into a \emph{reach} part (more levels reached) and a \emph{quality} part (better accuracy at the levels
+reached):
+\begin{equation*}
+\Delta\mathrm{AMOTA} = \underbrace{(n-n_0)\,\bar q_0/L}_{\text{reach}} + \underbrace{n\,(\bar q-\bar q_0)/L}_{\text{quality}} .
+\end{equation*}
+\textbf{Why:} this tells a method designer, before building anything, which kind of fix can pay off and by how much.
+
+\subsection{HOTA and IDF1 at fixed thresholds}
+HOTA and IDF1 need a single score threshold. We take, per class, the baseline's best-HOTA threshold on train scenes and
+apply it unchanged to every method on val. \textbf{Why:} choosing a separate best threshold for each method on val would
+be tuning on test data and would hide trade-offs. Our HOTA/IDF1 code matches TrackEval's own code exactly on our sequences.
+
+\subsection{Quality control}
+\begin{itemize}[nosep]
+\item \textbf{Claims ledger:} a script re-derives every number in the paper text from the saved results and fails if any
+number does not match (currently 136 numbers, 0 failures).
+\item \textbf{Sanity controls:} for example, the evaluator replay used to count filled boxes must reproduce the
+evaluator's own counts exactly; StreamPETR's detections must reproduce its published accuracy before any tracking.
+\item \textbf{Reproducibility:} all experiment scripts, results and notes are versioned; the paper's tables and figures
+are generated from saved results by a script, never typed by hand.
+\end{itemize}
+
+%==================================================================================================
+\section{Findings}\label{sec:findings}
+
+\subsection{Finding 1: the evaluator's gap-filling is a large, general effect}\label{sec:f1}
+\begin{table}[h]
+\centering\caption{Val AMOTA with evaluator interpolation on (official) and off. Bold: 95\% interval excludes 0.}
+\footnotesize\input{paper/tables/tab_gapfill}
+\end{table}
+\begin{figure}[h]
+\centering\includegraphics[width=0.75\linewidth]{fig_gapfill}
+\caption{AMOTA gained from evaluator gap-filling, with 95\% paired-bootstrap intervals. Hollow: interval includes 0.}
+\end{figure}
+
+\textbf{Result.} Turning gap-filling off lowers AMOTA by 1.6 to 2.9 points in six of nine pairs, all six surviving Holm
+adjustment. For the three published state-of-the-art trackers among them (Fast-Poly, Poly-MOT, MCTrack) the effect is
+positive in all seven classes. Pedestrians gain most ($+4$ to $+5$ on PCP-MV detections), because their tracks fragment
+most often.
+
+\textbf{Why some trackers show no effect.} 3DMOTFormer writes its own forecast boxes into missed frames, so it leaves
+almost no gaps: the evaluator fills only 518 of its boxes (0.08\%). SimpleTrack ends a track at its second missed frame,
+so its gaps last one frame at most: 425 boxes filled (0.09\%). Both leave the evaluator nothing to fill. This is not
+evidence against the effect; it is the mechanism.
+
+\textbf{Why this matters.} The effect is as large as the differences between recently published trackers, so AMOTA
+comparisons that do not control for it can credit a method with what is in part the evaluator's gap-filling.
+
+\textbf{Where the filled boxes land.} Counted inside the evaluator, only 39--46\% of the boxes filled on PCP-MV tracks and
+7--14\% on CenterPoint tracks (for the six trackers that gain) lie within 2\,m of a real object of their class. Most
+filled boxes therefore cannot become true positives; the gain comes from the minority that do.
+
+\textbf{A defect in the evaluator's weights.} Reading the devkit code, the interpolation weight is applied the wrong way
+round: in a gap of two or more frames, the filled boxes are mirrored in time (a box near the start of the gap is placed
+near its end). This was already reported to the devkit maintainers (issue \#1141, with a proposed fix not yet merged).
+One-frame gaps are unaffected. Re-evaluating with corrected weights on both ground truth and predictions, the gap-fill
+gain is the same or larger in every pair tested (for example $+3.30$ vs.\ $+2.85$ for the Kalman tracker on PCP-MV
+detections). The effect is therefore not an artefact of the defect; the official numbers, if anything, understate it.
+
+\subsection{Finding 2: the metric penalises a tracker's own predicted boxes}\label{sec:f2}
+When a tracker loses an object it can either leave the frame empty or write a predicted box (its best guess of where the
+object is). One would expect predicting to be better. Under the official metric it is worse:
+\begin{itemize}[nosep]
+\item Our Kalman tracker writing its predictions (at half the last score) scores $-0.54$ [$-1.62$, $-0.01$] on PCP-MV
+detections and $-1.12$ [$-2.07$, $-0.34$] on CenterPoint, against leaving the frames empty; for pedestrians $-2.97$ and $-5.59$.
+\item With interpolation off, the ranking reverses: the predicting tracker ranks first of four instead of third.
+\end{itemize}
+\textbf{Why.} Of the 108{,}545 predicted boxes on PCP-MV detections, 90{,}056 come \emph{after} a track's last detection:
+the object really was lost, and the predictions drift away (Fig.~\ref{fig:qualterm}). Each one beyond 2\,m is a false
+positive, while leaving the frame empty would cost only the miss. Predictions \emph{inside} gaps that later close are not
+penalised: keeping only those (an upper bound, since it needs hindsight) gives $+0.55$ [$+0.05$, $+1.08$].
+
+\begin{figure}[h]
+\centering\includegraphics[width=0.75\linewidth]{fig_qual_term}
+\caption{A tracker's own boxes after its last detection (scene-0968). The pedestrian turns; the constant-velocity
+predictions (red) continue straight and are 2.5\,m off by frame 17, each counted as a false positive.}
+\label{fig:qualterm}
+\end{figure}
+
+\textbf{A practical rule.} Writing predictions only for the first $H$ frames after a miss: $H=1$ (chosen on train by a
+pre-registered rule) gains $+1.05$ [$+0.66$, $+1.89$] over writing all six frames; its gain over leaving frames empty
+($+0.51$) is not significant.
+
+\textbf{Rankings change.} On CenterPoint detections, MCTrack ranks fourth of fifteen with interpolation on and eighth with it
+off; its lead over 3DMOTFormer is 2.02 points with gap-filling and $-0.08$ without.
+
+\textbf{Why this matters.} The official metric rewards a tracker for dropping, or scoring down, exactly the boxes that
+keep a lost object in view, which is the opposite of what a planner needs.
+
+\subsection{Finding 3: an exact decomposition locates the open lever}\label{sec:f3}
+\begin{table}[h]
+\centering\caption{Oracle gains for the released tracker on PCP-MV detections, val; perfect identity split exactly into reach and quality.}
+\footnotesize\setlength{\tabcolsep}{3.5pt}\input{paper/tables/tab_decomp}
+\end{table}
+Two regimes appear:
+\begin{itemize}[nosep]
+\item \textbf{Car, pedestrian, bus, motorcycle, bicycle:} the identity headroom is mostly \emph{reach} ($+4.5$ to $+7.0$,
+67--82\% of it): broken tracks fail to reach the highest recall levels. It is fragmentation, not identity switches:
+bicycle has a single devkit ID switch, yet perfect identity is worth $+6.6$.
+\item \textbf{Truck and trailer:} limited by \emph{false tracks}. Only 21\% and 15\% of their tracks are real, and
+removing false boxes is worth $+10.8$ and $+15.8$, far more than any association fix.
+\end{itemize}
+Repeating this for the published trackers and for the released tracker on a second detector shows that the open
+lever depends on both tracker and detector, the detector more. On all six trackers decomposed, the largest lever for
+trucks and trailers is false-track suppression, not association.
+
+\textbf{Connection to the earlier attempts.} This explains why BMC-GA and the other association fixes gained so little:
+they targeted identity switches, which are a small part of the headroom, while most of it is fragmentation (for most
+classes) and false tracks (for trucks and trailers).
+
+\subsection{Finding 4: invisible joins and a scoped fragment linker}\label{sec:f4}
+Since fragmentation dominates, we tested a simple, training-free \emph{fragment linker}: join the end of one track to the
+start of another of the same class at most six frames later if a constant-velocity prediction misses it by at most
+$1\,\mathrm{m}\cdot\sqrt{1+g}$ for a gap of $g$ frames.
+\begin{itemize}[nosep]
+\item On the released tracker with PCP-MV detections: $+1.10$ AMOTA, and significant association gains (AssA $+1.27$,
+IDF1 $+0.91$, HOTA $+0.69$). With interpolation off, the AMOTA gain falls to about $+0.1$ but the AssA and IDF1 gains
+remain: the identity improvement is real, while its AMOTA value comes mostly from the boxes the evaluator fills in the
+joined gaps.
+\item Trackers that already bridge gaps change by a few tenths at most; SimpleTrack, which ends tracks early, gains
+$+1.42$ [$+0.65$, $+2.01$]. The linker is a repair for early track termination, not a general gain.
+\end{itemize}
+\textbf{Invisible joins.} Of the rule's 1{,}608 wrong joins, 1{,}101 connect two \emph{false} fragments (for example two
+pieces of a bollard detected as a pedestrian). No metric (AMOTA, HOTA, IDF1) sees these, because neither piece matches a
+real object. A learned join classifier that doubled the precision of the joins therefore gained nothing measurable.
+\textbf{Lesson for method design:} only joins between real objects count, so join precision is the wrong objective.
+
+\subsection{A negative result worth recording: false-track suppression with BEV features}
+Because trucks and trailers are limited by false tracks, we tested whether PCP-MV's own BEV features can tell real tracks
+from false ones. Per-class classifiers trained on track statistics and on BEV features sampled at box centres did not
+improve AMOTA (features vs.\ baseline $+0.06$ [$-0.93$, $+0.92$] under scene-wise cross-validation). The features do carry
+information beyond track statistics, but only enough to recover the detector's own score ranking. An oracle re-scoring
+shows the headroom is real: $+2.17$ [$+1.21$, $+3.96$] (truck $+5.3$, trailer $+9.8$). This is an open target for the
+method paper.
+
+%==================================================================================================
+\section{Camera-only detectors: the extension in progress}\label{sec:camera}
+\textbf{Why.} All results above use detectors with LiDAR. A reviewer can fairly ask whether the gap-filling effect holds
+for camera-only systems, which localise objects less precisely. We therefore added two camera-only detectors:
+\begin{itemize}[nosep]
+\item \textbf{MonoDIS}~\cite{simonelli2019monodis} (ICCV 2019), the nuScenes organisers' official camera baseline, a weak
+detector whose released val detections carry no velocity.
+\item \textbf{StreamPETR}~\cite{wang2023streampetr} (ICCV 2023), a modern multi-view camera detector. We ran its
+released checkpoint on val (about 25 minutes on one GPU, peak 1.7\,GB of GPU memory) and first checked that it
+reproduces the published accuracy: NDS 57.13 and mAP 48.18 against 57.1 and 48.2 published. Only then were its
+detections used for tracking.
+\end{itemize}
+The trackers are run with interpolation on and off on both detectors, exactly as for the LiDAR detectors.
+
+\textbf{Preliminary results (MonoDIS; bootstrap intervals, before Holm adjustment):}
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+Tracker on MonoDIS & Gain from gap-filling & 95\% interval & Car only \\
+\midrule
+Fast-Poly & $+0.47$ & [$+0.00$, $+0.92$] & $-2.64$ \\
+Poly-MOT & $+0.03$ & [$-0.47$, $+0.63$] & -- \\
+MCTrack & $-1.90$ & [$-3.08$, $-0.75$] & $-14.69$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+On this weak camera detector, gap-filling helps far less than on LiDAR, and for MCTrack it \emph{costs} 1.9 points; for
+cars it costs 14.7 points. The evaluator's counts explain why: with gap-filling, MCTrack's car false positives rise from
+5{,}215 to 14{,}042 while true positives rise only from 25{,}494 to 25{,}993. Straight-line boxes between badly placed
+endpoints mostly miss the object. If this holds on the full set, the sign of the evaluator's effect depends on the
+detector, which strengthens the recommendation to report AMOTA without gap-filling. These numbers are preliminary until
+all pairs are complete and the multiple-test adjustment is applied.
+
+%==================================================================================================
+\section{Limitations}\label{sec:limits}
+\begin{itemize}
+\item \textbf{One dataset and evaluator.} All results are on nuScenes val. Among the evaluators we read (TrackEval for
+KITTI, Argoverse~2 and Waymo Open), none fills gaps in predicted tracks, so the gap-filling effect is specific to nuScenes
+by construction. Those benchmarks instead choose their score threshold on the evaluated set, which we did not study.
+\item \textbf{Val, not test.} The nuScenes test labels are hidden. Val is the standard research split, and since the
+effect is a property of the evaluator on a fixed submission, it does not depend on which split is used; but test-set
+numbers were not measured.
+\item \textbf{Detectors.} Until the camera extension is complete, the paper's claims rest on two LiDAR-based detectors.
+Radar is not tested.
+\item \textbf{Reproduction gaps.} MCTrack reaches 72.67 AMOTA against 74.0 reported; the gap is unexplained.
+\item \textbf{Hindsight bound.} The ``inside-gap predictions only'' arm needs future information; it is an upper bound,
+not an online method.
+\item \textbf{Train vs.\ val.} The train scenes used to choose the horizon $H$ have far fewer missed detections than val
+(AMOTA 86.2 against 74.3), because the detector was trained on them.
+\item \textbf{The placement analysis} (where filled boxes land) uses no score thresholds and no one-to-one matching; it
+explains the mechanism but does not decompose AMOTA.
+\item \textbf{Earlier method attempts} (BMC-GA, R2) had no independent test set and no confidence intervals; they are
+reported here as history, not as established results.
+\end{itemize}
+
+%==================================================================================================
+\section{Status: what is done and what is still running}\label{sec:status}
+
+\subsection{Done}
+\begin{itemize}[nosep]
+\item Reproduction of PCP-MV tracking; audit of the released tracker.
+\item Earlier method attempts: confidence-priority ablations, BMC-GA, R2, O4-B, local fixes (all closed and archived).
+\item Gap-filling control on nine tracker/detector pairs with LiDAR detectors, paired bootstrap, Holm adjustment.
+\item Own-prediction analysis, online horizon rule with $H$ chosen on train, ranking changes.
+\item Exact reach/quality decomposition with oracles for six trackers and two detectors.
+\item Fragment linker, HOTA/IDF1/AssA analysis, invisible-join analysis, learned linker comparison.
+\item Corrected-weight re-evaluation for six submissions; filled-box placement analysis for eleven submissions.
+\item False-track suppression with BEV features (negative result).
+\item StreamPETR environment, checkpoint safety check, val inference and reproduction of its published accuracy.
+\item Paper draft (7 pages, IEEE format) with all tables and figures generated from results; claims ledger passing.
+\end{itemize}
+
+\subsection{Still running (CPU, expected to finish by the morning of 17 December)}
+\begin{itemize}[nosep]
+\item MonoDIS: SimpleTrack rerun (the first run was stopped by a memory limit), the remaining Kalman jobs.
+\item StreamPETR: Poly-MOT (finishing), SimpleTrack, MCTrack, the released greedy and Kalman trackers, and a repair of two
+Fast-Poly evaluation jobs.
+\item Then: the filled-box placement analysis on all camera submissions.
+\end{itemize}
+
+\subsection{Still to do}
+\begin{itemize}[nosep]
+\item Integrate the camera results into the paper (table, figure, Holm adjustment over the enlarged family, limitations).
+\item Corrected-weight re-evaluation for Poly-MOT, MCTrack, SimpleTrack and the camera submissions.
+\item Convert the paper to the ICCV format (8 pages plus supplementary material), anonymise it for double-blind review,
+and finalise the framing (target: ICCV 2027; the official deadline is not yet published).
+\item Release the code for the interpolation control and the decomposition.
+\end{itemize}
+
+%==================================================================================================
+\section{From the analysis to the method paper}\label{sec:method}
+The analysis was undertaken to make the follow-up method contribution well founded. Its findings point to specific
+targets, each with a measured ceiling:
+\begin{enumerate}
+\item \textbf{False-track suppression for trucks and trailers.} The largest open lever on every tracker decomposed;
+oracle re-scoring is worth $+2.17$ points overall and up to $+9.8$ for trailers. The detector's BEV features alone were
+not enough, so a method needs information the score does not already carry (for example temporal consistency of the
+object over the track).
+\item \textbf{Fragmentation repair for trackers that end tracks early}, judged by association metrics with gap-filling
+off, so that the gain is not the evaluator's.
+\item \textbf{Better boxes inside and after gaps.} The metric penalises boxes after a track's last detection and the
+evaluator's straight-line boxes often miss; a motion model that knows when an object has really been lost could
+improve both.
+\item \textbf{Evaluation protocol.} Every method result will be reported with interpolation on and off, with HOTA/IDF1
+for association claims and paired intervals, as the analysis paper recommends.
+\end{enumerate}
+The lessons from the earlier attempts also carry over: keep the detector's boxes fixed (the O4-B lesson), test on data
+not used for development, and report intervals.
+
+%==================================================================================================
+\section*{Glossary}
+\begin{description}[nosep,leftmargin=1.5em]
+\item[AMOTA] Average multi-object tracking accuracy over 40 recall levels; the main nuScenes tracking metric.
+\item[AssA] Association accuracy, the identity part of HOTA.
+\item[BEV] Bird's-eye view: a top-down 2D grid of features used by many 3D detectors.
+\item[Bootstrap] Estimating uncertainty by recomputing a result many times on resampled data.
+\item[False positive / negative] A predicted box with no real object / a real object with no predicted box.
+\item[Fragmentation] One real object covered by several separate tracks.
+\item[Holm adjustment] A correction that keeps the chance of any false discovery low when several tests support one claim.
+\item[HOTA] Higher-order tracking accuracy; balances detection and association.
+\item[ID switch (IDS)] A track changing from one real object to another.
+\item[IDF1] Fraction of boxes assigned to the correct identity over the whole sequence.
+\item[Interpolation (gap-filling)] The evaluator inserting straight-line boxes where a track skips frames.
+\item[Key frame] An annotated moment in nuScenes (two per second).
+\item[Oracle] An idealised fix using the ground truth, used to measure how much an error type costs.
+\item[Recall] Fraction of real objects that are found.
+\item[Val / train / test] Dataset splits for evaluation during research, for training, and for hidden final evaluation.
+\end{description}
+
+\bibliographystyle{unsrt}
+\bibliography{paper/references}
+\end{document}
