@@ -27,7 +27,7 @@ mkdir -p "$T/ex" && cp "$REPO/report/project_explainer.tex" "$T/ex/" && cp -r "$
 cp "$T/ex/project_explainer.pdf" "$REPO/report/project_explainer_preview.pdf"
 # weekly supervisor updates (report/weekly_update_*.tex): same layout, compile check each
 for W in "$REPO"/report/weekly_update_*.tex; do n=$(basename "$W" .tex); sed '/lmodern/d' "$W" > "$T/ex/$n.tex"
-  (cd "$T/ex" && pdflatex -interaction=nonstopmode "$n" >/dev/null && pdflatex -interaction=nonstopmode "$n" | grep -E "^!|Output written") \
+  (cd "$T/ex" && pdflatex -interaction=nonstopmode "$n" >/dev/null && { ! grep -q bibdata "$n.aux" || bibtex "$n" >/dev/null; } && pdflatex -interaction=nonstopmode "$n" >/dev/null && pdflatex -interaction=nonstopmode "$n" | grep -E "^!|Output written") \
     || { echo "$n.tex does not compile; see $T/ex/$n.log"; exit 1; }
   cp "$T/ex/$n.pdf" "$REPO/report/${n}_preview.pdf"; done
 rm -rf "$T"
