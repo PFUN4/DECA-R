@@ -1,0 +1,51 @@
+VALIDATE centerpoint Released greedy          I1 max |official - recomputed| 2.22e-16
+VALIDATE centerpoint Released greedy          I0 max |official - recomputed| 1.11e-16
+VALIDATE centerpoint Kalman                   I1 max |official - recomputed| 1.11e-16
+VALIDATE centerpoint Kalman                   I0 max |official - recomputed| 1.11e-16
+VALIDATE centerpoint Kalman + own gap boxes   I1 max |official - recomputed| 3.33e-16
+VALIDATE centerpoint Kalman + own gap boxes   I0 max |official - recomputed| 0.00e+00
+VALIDATE centerpoint Fast-Poly                I1 max |official - recomputed| 4.44e-16
+VALIDATE centerpoint Fast-Poly                I0 max |official - recomputed| 2.22e-16
+VALIDATE centerpoint 3DMOTFormer              I1 max |official - recomputed| 2.22e-16
+VALIDATE centerpoint 3DMOTFormer              I0 max |official - recomputed| 0.00e+00
+VALIDATE centerpoint Poly-MOT                 I1 max |official - recomputed| 2.22e-16
+VALIDATE centerpoint Poly-MOT                 I0 max |official - recomputed| 1.11e-16
+VALIDATE centerpoint SimpleTrack              I1 max |official - recomputed| 1.11e-16
+VALIDATE centerpoint SimpleTrack              I0 max |official - recomputed| 2.22e-16
+VALIDATE centerpoint MCTrack                  I1 max |official - recomputed| 1.11e-16
+VALIDATE centerpoint MCTrack                  I0 max |official - recomputed| 2.22e-16
+centerpoint draw 1000
+centerpoint draw 2000
+centerpoint draw 3000
+centerpoint draw 4000
+centerpoint draw 5000
+centerpoint draw 6000
+centerpoint draw 7000
+centerpoint draw 8000
+centerpoint draw 9000
+centerpoint draw 10000
+VALIDATE pcpmv       Released greedy          I1 max |official - recomputed| 2.22e-16
+VALIDATE pcpmv       Released greedy          I0 max |official - recomputed| 2.22e-16
+VALIDATE pcpmv       Kalman                   I1 max |official - recomputed| 2.22e-16
+VALIDATE pcpmv       Kalman                   I0 max |official - recomputed| 1.11e-16
+VALIDATE pcpmv       Kalman + own gap boxes   I1 max |official - recomputed| 2.22e-16
+VALIDATE pcpmv       Kalman + own gap boxes   I0 max |official - recomputed| 2.22e-16
+pcpmv draw 1000
+pcpmv draw 2000
+pcpmv draw 3000
+pcpmv draw 4000
+pcpmv draw 5000
+pcpmv draw 6000
+pcpmv draw 7000
+pcpmv draw 8000
+pcpmv draw 9000
+pcpmv draw 10000
+== centerpoint  K=150  Kendall tau 0.857 [0.643, 1.000]
+  Fast-Poly                vs MCTrack                  on -0.24 [-0.72,+0.85]  off +0.37 [-0.29,+1.05]  p_holm 1.0000  sig False pub True
+  3DMOTFormer              vs MCTrack                  on -2.02 [-2.96,-1.22]  off +0.08 [-0.94,+0.46]  p_holm 1.0000  sig False pub True
+  reversals 2 / 28 pairs; significant 0; published-only significant 0
+== pcpmv  K=150  Kendall tau 0.333 [-1.000, 0.333]
+  Kalman                   vs Kalman + own gap boxes   on +0.54 [+0.01,+1.61]  off -2.33 [-3.11,-1.28]  p_holm 0.5280  sig False pub False
+  reversals 1 / 3 pairs; significant 0; published-only significant 0
+DONE
+EXIT 0

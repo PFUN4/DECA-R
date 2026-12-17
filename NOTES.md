@@ -1455,3 +1455,20 @@ control: I0r equals the official I0 exactly for all five submissions that have o
 - Reading (bounded): at the 2 m level the reversal rarely changes whether a filled box lands near an object (official and time-correct shares differ by <= 0.02 except small-n cells: 3DMOTFormer g3+ n=366, released greedy/CenterPoint g3+ n=1,495). Most filled boxes on CenterPoint tracks land near no GT box. The diagnostic has no score thresholds and no one-to-one assignment, so it does not decompose AMOTA; the GT-side reversal is covered by section 42 (corrected weights on both sides: gap-fill gain the same or larger for six submissions; Poly-MOT, MCTrack, SimpleTrack and camera still to run with the same harness, deca_interp_fix_v1).
 - Correction (16 Dec): in chat I first presented the reversal as a new finding needing a new experiment; it was already in the paper (Sec. gapfill, issue #1141) and section 42. New here: only the placement shares.
 - Paper: one sentence in Sec. gapfill: for the six gaining trackers, 39-46% (PCP-MV) and 7-14% (CenterPoint) of filled boxes lie within 2 m of a same-class GT box; corrected weights change these by under one point (max 0.7). Ledger: 136 re-derived, 0 failed.
+
+## 48. Rank reversals under gap-filling, Step 0 on LiDAR (17 Dec 2026)
+- Question: does evaluator gap-filling change which tracker is better (field conclusions), not only the scores? Test
+  pre-registered in tracking_analysis/deca_rank_reversal_v1/run.py, committed (28c8dd6) before its first run; scope in
+  report/drafts/leaderboard_rescoring_scope.md. Existing per-scene tables, every arm validated against its official
+  metrics (max |diff| <= 4.4e-16). B=10,000, seed 20261217, one scene-weight draw per detector, K=150.
+- Primary (pre-registered): significant reversals (both intervals exclude 0 with opposite signs, Holm over all 31 pairs):
+  **0**. Point-estimate reversals: CenterPoint 2/28 (Fast-Poly vs MCTrack; 3DMOTFormer vs MCTrack), PCP-MV 1/3
+  (Kalman vs Kalman + own gap boxes: on +0.54 [+0.01,+1.61], off -2.33 [-3.11,-1.28], Holm p 0.53).
+  Kendall tau on vs off: CenterPoint 0.857 [0.643, 1.000]; PCP-MV 0.333 [-1.000, 0.333] (3 trackers).
+- Exploratory (NOT pre-registered; labelled as such if used): pairs whose 95% interval excludes 0 with interpolation on
+  but not off. Published pairs on CenterPoint: Fast-Poly - 3DMOTFormer +1.78 -> +0.29; MCTrack - 3DMOTFormer -2.02 ->
+  +0.08 (3DMOTFormer minus MCTrack). Also greedy/Kalman vs own gap boxes (CenterPoint), greedy vs Kalman (PCP-MV).
+  Reverse direction: PCP-MV greedy vs own gap boxes -0.40 ns -> -2.65 sig.
+- Reading: on LiDAR, gap-filling compresses or creates gaps between trackers but does not significantly reverse any
+  ordering. By the pre-registered decision rule, Step 0 is negative so far; it completes when the camera blocks
+  (MonoDIS, StreamPETR) are final. Not yet in the paper.

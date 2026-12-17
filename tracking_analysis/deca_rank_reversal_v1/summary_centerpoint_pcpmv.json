@@ -1,0 +1,935 @@
+{
+ "dets": [
+  "centerpoint",
+  "pcpmv"
+ ],
+ "B": 10000,
+ "seed": 20261217,
+ "family_pairs": 31,
+ "results": {
+  "centerpoint": {
+   "K": 150,
+   "trackers": [
+    "Released greedy",
+    "Kalman",
+    "Kalman + own gap boxes",
+    "Fast-Poly",
+    "3DMOTFormer",
+    "Poly-MOT",
+    "SimpleTrack",
+    "MCTrack"
+   ],
+   "point": {
+    "Released greedy": {
+     "on": 66.7450799787705,
+     "off": 65.18717041848339
+    },
+    "Kalman": {
+     "on": 65.81971607549251,
+     "off": 64.94708054507781
+    },
+    "Kalman + own gap boxes": {
+     "on": 64.6963436387687,
+     "off": 64.68487535068967
+    },
+    "Fast-Poly": {
+     "on": 72.42356375840849,
+     "off": 70.7306174047791
+    },
+    "3DMOTFormer": {
+     "on": 70.64279934454773,
+     "off": 70.43665089115821
+    },
+    "Poly-MOT": {
+     "on": 72.95593152065383,
+     "off": 71.32235009461282
+    },
+    "SimpleTrack": {
+     "on": 68.86936877634989,
+     "off": 68.59526134154991
+    },
+    "MCTrack": {
+     "on": 72.66622351472262,
+     "off": 70.3610302367102
+    }
+   },
+   "kendall_tau": {
+    "point": 0.8571428571428571,
+    "ci95": [
+     0.6428571428571429,
+     1.0
+    ]
+   },
+   "pairs": [
+    {
+     "on": {
+      "delta": 0.9253639032779981,
+      "ci95": [
+       -0.3453667044942249,
+       2.0320723233651803
+      ],
+      "p": 0.167
+     },
+     "off": {
+      "delta": 0.24008987340558008,
+      "ci95": [
+       -0.49944827249871704,
+       0.8782369425880399
+      ],
+      "p": 0.6162
+     },
+     "det": "centerpoint",
+     "i": "Released greedy",
+     "j": "Kalman",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.6162,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 2.048736340001811,
+      "ci95": [
+       0.7386261713213907,
+       3.3131961397409024
+      ],
+      "p": 0.002
+     },
+     "off": {
+      "delta": 0.5022950677937232,
+      "ci95": [
+       -0.7085397318772243,
+       1.907789904068461
+      ],
+      "p": 0.3956
+     },
+     "det": "centerpoint",
+     "i": "Released greedy",
+     "j": "Kalman + own gap boxes",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.3956,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -5.678483779637988,
+      "ci95": [
+       -7.211927947855075,
+       -4.826578035466979
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -5.543446986295708,
+      "ci95": [
+       -6.715791357216637,
+       -4.731747846873293
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Released greedy",
+     "j": "Fast-Poly",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -3.897719365777219,
+      "ci95": [
+       -4.8433290949041625,
+       -2.9155074381110255
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -5.249480472674827,
+      "ci95": [
+       -5.950514809030875,
+       -4.256882387209064
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Released greedy",
+     "j": "3DMOTFormer",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -6.210851541883333,
+      "ci95": [
+       -7.311497336962756,
+       -5.1003111917090935
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -6.135179676129432,
+      "ci95": [
+       -6.833992624638367,
+       -5.068173875220165
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Released greedy",
+     "j": "Poly-MOT",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -2.124288797579388,
+      "ci95": [
+       -3.2620411933699316,
+       -1.1573225949996422
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -3.4080909230665313,
+      "ci95": [
+       -4.363378437994709,
+       -2.5122537205217284
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Released greedy",
+     "j": "SimpleTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -5.921143535952112,
+      "ci95": [
+       -7.0519040822988615,
+       -4.872717055490963
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -5.1738598182268225,
+      "ci95": [
+       -6.208375247839513,
+       -4.463968996624504
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Released greedy",
+     "j": "MCTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 1.123372436723813,
+      "ci95": [
+       0.34519440626768205,
+       2.0423392392756496
+      ],
+      "p": 0.0056
+     },
+     "off": {
+      "delta": 0.26220519438814316,
+      "ci95": [
+       -0.5845916178754276,
+       1.3854727266309692
+      ],
+      "p": 0.4412
+     },
+     "det": "centerpoint",
+     "i": "Kalman",
+     "j": "Kalman + own gap boxes",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.4412,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -6.603847682915987,
+      "ci95": [
+       -8.116181555654945,
+       -5.585604603410073
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -5.783536859701288,
+      "ci95": [
+       -6.871026013369141,
+       -4.945021712864369
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman",
+     "j": "Fast-Poly",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -4.823083269055218,
+      "ci95": [
+       -5.923016353702032,
+       -3.51345926363703
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -5.4895703460804075,
+      "ci95": [
+       -6.199267977628595,
+       -4.402249427382595
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman",
+     "j": "3DMOTFormer",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -7.136215445161332,
+      "ci95": [
+       -8.19363079572107,
+       -5.8739360913904015
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -6.3752695495350125,
+      "ci95": [
+       -7.019897242028856,
+       -5.233725811713499
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman",
+     "j": "Poly-MOT",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -3.049652700857386,
+      "ci95": [
+       -4.470125817022293,
+       -1.6900928757755085
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -3.6481807964721114,
+      "ci95": [
+       -4.624279636118626,
+       -2.617805781833388
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman",
+     "j": "SimpleTrack",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -6.846507439230109,
+      "ci95": [
+       -8.070798022611752,
+       -5.528807195921888
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -5.413949691632403,
+      "ci95": [
+       -6.375605009405568,
+       -4.655575548291483
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman",
+     "j": "MCTrack",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -7.727220119639799,
+      "ci95": [
+       -9.389051066564706,
+       -6.685652551929436
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -6.045742054089431,
+      "ci95": [
+       -7.613922348341458,
+       -5.025544771521564
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman + own gap boxes",
+     "j": "Fast-Poly",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -5.94645570577903,
+      "ci95": [
+       -7.174174024627865,
+       -4.662871249937559
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -5.751775540468551,
+      "ci95": [
+       -6.9639433437118985,
+       -4.4803936986862025
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman + own gap boxes",
+     "j": "3DMOTFormer",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -8.259587881885144,
+      "ci95": [
+       -9.500960070438948,
+       -6.956524083437281
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -6.637474743923155,
+      "ci95": [
+       -7.810921695201112,
+       -5.272686015104765
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman + own gap boxes",
+     "j": "Poly-MOT",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -4.173025137581199,
+      "ci95": [
+       -5.668163045710442,
+       -2.8597394370014135
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -3.9103859908602545,
+      "ci95": [
+       -5.493051273521312,
+       -2.6160910252614022
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman + own gap boxes",
+     "j": "SimpleTrack",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -7.969879875953922,
+      "ci95": [
+       -9.341130768195193,
+       -6.582673314475889
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -5.676154886020546,
+      "ci95": [
+       -7.223309101096577,
+       -4.626589588260848
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman + own gap boxes",
+     "j": "MCTrack",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 1.7807644138607692,
+      "ci95": [
+       1.3635665811223128,
+       2.9270088229932187
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": 0.2939665136208802,
+      "ci95": [
+       -0.07875398958054558,
+       1.3394665136278907
+      ],
+      "p": 0.0824
+     },
+     "det": "centerpoint",
+     "i": "Fast-Poly",
+     "j": "3DMOTFormer",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0824,
+     "p_holm": 0.8240000000000001,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -0.5323677622453449,
+      "ci95": [
+       -0.8385799987379589,
+       0.45633425495555885
+      ],
+      "p": 0.5328
+     },
+     "off": {
+      "delta": -0.5917326898337238,
+      "ci95": [
+       -0.849911876105949,
+       0.3756697044713694
+      ],
+      "p": 0.4468
+     },
+     "det": "centerpoint",
+     "i": "Fast-Poly",
+     "j": "Poly-MOT",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.5328,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 3.5541949820586005,
+      "ci95": [
+       2.787496581853495,
+       4.767313477429977
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": 2.135356063229177,
+      "ci95": [
+       1.4043198398885335,
+       3.110126244634501
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Fast-Poly",
+     "j": "SimpleTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -0.24265975631412307,
+      "ci95": [
+       -0.7187490085172928,
+       0.8548685385937241
+      ],
+      "p": 0.9184
+     },
+     "off": {
+      "delta": 0.3695871680688856,
+      "ci95": [
+       -0.28696065907015034,
+       1.0501799592118717
+      ],
+      "p": 0.2596
+     },
+     "det": "centerpoint",
+     "i": "Fast-Poly",
+     "j": "MCTrack",
+     "published": true,
+     "reversal": true,
+     "ci_opposite": false,
+     "p_pair": 0.9184,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -2.313132176106114,
+      "ci95": [
+       -3.030337783711952,
+       -1.6435406517287663
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -0.8856992034546041,
+      "ci95": [
+       -1.4350437610686304,
+       -0.23814540719016222
+      ],
+      "p": 0.0078
+     },
+     "det": "centerpoint",
+     "i": "3DMOTFormer",
+     "j": "Poly-MOT",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0078,
+     "p_holm": 0.09359999999999999,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 1.7734305681978313,
+      "ci95": [
+       0.9129318442741075,
+       2.407244137652394
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": 1.8413895496082966,
+      "ci95": [
+       0.9278712406939021,
+       2.4026908439892103
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "3DMOTFormer",
+     "j": "SimpleTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -2.0234241701748923,
+      "ci95": [
+       -2.962827716657117,
+       -1.2226978193480034
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": 0.07562065444800536,
+      "ci95": [
+       -0.9441999401002062,
+       0.46410833062973783
+      ],
+      "p": 0.531
+     },
+     "det": "centerpoint",
+     "i": "3DMOTFormer",
+     "j": "MCTrack",
+     "published": true,
+     "reversal": true,
+     "ci_opposite": false,
+     "p_pair": 0.531,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 4.086562744303945,
+      "ci95": [
+       3.1421090550989925,
+       4.841032424223064
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": 2.7270887530629007,
+      "ci95": [
+       1.8050448638016177,
+       3.1991231076952844
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Poly-MOT",
+     "j": "SimpleTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 0.2897080059312218,
+      "ci95": [
+       -0.5411877699044051,
+       1.1174291074135503
+      ],
+      "p": 0.5422
+     },
+     "off": {
+      "delta": 0.9613198579026094,
+      "ci95": [
+       -4.136758410098451e-05,
+       1.2474095546400348
+      ],
+      "p": 0.0502
+     },
+     "det": "centerpoint",
+     "i": "Poly-MOT",
+     "j": "MCTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.5422,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -3.7968547383727236,
+      "ci95": [
+       -4.76684990593505,
+       -2.677906943631936
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -1.7657688951602912,
+      "ci95": [
+       -2.688499928594152,
+       -1.0807453601149741
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "SimpleTrack",
+     "j": "MCTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    }
+   ]
+  },
+  "pcpmv": {
+   "K": 150,
+   "trackers": [
+    "Released greedy",
+    "Kalman",
+    "Kalman + own gap boxes"
+   ],
+   "point": {
+    "Released greedy": {
+     "on": 72.82055376675719,
+     "off": 70.58221432910761
+    },
+    "Kalman": {
+     "on": 73.7554943907362,
+     "off": 70.90346275819843
+    },
+    "Kalman + own gap boxes": {
+     "on": 73.22032783602685,
+     "off": 73.22975867090733
+    }
+   },
+   "kendall_tau": {
+    "point": 0.3333333333333333,
+    "ci95": [
+     -1.0,
+     0.3333333333333333
+    ]
+   },
+   "pairs": [
+    {
+     "on": {
+      "delta": -0.9349406239790081,
+      "ci95": [
+       -1.741360408712672,
+       -0.09637230957091295
+      ],
+      "p": 0.0324
+     },
+     "off": {
+      "delta": -0.32124842909081464,
+      "ci95": [
+       -0.7512234202361007,
+       0.1464123634057761
+      ],
+      "p": 0.2158
+     },
+     "det": "pcpmv",
+     "i": "Released greedy",
+     "j": "Kalman",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.2158,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -0.39977406926966497,
+      "ci95": [
+       -1.0381334469688175,
+       0.7342079282759327
+      ],
+      "p": 0.7066
+     },
+     "off": {
+      "delta": -2.6475443417997124,
+      "ci95": [
+       -3.429468998818869,
+       -1.475743058253395
+      ],
+      "p": 0.0
+     },
+     "det": "pcpmv",
+     "i": "Released greedy",
+     "j": "Kalman + own gap boxes",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.7066,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 0.5351665547093432,
+      "ci95": [
+       0.006381017729890924,
+       1.6092656158404521
+      ],
+      "p": 0.048
+     },
+     "off": {
+      "delta": -2.326295912708898,
+      "ci95": [
+       -3.1071669372877992,
+       -1.279332554931211
+      ],
+      "p": 0.0002
+     },
+     "det": "pcpmv",
+     "i": "Kalman",
+     "j": "Kalman + own gap boxes",
+     "published": false,
+     "reversal": true,
+     "ci_opposite": true,
+     "p_pair": 0.048,
+     "p_holm": 0.528,
+     "significant_reversal": false
+    }
+   ]
+  }
+ }
+}
