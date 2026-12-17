@@ -1505,3 +1505,17 @@ control: I0r equals the official I0 exactly for all five submissions that have o
 - Correction to section 49's first evidence: the AMOTA-weighted correct share (30%) is lower than the 52-57% TP share of the
   scored-set growth at the best-MOTA threshold. Different quantities (all recall levels, weighted, vs one threshold, on-off
   difference); the update/paper should use the confirmatory number once all four trackers are in.
+
+## 51. StreamPETR SimpleTrack final (17 Dec 2026, 23:33 UTC)
+- Both ST finishers were stuck on `while [ -e /proc/$X ]`: the orphaned ST_I0 extracts (3594414 SP, 3618314 MD) finished but
+  stay zombies (parent jupyter-lab, never reaped). SP finisher restarted with X=0 at 23:25; MonoDIS gets the same via
+  run_guard/fix_MD_zombie.sh once both ST_RULE tables exist. Lesson: test completion by the output file, not /proc.
+- StreamPETR SimpleTrack, all four arms validated (1.11e-16); tracks identical before/after the final driver rerun:
+  ST I1 45.91, I0 45.95: I1 - I0 -0.04 [-0.09, -0.01] (tiny, interval excludes 0).
+  ST_RULE I1 44.63, I0 45.78. Rule linker - ST: -1.28 [-1.88, -0.73] with interpolation on (ped -4.07, moto -3.05),
+  -0.17 [-0.38, +0.12] off; ST_RULE I1 - I0 -1.15 [-1.71, -0.73].
+- Reading (bounded): on CenterPoint the same linker helped SimpleTrack (+1.42 [+0.65, +2.01], section 4x); on StreamPETR it hurts,
+  and nearly all the harm appears only with evaluator interpolation on. Consistent with the sign hypothesis (fills between
+  wrongly joined camera fragments are scored as FPs), not tested. Before Holm over the enlarged family.
+- StreamPETR now final: Fast-Poly, Poly-MOT, SimpleTrack (3 of 6). Remaining: released greedy, Kalman (KF_PRED, KF_RULE arms
+  pending), MCTrack rerun.
