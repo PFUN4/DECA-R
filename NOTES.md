@@ -1487,3 +1487,21 @@ control: I0r equals the official I0 exactly for all five submissions that have o
 - Weekly update wording revised per supervisor (insufficiently quantified; to the best of our knowledge; statistical
   validation and reproducibility; automatically generated). MCTrack rank stated among the 7 trackers of Fig. gapfill
   (2nd -> 4th), with a footnote explaining the paper table's 15 CenterPoint configurations (4th -> 8th).
+
+## 50. StreamPETR Fast-Poly final; first tracker of the filled-box AMOTA attribution (17 Dec 2026, 22:15 UTC)
+- Memory incident 19:44-20:12: both camera repairs fired on one memory reading (4 jobs, ~30 GB); guard paused 7 jobs at 47 GB,
+  no OOM. Repairs killed (PID + cwd checked) and requeued behind run_guard/heavy_lib.sh (one start at a time, anon + need
+  <= 38 GB for 10 min). MonoDIS Kalman track files unchanged (sha256 vs 19:44).
+- StreamPETR Fast-Poly (deca_camera_streampetr_v1/fastpoly), all four arms validated (<= 2.2e-16):
+  I1 53.12, I0 52.62; FP_I1 - FP_I0 +0.50 [+0.09, +0.76] p(<=0) 0.0064 (car +1.06, ped +0.84). Rule linker: -0.05 (I1),
+  -0.04 (I0), no effect. Before Holm over the enlarged family.
+- StreamPETR point estimates without intervals yet: released greedy -0.97, Kalman -1.95 (on - off).
+- deca_filled_amota_v1 (pre-registered fdfbdd5), Poly-MOT / CenterPoint, VALID (AMOTA <= 1e-12 and best-MOTA TP/FP/IDS exact):
+  62,416 filled boxes; AMOTA-weighted scored share 3.0%; near-object share 7.5% unweighted vs 35.5% AMOTA-weighted;
+  correct-location share among scored fills 30.3% [26.7, 33.7] (H1 vs 7.5%: p < 1e-4).
+  By weight bin (n / near / correct when scored): 0: 34,151 / 0.02 / -; (0,.25]: 26,890 / 0.11 / 0.16;
+  (.25,.5]: 872 / 0.66 / 0.60; (.5,.75]: 424 / 0.58 / 0.54; (.75,1]: 79 / 0.77 / 0.72.
+  H2 (near share rises with weight): from 0.02 to 0.58-0.77, but not strictly monotone (dip in (.5,.75]); report as such.
+- Correction to section 49's first evidence: the AMOTA-weighted correct share (30%) is lower than the 52-57% TP share of the
+  scored-set growth at the best-MOTA threshold. Different quantities (all recall levels, weighted, vs one threshold, on-off
+  difference); the update/paper should use the confirmatory number once all four trackers are in.
