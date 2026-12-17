@@ -1,0 +1,195 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs,graphicx,xcolor,enumitem,amsmath}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{paper/figures/}}
+\setlist{itemsep=2pt,topsep=3pt}
+\emergencystretch=3em
+\newcommand{\pend}{\textcolor{orange!80!black}{\textbf{[running]}}}
+\title{Weekly update, 11--17 December 2026\\[4pt]\large What Does AMOTA Reward? Evaluator Gap-Filling in 3D Multi-Object Tracking}
+\author{DECA-R tracking analysis}
+\date{17 December 2026}
+\begin{document}
+\maketitle
+
+\section*{Summary}
+This week the analysis moved from one tracker on two LiDAR-based detectors to \textbf{seven trackers on four detectors,
+including two camera-only ones}. The central result held: the nuScenes evaluator's gap-filling is worth 1.6--2.9 AMOTA for
+six of nine LiDAR-based tracker/detector pairs, all surviving Holm correction. The camera runs add a new finding: the
+effect is \textbf{not uniform}. On camera-only detections it is small or \emph{negative}, $-1.90$ points for MCTrack. A
+pre-registered test finds \textbf{no significant rank reversal} on LiDAR, so the paper is framed as an analysis paper
+(Variant A below). The camera runs finish over the next 1--2 days.
+
+\section{Research question and aim}
+\paragraph{The question.} Before it computes AMOTA, the official nuScenes evaluator post-processes every submitted track.
+Wherever a track skips frames, it fills the gap with linearly interpolated boxes that the tracker never produced, and
+those boxes are scored as if the tracker had output them. A track that disappears for three frames behind a parked
+truck and reappears is credited with three boxes it never predicted. So when a paper reports that tracker A beats tracker
+B by one AMOTA point, how much of that point was earned by the tracker, and how much was written in by the evaluator?
+
+\noindent\textbf{Research question:} \emph{How much of a 3D tracker's reported AMOTA comes from the evaluator's own
+gap-filling, for which trackers, detectors and object classes, and what tracker behaviour does this step reward or
+penalise?}
+
+\paragraph{Aim.} To measure the evaluator's contribution on a fixed submission, with confidence intervals, across
+published trackers and detectors of different sensor types. To explain the mechanism behind it. And to give the field a
+simple reporting fix: AMOTA with evaluator interpolation disabled, alongside the official score.
+
+\paragraph{Why it matters.} Recent trackers are separated by 1--2 AMOTA points. If the evaluator itself contributes 2--3
+points, and the amount depends on the tracker's design, then part of the reported progress measures how well a tracker
+fits the evaluator rather than how well it tracks.
+
+\section{Approach}
+\begin{enumerate}
+\item \textbf{One control, applied everywhere.} Each submission is scored twice with the official devkit (1.1.11): as
+released (interpolation on, I1) and with interpolation disabled for predictions only (I0). Ground truth is untouched,
+so the difference I1$-$I0 is exactly the evaluator's contribution.
+\item \textbf{Trackers run from their authors' code at the authors' settings.} Released greedy (CenterPoint-style), our
+Kalman tracker, Fast-Poly, Poly-MOT, MCTrack, SimpleTrack and 3DMOTFormer. Reproduced val AMOTA is close to the authors'
+numbers (e.g.\ Poly-MOT 72.96 vs 73.1 reported; the MCTrack gap of 1.3 is stated as a limitation).
+\item \textbf{Four detectors, three sensor set-ups.} PCP-MV (LiDAR+camera), CenterPoint (LiDAR), MonoDIS (camera, the
+official nuScenes camera baseline) and StreamPETR (camera, ICCV 2023). We ran StreamPETR ourselves on the DGX (approved
+40 GB template) and reproduced its published detection accuracy: \textbf{NDS 57.13 / mAP 48.18}, against 57.1 / 48.2 published.
+\item \textbf{Statistics.} Paired scene bootstrap (150 val scenes, $B=10{,}000$), Holm adjustment over each family of
+tests, and every recomputed AMOTA checked against the official evaluator output (agreement to $10^{-15}$).
+\item \textbf{Diagnostics that explain the effect.} An exact reach/quality decomposition of AMOTA with ground-truth
+oracles; counts of filled boxes inside the devkit; and where filled boxes land relative to real objects.
+\item \textbf{Safeguards.} Nothing is tuned on val (the one setting, the horizon $H$, was chosen on train). A claims
+ledger re-derives every number in the paper from the result files: 136 numbers, 0 failures. All 27 bibliography entries
+were checked against their sources. Tests added this week were fixed in code and committed before they ran.
+\end{enumerate}
+
+\section{Results this week}
+\begin{figure}[h]\centering
+\includegraphics[width=0.8\linewidth]{fig_gapfill}
+\caption{Gap-fill gain (AMOTA with evaluator interpolation on minus off) per tracker/detector pair on LiDAR-based
+detections, with 95\% paired scene-bootstrap intervals (figure from the paper).}
+\end{figure}
+
+\subsection*{R1. The effect is large on LiDAR-based detections, and now covers three more published trackers}
+\begin{itemize}
+\item Gap-filling is significant in \textbf{6 of 9} pairs, all surviving Holm, and worth \textbf{1.6--2.9 AMOTA}. For
+Fast-Poly, Poly-MOT and MCTrack it is positive in all seven classes. MCTrack (added this week): $+2.31$ [$+1.39$, $+2.76$].
+\item The null cases have a mechanism, not noise. SimpleTrack ($+0.27$, n.s.) drops a track at its second missed frame,
+so its gaps are at most one frame long and the devkit fills only 425 boxes (0.09\%). 3DMOTFormer fills its own gaps (518
+filled boxes, 0.08\%). For the trackers with large gains, the evaluator fills 6--29\% of their boxes.
+\item \textbf{It can reorder methods.} On CenterPoint, MCTrack ranks 4th of 15 configurations with interpolation on and
+8th with it off. Its lead over 3DMOTFormer is $+2.03$ on and $-0.08$ off.
+\end{itemize}
+
+\subsection*{R2. The evaluator's interpolation weights are time-reversed; the gain does not depend on this}
+For gaps of two frames or more, the devkit applies the interpolation weights in reverse, an open issue upstream
+(\#1141; we do not claim it as our discovery). With the weights corrected, the gain is the same or larger for every
+submission (e.g.\ released greedy on PCP-MV $+2.24\to+2.35$; Fast-Poly $+1.69\to+1.85$). Most filled boxes cannot be
+correct: only \textbf{39--46\%} (PCP-MV) and \textbf{7--14\%} (CenterPoint) lie within 2\,m of a real object of their
+class.
+
+\subsection*{R3. The metric penalises a tracker for predicting through gaps}
+A tracker that writes its own predicted boxes after a track's last detection scores lower than the same tracker leaving
+the gap empty (up to 5.6 points for pedestrians). Limiting own predictions to $H=1$ frame (chosen on train) beats
+writing six frames, and this survives Holm. We do not claim it beats leaving gaps empty.
+
+\subsection*{R4. Where the remaining headroom is}
+The reach/quality decomposition is now complete for six trackers. For trucks and trailers the largest lever is
+suppressing false tracks (oracle $+16.5$ to $+24.0$ AMOTA), not association (oracle $+1.5$ to $+7.0$).
+\emph{Negative result:} a track classifier using PCP-MV's own BEV features does not realise this headroom
+($+0.06$ [$-0.93$, $+0.92$]), although an oracle re-scoring shows it exists ($+2.17$ [$+1.21$, $+3.96$]).
+
+\subsection*{R5. New: on camera-only detections the effect is small or negative (preliminary)}
+\begin{center}\small
+\begin{tabular}{llcccc}
+\toprule
+Detector & Tracker & On & Off & On $-$ off [95\% CI] & Status\\
+\midrule
+MonoDIS & Fast-Poly & 26.35 & 25.88 & $+0.47$ [$+0.00$, $+0.92$] & final\\
+MonoDIS & Poly-MOT & 26.48 & 26.45 & $+0.03$ [$-0.47$, $+0.63$] & final\\
+MonoDIS & MCTrack & 25.53 & 27.43 & $\mathbf{-1.90}$ [$-3.08$, $-0.75$] & final\\
+MonoDIS & 3 more trackers & & & & \pend\\
+StreamPETR & Poly-MOT & 52.84 & 52.47 & $+0.37$ [$-0.10$, $+0.64$] & final\\
+StreamPETR & 5 more trackers & & & & \pend\\
+\bottomrule
+\end{tabular}
+\end{center}
+On MonoDIS, gap-filling makes MCTrack \emph{worse}. For cars, the filled boxes add about 8,800 false positives for about
+500 true positives. (Where camera filled boxes land is measured next week.) The effect
+therefore depends on both the tracker and the detector: on LiDAR it is a 2--3 point bonus, while on camera it can be a
+penalty. Whether the sign follows the tracker's gap handling is a hypothesis we will test when the camera blocks are
+complete. Holm correction over the enlarged family is applied once all pairs are final.
+
+\subsection*{R6. Does gap-filling change which tracker wins? A pre-registered test (LiDAR)}
+We fixed the test before running it (committed in code). For every pair of trackers on a detector, we asked whether
+their order flips with interpolation turned off, with both intervals excluding zero and Holm over all pairs.
+\begin{itemize}
+\item \textbf{0 significant reversals} over 31 pairs (CenterPoint 28, PCP-MV 3). Point-estimate reversals: 2/28 and 1/3.
+\item Rankings are largely stable on CenterPoint: Kendall $\tau=0.86$ [0.64, 1.00] between the on and off rankings.
+\item Exploratory, not pre-registered: two significant gaps between published trackers vanish with interpolation off
+(Fast-Poly over 3DMOTFormer $+1.78\to+0.29$; MCTrack over 3DMOTFormer $+2.02\to-0.08$).
+\end{itemize}
+On LiDAR, gap-filling compresses or erases margins between trackers but does not reverse them. The same test runs on the
+camera detectors when they are final.
+
+\section{Paper status and framing (Variant A)}
+The paper (``What Does AMOTA Reward?'') is complete for LiDAR: all sections, figures and tables, Limitations, and the
+claims ledger. It is kept in sync on Overleaf in the \texttt{paper} folder of \texttt{deca\_r\_tracking\_report}. Given R5 and R6, we frame it
+as an \textbf{analysis paper (Variant A)}. Its contribution is that gap-filling is large but tracker- and
+detector-dependent, with the mechanism explained. It does not claim that the field's rankings are wrong. Draft abstract,
+camera numbers to be finalised:
+
+\begin{quote}\small
+AMOTA, the primary metric of the nuScenes tracking benchmark, is computed after the official evaluator fills every gap
+inside a predicted track with linearly interpolated boxes. We isolate this step with a single control, the same
+evaluation with interpolation disabled for predictions only, and apply it to seven trackers, five of them recent published trackers, on
+four detectors spanning LiDAR, LiDAR--camera and camera-only input. The effect is large but not uniform. It is worth 1.6
+to 2.9 AMOTA for six of nine LiDAR-based pairs, enough to reorder published trackers, yet on camera-only detections it
+falls to $-1.9$ points, where the same tracker (MCTrack) loses accuracy because filled boxes add false positives faster
+than true ones. The metric also penalises a tracker's own predicted boxes after a track's last detection, by up to 5.6
+points for pedestrians, and most filled boxes lie far from any object. An exact reach/quality decomposition of AMOTA with
+ground-truth oracles locates the remaining headroom, and most wrong track joins are invisible to AMOTA, HOTA and IDF1
+alike. All results use paired scene-bootstrap intervals with Holm adjustment, and nothing is tuned on validation data.
+We recommend reporting AMOTA with evaluator interpolation disabled alongside the official score, and release the control.
+\end{quote}
+
+\paragraph{Venue.} ICCV 2027 (deadline around early March) remains possible only if the camera blocks show significant
+rank reversals. These would support the stronger claim that the evaluator changes the field's conclusions; in that case
+we would add four more published trackers (ImmortalTracker, GNN-PMB, ShaSTA, Chiu et al.), about 2--3 days of CPU. If
+not, we submit Variant A to RA-L/IROS or T-ITS. The decision falls within the next week, once the camera rank test is in.
+
+\section{Still running}
+All on the CPU workspace; no GPU is in use.
+\begin{center}\small
+\begin{tabular}{p{6.2cm}p{5.2cm}p{3.2cm}}
+\toprule
+Run & Remaining & Expected\\
+\midrule
+MonoDIS: SimpleTrack & 3 per-scene extractions, then bootstrap & night of 17 Dec\\
+MonoDIS: Kalman arms (repair of 2 jobs) & 1 extraction + 1 evaluation & night of 17 Dec\\
+StreamPETR: SimpleTrack, Kalman arms, released greedy & extractions, then bootstrap & 18 Dec\\
+StreamPETR: MCTrack (rerun, alone) & tracking + 8 jobs & 18 Dec, afternoon\\
+StreamPETR: Fast-Poly (repair) & 1 evaluation + 1 extraction & 18 Dec\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each extraction takes 4--12 hours on the shared machine (load 250--370 on 256 cores). Several times this week the 50 GB memory
+limit was hit and processes were killed. Killed jobs are rerun from the same inputs, finished results are kept, and
+each repaired run is checked byte-for-byte against its track files before its numbers are used.
+
+\section{Plan for next week}
+\begin{enumerate}
+\item Integrate the MonoDIS and StreamPETR blocks into the paper: table, figure, Holm over the enlarged family, abstract
+and contributions (from ``general'' to ``tracker- and detector-dependent''), claims ledger.
+\item Run the rank-reversal test on the camera detectors and take the venue decision.
+\item Test the sign hypothesis: does the effect's sign follow how a tracker handles gaps?
+\item Corrected-weight re-evaluation and filled-box placement for the remaining trackers, including the camera ones.
+\item Convert to the chosen venue's template; prepare the code release.
+\item Afterwards: the method paper, built on what the analysis shows (false-track suppression for large vehicles;
+causal handling of gaps).
+\end{enumerate}
+
+\section*{Questions for you}
+\begin{enumerate}
+\item Venue: are you happy with RA-L/IROS or T-ITS for Variant A if the camera rank test is negative, rather than ICCV?
+\item Is the 2--3 days for four more published trackers worth it if the camera test is positive?
+\end{enumerate}
+\end{document}

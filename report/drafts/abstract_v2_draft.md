@@ -8,7 +8,7 @@ main.tex keeps the v1 abstract until the camera block is final (claims ledger mu
 AMOTA, the primary metric of the nuScenes tracking benchmark, is computed after the official evaluator fills every
 gap inside a predicted track with linearly interpolated boxes. We isolate this step with a single control, the same
 evaluation with interpolation disabled for predictions only, and apply it to [N=TBD] tracker/detector pairs: seven
-trackers, four of them published, on four detectors spanning LiDAR, LiDAR-camera and camera-only input. The effect
+trackers, five of them recent published trackers, on four detectors spanning LiDAR, LiDAR-camera and camera-only input. The effect
 is large but not uniform. It is worth 1.6 to 2.9 AMOTA for six of nine LiDAR-based pairs, enough to reorder
 published trackers, yet on camera-only detections it ranges from [TBD] to -1.9 points, where the same tracker
 (MCTrack) loses accuracy because, for cars, filled boxes add 8,800 false positives for 500 true ones. [HYPOTHESIS, to
