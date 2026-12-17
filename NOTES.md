@@ -1472,3 +1472,18 @@ control: I0r equals the official I0 exactly for all five submissions that have o
 - Reading: on LiDAR, gap-filling compresses or creates gaps between trackers but does not significantly reverse any
   ordering. By the pre-registered decision rule, Step 0 is negative so far; it completes when the camera blocks
   (MonoDIS, StreamPETR) are final. Not yet in the paper.
+
+## 49. Why AMOTA rises although only 7-14% of filled CenterPoint boxes are near an object (17 Dec 2026)
+- Question raised by the supervisor's review of the update. Existing outputs only (no new run). The devkit reports
+  TP/FP/FN/IDS at each class's best-MOTA threshold (evaluate.py L143-156, nanargmax(md.mota)); summed over 7 classes,
+  interpolation on - off: Poly-MOT dTP +1,134 dFP +1,062 dFN -1,075 dIDS -59; MCTrack +2,289 / +1,707 / -2,232 / -57;
+  Fast-Poly +2,672 / +2,512 / -2,630 / -42; released greedy +1,269 / +991 / -1,024 / -245.
+- Filled boxes (deca_gap_count_v2) 62,416 / 62,530 / 38,965 / 63,451; near a same-class GT within 2 m (filled_fate,
+  official placement) 4,651 (7.5%) / 6,223 (10.0%) / 4,148 (10.6%) / 8,668 (13.7%).
+- Reading (indicative): dTP+dFP is only 3.5-13% of filled boxes, and 52-57% of it is TP. Working explanation: fills in
+  confident (real) tracks are mostly correct and scored; fills in low-score false tracks are mostly wrong and mostly
+  below the threshold. Caveat: I1 and I0 each pick their own best-MOTA threshold, so not a same-threshold comparison.
+- To do (confirmatory): per recall level attribution of filled boxes, split by track score. Then a paper sentence.
+- Weekly update wording revised per supervisor (insufficiently quantified; to the best of our knowledge; statistical
+  validation and reproducibility; automatically generated). MCTrack rank stated among the 7 trackers of Fig. gapfill
+  (2nd -> 4th), with a footnote explaining the paper table's 15 CenterPoint configurations (4th -> 8th).
