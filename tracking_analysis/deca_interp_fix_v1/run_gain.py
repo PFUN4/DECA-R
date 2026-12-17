@@ -35,7 +35,7 @@ def work(q):
         od.mkdir(parents=True, exist_ok=True)
         p = subprocess.run(['nice', '-n', '19', sys.executable, __file__, 'eval', n, s], stdout=open(od/'eval.log', 'w'), stderr=subprocess.STDOUT)
         print('JOB', n, s, 'exit', p.returncode, flush=True)
-q = list(jobs); T = [threading.Thread(target=work, args=(q,)) for _ in range(2)]
+q = list(jobs); T = [threading.Thread(target=work, args=(q,)) for _ in range(int(__import__('os').environ.get('PAR', '2')))]
 [t.start() for t in T]; [t.join() for t in T]
 def am(p): return json.load(open(p))['label_metrics']['amota']
 def mean(d): return 100*sum(d[c] for c in CL)/7

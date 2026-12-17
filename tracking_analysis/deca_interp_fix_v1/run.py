@@ -11,7 +11,10 @@ SUB = {'PUB_PCP': (R/'PCP-MV/tools/nusc_tracking/res/tracking_result.json', R/'P
        'FP_CP': (R/'deca_fastpoly_v1/FP/tracking_result.json', R/'deca_fastpoly_v1/FP/val_I1'),
        'PUB_CP': (R/'deca_second_detector_v1/PUB/tracking_result.json', R/'deca_second_detector_v1/PUB/val_I1'),
        'MF_CP': (R/'deca_3dmotformer_v1/analysis/MF/tracking_result.json', R/'deca_3dmotformer_v1/analysis/MF/val_I1'),
-       'KF_CP': (R/'deca_second_detector_v1/KF/tracking_result.json', R/'deca_second_detector_v1/KF/val_I1')}
+       'KF_CP': (R/'deca_second_detector_v1/KF/tracking_result.json', R/'deca_second_detector_v1/KF/val_I1'),
+       'PM_CP': (R/'deca_published_trackers_v1/PM/tracking_result.json', R/'deca_published_trackers_v1/PM/val_I1'),
+       'MC_CP': (R/'deca_published_trackers_v1/MC/tracking_result.json', R/'deca_published_trackers_v1/MC/val_I1'),
+       'ST_CP': (R/'deca_published_trackers_v1/ST/tracking_result.json', R/'deca_published_trackers_v1/ST/val_I1')}
 if len(sys.argv) == 3 and sys.argv[1] == 'eval':
     import nuscenes.eval.tracking.loaders as TL
     import nuscenes.eval.tracking.evaluate as E
