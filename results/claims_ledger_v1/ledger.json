@@ -1,5 +1,5 @@
 {
- "checked": 136,
+ "checked": 142,
  "failed": 0,
  "entries": [
   {
@@ -676,6 +676,36 @@
    "written": "14",
    "derived": 13.660935209846969,
    "source": "CenterPoint max"
+  },
+  {
+   "written": "35",
+   "derived": 34.8982938829339,
+   "source": "filled_amota AMOTA-weighted near, min"
+  },
+  {
+   "written": "46",
+   "derived": 46.100142631921194,
+   "source": "max"
+  },
+  {
+   "written": "27",
+   "derived": 26.86461214597773,
+   "source": "filled_amota correct among scored, min"
+  },
+  {
+   "written": "42",
+   "derived": 42.24264587599442,
+   "source": "max"
+  },
+  {
+   "written": "36",
+   "derived": 36.13242653663544,
+   "source": "filled_amota never scored, min"
+  },
+  {
+   "written": "56",
+   "derived": 56.25139932832241,
+   "source": "max"
   },
   {
    "written": "0.1",

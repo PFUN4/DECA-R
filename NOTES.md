@@ -1519,3 +1519,17 @@ control: I0r equals the official I0 exactly for all five submissions that have o
   wrongly joined camera fragments are scored as FPs), not tested. Before Holm over the enlarged family.
 - StreamPETR now final: Fast-Poly, Poly-MOT, SimpleTrack (3 of 6). Remaining: released greedy, Kalman (KF_PRED, KF_RULE arms
   pending), MCTrack rerun.
+
+## 52. Filled-box AMOTA attribution: the four CenterPoint trackers of the update table (18 Dec 2026, ~02:30 UTC)
+All VALID (AMOTA <= 1e-12, best-MOTA TP/FP/IDS exact). n / scored(w) / near unweighted / near AMOTA-weighted /
+matched among scored [95% CI] / never scored:
+  Poly-MOT 62,416 / 3.0% / 7.5% / 35.5% / 30.3% [26.7, 33.7] / 54.7%
+  MCTrack 62,530 / 3.7% / 10.0% / 46.1% / 42.2% [38.7, 45.6] / 56.3%
+  Fast-Poly 38,965 / 4.5% / 10.6% / 39.2% / 34.3% [30.2, 38.3] / 36.1%
+  Released greedy 63,451 / 4.8% / 13.7% / 34.9% / 26.9% [23.6, 30.1] / 37.0%
+- H1 holds for all four (p < 1e-4). H2 (near share rises with weight): never-scored 2-11% near, weight > 0.25 bins 58-84%;
+  not strictly monotone in two trackers (Poly-MOT .66/.58/.77, Fast-Poly .66/.62/.84); stated as "rises from ... to ...".
+- SimpleTrack / CenterPoint (425 filled): matched 31.3% [7.4, 57.5]; too few boxes to matter. Remaining 4 configurations running.
+- Paper (Sec. gapfill, after the 39-46% / 7-14% sentence): weighted 35-46% near, 27-42% matched among scored, 36-56% never
+  scored; ledger +6 entries (142 checked, 0 failed). Weekly update: contradiction section rewritten with the confirmatory
+  table; the section 49 52-57% figure (best-MOTA scored-set growth) dropped. Progress: StreamPETR 3/6.

@@ -126,40 +126,41 @@ $-0.75$]; for cars the filled boxes add about 8,800 false positives for 500 true
 trackers are compared.
 \end{keybox}
 
-\section{An apparent contradiction, and its likely resolution}
+\section{An apparent contradiction, and its resolution}
 If only 7--14\% of the boxes the evaluator generates on CenterPoint detections lie within 2\,m of a real object, why
-does AMOTA rise by up to 2.3 points? The 7--14\% is counted over \emph{all} generated boxes, without score thresholds.
-AMOTA does not weigh boxes equally. Every generated box inherits its track's averaged score, and each recall level is
-scored at a score threshold, so boxes in low-score tracks count only at the loosest thresholds. The evaluator's own
-outputs show that most generated boxes never reach the scored set:
+does AMOTA rise by up to 2.3 points? The 7--14\% counts every generated box once. AMOTA does not: every generated box
+inherits its track's averaged score, and each of AMOTA's 40 recall levels is scored above a score threshold, so a box in a
+low-score track counts at few recall levels or none. We measured this directly, in an analysis fixed in advance: a replay
+of the official evaluator that records, at every recall level, whether each generated box is scored and whether it is
+matched to a real object. The replay reproduces the official AMOTA to $10^{-12}$ and the reported TP, FP and IDS exactly.
 
 \begin{center}\small
-\begin{tabular}{lrrrrrr}
+\begin{tabular}{lrrrrr}
 \toprule
-CenterPoint, interpolation on $-$ off & Generated & Near an object & $\Delta$TP & $\Delta$FP & $\Delta$FN & $\Delta$IDS\\
+CenterPoint & Generated & \multicolumn{2}{c}{Near a real object} & Matched, among & Never\\
+ & boxes & all boxes & weighted as AMOTA & scored boxes [95\% CI] & scored\\
 \midrule
-Poly-MOT & 62,416 & 4,651 (7.5\%) & $+1{,}134$ & $+1{,}062$ & $-1{,}075$ & $-59$\\
-MCTrack & 62,530 & 6,223 (10.0\%) & $+2{,}289$ & $+1{,}707$ & $-2{,}232$ & $-57$\\
-Fast-Poly & 38,965 & 4,148 (10.6\%) & $+2{,}672$ & $+2{,}512$ & $-2{,}630$ & $-42$\\
-Released greedy & 63,451 & 8,668 (13.7\%) & $+1{,}269$ & $+991$ & $-1{,}024$ & $-245$\\
+Poly-MOT & 62,416 & 7.5\% & 35.5\% & 30.3\% [26.7, 33.7] & 55\%\\
+MCTrack & 62,530 & 10.0\% & 46.1\% & 42.2\% [38.7, 45.6] & 56\%\\
+Fast-Poly & 38,965 & 10.6\% & 39.2\% & 34.3\% [30.2, 38.3] & 36\%\\
+Released greedy & 63,451 & 13.7\% & 34.9\% & 26.9\% [23.6, 30.1] & 37\%\\
 \bottomrule
 \end{tabular}
 \end{center}
-{\small TP, FP, FN and IDS are the evaluator's reported counts, at each class's best-MOTA score threshold, summed over the
-seven classes.}
+{\small Weighted as AMOTA: each generated box counts by the share of the 40 recall levels at which it is scored. Intervals:
+paired scene bootstrap, 10,000 resamples.}
 
 \begin{itemize}
-\item At the reporting threshold, the number of scored boxes ($\Delta$TP$+\Delta$FP) grows by only \textbf{3.5--13\%} of
-the number of generated boxes. The rest sit in low-score tracks, mostly false tracks, which also have the most gaps.
-\item Among the boxes that are scored, \textbf{52--57\% are true positives}, far above 7--14\%. Each of them also removes
-a missed object ($\Delta$FN $\approx -\Delta$TP), and identity switches fall.
-\item \textbf{Working explanation:} boxes generated inside confident tracks, which follow real objects, are mostly correct
-and are scored. The many boxes generated inside low-confidence false tracks are mostly wrong but are largely excluded
-by the score threshold. AMOTA therefore rewards the correct minority and barely sees the incorrect majority.
+\item \textbf{The weighting resolves it.} Weighted as AMOTA weights them, \textbf{35--46\%} of the generated boxes lie
+near a real object, 2.5 to 5 times the unweighted 7--14\%. Among the generated boxes that are scored, \textbf{27--42\%}
+are matched to an object (all four trackers $p<10^{-4}$ against the unweighted share).
+\item \textbf{Most wrong boxes are never scored.} 36--56\% of the generated boxes pass no recall-level threshold at all;
+only 2--11\% of these lie near an object.
+\item \textbf{The boxes AMOTA weighs most are mostly right.} Boxes scored at more than a quarter of the recall levels
+(1,375--2,247 per tracker) lie near an object in 58--84\% of cases, depending on the tracker and weight band.
 \end{itemize}
-This is first evidence, not yet a result. With interpolation on and off, the evaluator picks its own best threshold, so
-the two columns are not compared at the same threshold. The exact attribution, at every recall level AMOTA uses and split
-by track score, is in progress.
+AMOTA therefore rewards the correct minority of generated boxes, in confident tracks that follow real objects, and barely
+sees the incorrect majority, in low-score false tracks that flicker on and off and so have the most gaps.
 
 \section{Progress at a glance}
 \begin{center}
@@ -169,8 +170,8 @@ Detector (sensor) & Tracker pairs planned & Final & Status\\
 \midrule
 PCP-MV (LiDAR+camera) & 2 & 2 & complete\\
 CenterPoint (LiDAR) & 7 & 7 & complete\\
-MonoDIS (camera) & 6 & 3 & running, finishes 17--18 Dec\\
-StreamPETR (camera) & 6 & 1 & running, finishes 18 Dec\\
+MonoDIS (camera) & 6 & 3 & running, finishes 18 Dec\\
+StreamPETR (camera) & 6 & 3 & running, finishes 18--19 Dec\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -183,8 +184,7 @@ the \texttt{paper} folder of \texttt{deca\_r\_tracking\_report}.
 workspace and finish within the next two days. Their results then go into the paper as a cross-detector table and
 figure.
 \item \textbf{Explaining the sign (RQ2--3).} We are testing whether the bonus or penalty follows how each tracker handles
-missed detections, and where the filled boxes land on camera detections. We are also measuring exactly which generated
-boxes AMOTA scores at each recall level, split by track score, to settle the contradiction above.
+missed detections, and where the filled boxes land on camera detections.
 \item \textbf{Does it change which tracker wins? (RQ1).} A test fixed in advance compares every pair of trackers with
 interpolation on and off, with intervals. It is complete on LiDAR and runs on the camera detectors next. Depending on the
 result, we extend it to further published trackers with public code (ImmortalTracker, GNN-PMB, ShaSTA).
