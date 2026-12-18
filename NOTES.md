@@ -1542,3 +1542,24 @@ matched among scored [95% CI] / never scored:
 - Replicates StreamPETR (section 51) on a second camera detector: the linker that helps SimpleTrack on CenterPoint
   (+1.42) hurts on camera, mostly when the evaluator interpolates. Before Holm over the enlarged family.
 - MonoDIS final: Fast-Poly, Poly-MOT, MCTrack, SimpleTrack (4 of 6). Kalman repair started 02:27 (heavy gate, 17 + 20 GB).
+
+## 54. MonoDIS complete: released greedy, Kalman, own-boxes Kalman, rule linker (18 Dec 2026, 07:55 UTC)
+Repair run (run_simple.py, par 2) finished; track files unchanged (sha256 check, tracks_identical 1). Every arm recomputes the official AMOTA to ≤ 5.6e-17. MonoDIS is now 6 of 6 trackers final.
+Paired scene bootstrap, B = 10,000 (AMOTA points, mean over classes):
+- Released greedy: I1 17.91, I0 17.09, gain **+0.81 [+0.21, +1.27]**, p(≤0) 0.0045. Pedestrian carries it (+4.65). Positive on camera, unlike SimpleTrack (−0.19) and Kalman.
+- Rule linker on released greedy: on interpolation on −1.33 [−1.66, −0.88]; off −0.15 [−0.37, +0.04].
+- Kalman: I1 − I0 **−0.80 [−1.57, −0.19]** (car −4.52, pedestrian +3.84). Kalman vs released greedy at I1: −2.23 [−3.14, −1.45].
+- Kalman rule linker: −0.34 [−0.45, −0.23] at I1 (pedestrian only), −0.01 at I0.
+- Kalman with its own gap boxes vs Kalman (I1): −5.35 [−6.36, −4.14]; its own gain −0.14 [−0.31, −0.00].
+Reading: on MonoDIS the sign of the evaluator gain depends on the tracker (released greedy positive, Kalman and SimpleTrack negative), so "camera flips the sign" is not a detector-wide statement. The linker is negative with interpolation on for both trackers (replicates §51, §53). No claim on reversals until the pre-registered rank test runs on both detectors.
+
+## 55. Filled-box attribution complete: all 9 LiDAR configurations (18 Dec 2026, 07:42 UTC)
+Path fix (a3e43ea): the released PCP-MV official scores are in res/, not res/val_I1/; validation unchanged. All 9 VALID (AMOTA ≤ 1e-12, best-MOTA TP/FP/IDS exact). H1 p < 0.01 in all 9.
+| Config | Filled | Near unw | Near AMOTA-w | Matched among scored [CI] |
+|---|---|---|---|---|
+| SimpleTrack / CP | 425 | 14.1 | 32.5 | 31.3 [7.4, 57.5] |
+| 3DMOTFormer / CP | 518 | 20.8 | 55.7 | 55.2 [28.4, 71.5] |
+| Kalman / CP | 151,404 | 10.4 | 28.9 | 19.9 [17.5, 22.5] |
+| Released greedy / PCP-MV | 8,555 | 46.4 | 74.4 | 67.1 [64.1, 70.1] |
+| Kalman / PCP-MV | 18,465 | 39.2 | 68.9 | 59.5 [55.9, 63.1] |
+(PM, MC, FP, PUB on CenterPoint in §52.) On the stronger PCP-MV detector the filled boxes are far more often correct, so the same mechanism yields more legitimate gain there.
