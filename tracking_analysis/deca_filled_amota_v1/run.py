@@ -153,7 +153,10 @@ if len(sys.argv) == 3 and sys.argv[1] == 'one':
                     BOX[id(b)] = b
     metrics, _ = ev_.evaluate()
     # ---- validation against the official files ----
-    off = json.load(open(d/'val_I1'/'metrics_summary.json'))['label_metrics']; val = {}
+    # the released PCP-MV evaluation sits in res/ itself, not res/val_I1/ (path fix only; validation unchanged)
+    offp = d/'val_I1'/'metrics_summary.json'
+    offp = offp if offp.exists() else d/'metrics_summary.json'
+    off = json.load(open(offp))['label_metrics']; val = {}
     for c, md in MD.items():
         a = metrics.label_metrics['amota'][c]; da = abs(a - off['amota'][c])
         bi = int(np.nanargmax(md.mota)) if not np.all(np.isnan(md.mota)) else None
