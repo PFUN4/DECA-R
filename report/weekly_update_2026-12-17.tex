@@ -122,8 +122,9 @@ stopping output during a miss, rather than better tracking.
 We extended the study to camera-only detections. On MonoDIS the picture changes: gap-filling gives Fast-Poly $+0.47$
 [$+0.00$, $+0.92$] and Poly-MOT $+0.03$ [$-0.47$, $+0.63$], and it makes MCTrack \textbf{worse}, $\mathbf{-1.90}$ [$-3.08$,
 $-0.75$]; for cars the filled boxes add about 8,800 false positives for 500 true positives. The same evaluator step is a
-2--3 point bonus on LiDAR and a penalty on camera, so the points it adds are not a fixed offset that cancels out when
-trackers are compared.
+2--3 point bonus on LiDAR, but on MonoDIS its sign depends on the tracker: the released greedy tracker still gains
+$+0.81$ [$+0.21$, $+1.27$], while Kalman loses $-0.80$ [$-1.57$, $-0.19$]. The points it adds are therefore not a fixed
+offset that cancels out when trackers are compared.
 \end{keybox}
 
 \section{An apparent contradiction, and its resolution}
