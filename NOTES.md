@@ -1533,3 +1533,12 @@ matched among scored [95% CI] / never scored:
 - Paper (Sec. gapfill, after the 39-46% / 7-14% sentence): weighted 35-46% near, 27-42% matched among scored, 36-56% never
   scored; ledger +6 entries (142 checked, 0 failed). Weekly update: contradiction section rewritten with the confirmatory
   table; the section 49 52-57% figure (best-MOTA scored-set growth) dropped. Progress: StreamPETR 3/6.
+
+## 53. MonoDIS SimpleTrack final (18 Dec 2026, 02:35 UTC)
+- Finisher stopped/rerun with X=0 by fix_MD_zombie.sh after both ST_RULE tables existed; tracks identical; all four arms
+  validated (<= 1.1e-16).
+- ST I1 24.07, I0 24.26: I1 - I0 -0.19 [-0.39, +0.01]. ST_RULE I1 22.80, I0 23.80: I1 - I0 -1.00 [-1.52, -0.43].
+  Rule linker - ST: -1.27 [-1.94, -0.57] with interpolation on (ped -3.91, bicycle -2.74), -0.46 [-0.82, -0.07] off.
+- Replicates StreamPETR (section 51) on a second camera detector: the linker that helps SimpleTrack on CenterPoint
+  (+1.42) hurts on camera, mostly when the evaluator interpolates. Before Holm over the enlarged family.
+- MonoDIS final: Fast-Poly, Poly-MOT, MCTrack, SimpleTrack (4 of 6). Kalman repair started 02:27 (heavy gate, 17 + 20 GB).
