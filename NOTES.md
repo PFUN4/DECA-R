@@ -1563,3 +1563,10 @@ Path fix (a3e43ea): the released PCP-MV official scores are in res/, not res/val
 | Released greedy / PCP-MV | 8,555 | 46.4 | 74.4 | 67.1 [64.1, 70.1] |
 | Kalman / PCP-MV | 18,465 | 39.2 | 68.9 | 59.5 [55.9, 63.1] |
 (PM, MC, FP, PUB on CenterPoint in §52.) On the stronger PCP-MV detector the filled boxes are far more often correct, so the same mechanism yields more legitimate gain there.
+
+## 56. StreamPETR MCTrack final; OOM 16 incident (18 Dec 2026, 18:04 UTC)
+Incident 11:17: fix_SP.sh's MCTrack rerun (own gate anon < 15 GB, not heavy_lib) launched beside the SP driver's KF_RULE I1 eval, which was OOM-killed (exit -9, no output written). Driver SIGSTOPped 11:19 (cmdline/cwd checked); fix_SP2.sh (563e399) resumed it at 18:05 and reruns the killed eval + bootstrap behind heavy_lib with a track-hash check.
+MCTrack on StreamPETR (all four arms recompute official AMOTA to ≤ 2.2e-16), paired scene bootstrap B = 10,000:
+- MC I1 53.59, I0 53.14: gain **+0.45 [+0.12, +0.94]**, p(≤0) 0.0058 (car +1.52, bicycle +1.24).
+- Rule linker: on I1 +0.11 [−0.04, +0.11] (point estimate at the upper percentile; skewed, car-only, 272 joins), not significant; on I0 −0.01.
+Reading: MCTrack loses on MonoDIS (−1.90 [−3.08, −0.75]) but gains on StreamPETR. With §54, the sign of the evaluator gain on camera depends on tracker *and* detector; no detector-wide statement.
