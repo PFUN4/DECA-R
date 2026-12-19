@@ -1570,3 +1570,14 @@ MCTrack on StreamPETR (all four arms recompute official AMOTA to ≤ 2.2e-16), p
 - MC I1 53.59, I0 53.14: gain **+0.45 [+0.12, +0.94]**, p(≤0) 0.0058 (car +1.52, bicycle +1.24).
 - Rule linker: on I1 +0.11 [−0.04, +0.11] (point estimate at the upper percentile; skewed, car-only, 272 joins), not significant; on I0 −0.01.
 Reading: MCTrack loses on MonoDIS (−1.90 [−3.08, −0.75]) but gains on StreamPETR. With §54, the sign of the evaluator gain on camera depends on tracker *and* detector; no detector-wide statement.
+
+## 57. Rank-reversal test (Step 0, pre-registered 28c8dd6), all four detectors, one Holm family (19 Dec 2026, ~03:20 UTC)
+Script unchanged since pre-registration. Run on centerpoint, pcpmv, monodis, streampetr together: 73 pairs, Holm over all. Every arm validated (|official − recomputed| ≤ 2.2e-16). Rule-linker arms are not part of this test, so it did not wait for the StreamPETR KF_RULE repair.
+| Detector | Pairs | Point reversals | Significant (Holm) | Kendall tau on vs off [95% CI] |
+|---|---|---|---|---|
+| CenterPoint | 28 | 2 | 0 | 0.857 [0.643, 1.000] |
+| PCP-MV | 3 | 1 | 0 | 0.333 [−1.000, 0.333] |
+| MonoDIS | 21 | 2 | 0 | 0.810 [0.619, 1.000] |
+| StreamPETR | 21 | 0 | 0 | 1.000 [0.810, 1.000] |
+Point reversals: CP Fast-Poly vs MCTrack (on −0.24, off +0.37) and 3DMOTFormer vs MCTrack (on −2.02 [−2.96, −1.22], off +0.08 [−0.94, +0.46]); PCP-MV Kalman vs Kalman + own gap boxes (on +0.54 [+0.01, +1.61], off −2.33 [−3.11, −1.28]: both intervals exclude 0 with opposite signs, but p_holm 0.96, so not significant under the pre-registered rule; this pair is not two published trackers); MonoDIS Fast-Poly vs MCTrack (on +0.82, off −1.55 [−3.05, −0.10]) and Poly-MOT vs MCTrack (on +0.95, off −0.99).
+Conclusion (pre-registered criterion): **no significant rank reversal on any detector**, camera included. The evaluator changes margins (by up to ~2 points) but not, detectably, the order of published trackers. Venue: the "camera reversals" condition for ICCV is not met; decision is the user's.

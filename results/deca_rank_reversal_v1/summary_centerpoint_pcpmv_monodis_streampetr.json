@@ -1,0 +1,2173 @@
+{
+ "dets": [
+  "centerpoint",
+  "pcpmv",
+  "monodis",
+  "streampetr"
+ ],
+ "B": 10000,
+ "seed": 20261217,
+ "family_pairs": 73,
+ "results": {
+  "centerpoint": {
+   "K": 150,
+   "trackers": [
+    "Released greedy",
+    "Kalman",
+    "Kalman + own gap boxes",
+    "Fast-Poly",
+    "3DMOTFormer",
+    "Poly-MOT",
+    "SimpleTrack",
+    "MCTrack"
+   ],
+   "point": {
+    "Released greedy": {
+     "on": 66.7450799787705,
+     "off": 65.18717041848339
+    },
+    "Kalman": {
+     "on": 65.81971607549251,
+     "off": 64.94708054507781
+    },
+    "Kalman + own gap boxes": {
+     "on": 64.6963436387687,
+     "off": 64.68487535068967
+    },
+    "Fast-Poly": {
+     "on": 72.42356375840849,
+     "off": 70.7306174047791
+    },
+    "3DMOTFormer": {
+     "on": 70.64279934454773,
+     "off": 70.43665089115821
+    },
+    "Poly-MOT": {
+     "on": 72.95593152065383,
+     "off": 71.32235009461282
+    },
+    "SimpleTrack": {
+     "on": 68.86936877634989,
+     "off": 68.59526134154991
+    },
+    "MCTrack": {
+     "on": 72.66622351472262,
+     "off": 70.3610302367102
+    }
+   },
+   "kendall_tau": {
+    "point": 0.8571428571428571,
+    "ci95": [
+     0.6428571428571429,
+     1.0
+    ]
+   },
+   "pairs": [
+    {
+     "on": {
+      "delta": 0.9253639032779981,
+      "ci95": [
+       -0.3453667044942249,
+       2.0320723233651803
+      ],
+      "p": 0.167
+     },
+     "off": {
+      "delta": 0.24008987340558008,
+      "ci95": [
+       -0.49944827249871704,
+       0.8782369425880399
+      ],
+      "p": 0.6162
+     },
+     "det": "centerpoint",
+     "i": "Released greedy",
+     "j": "Kalman",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.6162,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 2.048736340001811,
+      "ci95": [
+       0.7386261713213907,
+       3.3131961397409024
+      ],
+      "p": 0.002
+     },
+     "off": {
+      "delta": 0.5022950677937232,
+      "ci95": [
+       -0.7085397318772243,
+       1.907789904068461
+      ],
+      "p": 0.3956
+     },
+     "det": "centerpoint",
+     "i": "Released greedy",
+     "j": "Kalman + own gap boxes",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.3956,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -5.678483779637988,
+      "ci95": [
+       -7.211927947855075,
+       -4.826578035466979
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -5.543446986295708,
+      "ci95": [
+       -6.715791357216637,
+       -4.731747846873293
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Released greedy",
+     "j": "Fast-Poly",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -3.897719365777219,
+      "ci95": [
+       -4.8433290949041625,
+       -2.9155074381110255
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -5.249480472674827,
+      "ci95": [
+       -5.950514809030875,
+       -4.256882387209064
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Released greedy",
+     "j": "3DMOTFormer",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -6.210851541883333,
+      "ci95": [
+       -7.311497336962756,
+       -5.1003111917090935
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -6.135179676129432,
+      "ci95": [
+       -6.833992624638367,
+       -5.068173875220165
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Released greedy",
+     "j": "Poly-MOT",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -2.124288797579388,
+      "ci95": [
+       -3.2620411933699316,
+       -1.1573225949996422
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -3.4080909230665313,
+      "ci95": [
+       -4.363378437994709,
+       -2.5122537205217284
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Released greedy",
+     "j": "SimpleTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -5.921143535952112,
+      "ci95": [
+       -7.0519040822988615,
+       -4.872717055490963
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -5.1738598182268225,
+      "ci95": [
+       -6.208375247839513,
+       -4.463968996624504
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Released greedy",
+     "j": "MCTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 1.123372436723813,
+      "ci95": [
+       0.34519440626768205,
+       2.0423392392756496
+      ],
+      "p": 0.0056
+     },
+     "off": {
+      "delta": 0.26220519438814316,
+      "ci95": [
+       -0.5845916178754276,
+       1.3854727266309692
+      ],
+      "p": 0.4412
+     },
+     "det": "centerpoint",
+     "i": "Kalman",
+     "j": "Kalman + own gap boxes",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.4412,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -6.603847682915987,
+      "ci95": [
+       -8.116181555654945,
+       -5.585604603410073
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -5.783536859701288,
+      "ci95": [
+       -6.871026013369141,
+       -4.945021712864369
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman",
+     "j": "Fast-Poly",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -4.823083269055218,
+      "ci95": [
+       -5.923016353702032,
+       -3.51345926363703
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -5.4895703460804075,
+      "ci95": [
+       -6.199267977628595,
+       -4.402249427382595
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman",
+     "j": "3DMOTFormer",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -7.136215445161332,
+      "ci95": [
+       -8.19363079572107,
+       -5.8739360913904015
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -6.3752695495350125,
+      "ci95": [
+       -7.019897242028856,
+       -5.233725811713499
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman",
+     "j": "Poly-MOT",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -3.049652700857386,
+      "ci95": [
+       -4.470125817022293,
+       -1.6900928757755085
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -3.6481807964721114,
+      "ci95": [
+       -4.624279636118626,
+       -2.617805781833388
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman",
+     "j": "SimpleTrack",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -6.846507439230109,
+      "ci95": [
+       -8.070798022611752,
+       -5.528807195921888
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -5.413949691632403,
+      "ci95": [
+       -6.375605009405568,
+       -4.655575548291483
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman",
+     "j": "MCTrack",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -7.727220119639799,
+      "ci95": [
+       -9.389051066564706,
+       -6.685652551929436
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -6.045742054089431,
+      "ci95": [
+       -7.613922348341458,
+       -5.025544771521564
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman + own gap boxes",
+     "j": "Fast-Poly",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -5.94645570577903,
+      "ci95": [
+       -7.174174024627865,
+       -4.662871249937559
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -5.751775540468551,
+      "ci95": [
+       -6.9639433437118985,
+       -4.4803936986862025
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman + own gap boxes",
+     "j": "3DMOTFormer",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -8.259587881885144,
+      "ci95": [
+       -9.500960070438948,
+       -6.956524083437281
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -6.637474743923155,
+      "ci95": [
+       -7.810921695201112,
+       -5.272686015104765
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman + own gap boxes",
+     "j": "Poly-MOT",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -4.173025137581199,
+      "ci95": [
+       -5.668163045710442,
+       -2.8597394370014135
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -3.9103859908602545,
+      "ci95": [
+       -5.493051273521312,
+       -2.6160910252614022
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman + own gap boxes",
+     "j": "SimpleTrack",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -7.969879875953922,
+      "ci95": [
+       -9.341130768195193,
+       -6.582673314475889
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -5.676154886020546,
+      "ci95": [
+       -7.223309101096577,
+       -4.626589588260848
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Kalman + own gap boxes",
+     "j": "MCTrack",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 1.7807644138607692,
+      "ci95": [
+       1.3635665811223128,
+       2.9270088229932187
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": 0.2939665136208802,
+      "ci95": [
+       -0.07875398958054558,
+       1.3394665136278907
+      ],
+      "p": 0.0824
+     },
+     "det": "centerpoint",
+     "i": "Fast-Poly",
+     "j": "3DMOTFormer",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0824,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -0.5323677622453449,
+      "ci95": [
+       -0.8385799987379589,
+       0.45633425495555885
+      ],
+      "p": 0.5328
+     },
+     "off": {
+      "delta": -0.5917326898337238,
+      "ci95": [
+       -0.849911876105949,
+       0.3756697044713694
+      ],
+      "p": 0.4468
+     },
+     "det": "centerpoint",
+     "i": "Fast-Poly",
+     "j": "Poly-MOT",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.5328,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 3.5541949820586005,
+      "ci95": [
+       2.787496581853495,
+       4.767313477429977
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": 2.135356063229177,
+      "ci95": [
+       1.4043198398885335,
+       3.110126244634501
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Fast-Poly",
+     "j": "SimpleTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -0.24265975631412307,
+      "ci95": [
+       -0.7187490085172928,
+       0.8548685385937241
+      ],
+      "p": 0.9184
+     },
+     "off": {
+      "delta": 0.3695871680688856,
+      "ci95": [
+       -0.28696065907015034,
+       1.0501799592118717
+      ],
+      "p": 0.2596
+     },
+     "det": "centerpoint",
+     "i": "Fast-Poly",
+     "j": "MCTrack",
+     "published": true,
+     "reversal": true,
+     "ci_opposite": false,
+     "p_pair": 0.9184,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -2.313132176106114,
+      "ci95": [
+       -3.030337783711952,
+       -1.6435406517287663
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -0.8856992034546041,
+      "ci95": [
+       -1.4350437610686304,
+       -0.23814540719016222
+      ],
+      "p": 0.0078
+     },
+     "det": "centerpoint",
+     "i": "3DMOTFormer",
+     "j": "Poly-MOT",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0078,
+     "p_holm": 0.1794,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 1.7734305681978313,
+      "ci95": [
+       0.9129318442741075,
+       2.407244137652394
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": 1.8413895496082966,
+      "ci95": [
+       0.9278712406939021,
+       2.4026908439892103
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "3DMOTFormer",
+     "j": "SimpleTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -2.0234241701748923,
+      "ci95": [
+       -2.962827716657117,
+       -1.2226978193480034
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": 0.07562065444800536,
+      "ci95": [
+       -0.9441999401002062,
+       0.46410833062973783
+      ],
+      "p": 0.531
+     },
+     "det": "centerpoint",
+     "i": "3DMOTFormer",
+     "j": "MCTrack",
+     "published": true,
+     "reversal": true,
+     "ci_opposite": false,
+     "p_pair": 0.531,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 4.086562744303945,
+      "ci95": [
+       3.1421090550989925,
+       4.841032424223064
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": 2.7270887530629007,
+      "ci95": [
+       1.8050448638016177,
+       3.1991231076952844
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "Poly-MOT",
+     "j": "SimpleTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 0.2897080059312218,
+      "ci95": [
+       -0.5411877699044051,
+       1.1174291074135503
+      ],
+      "p": 0.5422
+     },
+     "off": {
+      "delta": 0.9613198579026094,
+      "ci95": [
+       -4.136758410098451e-05,
+       1.2474095546400348
+      ],
+      "p": 0.0502
+     },
+     "det": "centerpoint",
+     "i": "Poly-MOT",
+     "j": "MCTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.5422,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -3.7968547383727236,
+      "ci95": [
+       -4.76684990593505,
+       -2.677906943631936
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -1.7657688951602912,
+      "ci95": [
+       -2.688499928594152,
+       -1.0807453601149741
+      ],
+      "p": 0.0
+     },
+     "det": "centerpoint",
+     "i": "SimpleTrack",
+     "j": "MCTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    }
+   ]
+  },
+  "pcpmv": {
+   "K": 150,
+   "trackers": [
+    "Released greedy",
+    "Kalman",
+    "Kalman + own gap boxes"
+   ],
+   "point": {
+    "Released greedy": {
+     "on": 72.82055376675719,
+     "off": 70.58221432910761
+    },
+    "Kalman": {
+     "on": 73.7554943907362,
+     "off": 70.90346275819843
+    },
+    "Kalman + own gap boxes": {
+     "on": 73.22032783602685,
+     "off": 73.22975867090733
+    }
+   },
+   "kendall_tau": {
+    "point": 0.3333333333333333,
+    "ci95": [
+     -1.0,
+     0.3333333333333333
+    ]
+   },
+   "pairs": [
+    {
+     "on": {
+      "delta": -0.9349406239790081,
+      "ci95": [
+       -1.741360408712672,
+       -0.09637230957091295
+      ],
+      "p": 0.0324
+     },
+     "off": {
+      "delta": -0.32124842909081464,
+      "ci95": [
+       -0.7512234202361007,
+       0.1464123634057761
+      ],
+      "p": 0.2158
+     },
+     "det": "pcpmv",
+     "i": "Released greedy",
+     "j": "Kalman",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.2158,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -0.39977406926966497,
+      "ci95": [
+       -1.0381334469688175,
+       0.7342079282759327
+      ],
+      "p": 0.7066
+     },
+     "off": {
+      "delta": -2.6475443417997124,
+      "ci95": [
+       -3.429468998818869,
+       -1.475743058253395
+      ],
+      "p": 0.0
+     },
+     "det": "pcpmv",
+     "i": "Released greedy",
+     "j": "Kalman + own gap boxes",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.7066,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 0.5351665547093432,
+      "ci95": [
+       0.006381017729890924,
+       1.6092656158404521
+      ],
+      "p": 0.048
+     },
+     "off": {
+      "delta": -2.326295912708898,
+      "ci95": [
+       -3.1071669372877992,
+       -1.279332554931211
+      ],
+      "p": 0.0002
+     },
+     "det": "pcpmv",
+     "i": "Kalman",
+     "j": "Kalman + own gap boxes",
+     "published": false,
+     "reversal": true,
+     "ci_opposite": true,
+     "p_pair": 0.048,
+     "p_holm": 0.96,
+     "significant_reversal": false
+    }
+   ]
+  },
+  "monodis": {
+   "K": 150,
+   "trackers": [
+    "Released greedy",
+    "Kalman",
+    "Kalman + own gap boxes",
+    "Fast-Poly",
+    "Poly-MOT",
+    "SimpleTrack",
+    "MCTrack"
+   ],
+   "point": {
+    "Released greedy": {
+     "on": 17.905716743264453,
+     "off": 17.094882832277968
+    },
+    "Kalman": {
+     "on": 15.676771688256322,
+     "off": 16.474171476244077
+    },
+    "Kalman + own gap boxes": {
+     "on": 10.329664088776898,
+     "off": 10.467865629718503
+    },
+    "Fast-Poly": {
+     "on": 26.352873941971065,
+     "off": 25.88235590048572
+    },
+    "Poly-MOT": {
+     "on": 26.484241471054972,
+     "off": 26.44941169329543
+    },
+    "SimpleTrack": {
+     "on": 24.074092474977828,
+     "off": 24.261313116868294
+    },
+    "MCTrack": {
+     "on": 25.53166784164052,
+     "off": 27.43478501335483
+    }
+   },
+   "kendall_tau": {
+    "point": 0.8095238095238095,
+    "ci95": [
+     0.6190476190476191,
+     1.0
+    ]
+   },
+   "pairs": [
+    {
+     "on": {
+      "delta": 2.22894505500813,
+      "ci95": [
+       1.4695240923306903,
+       3.1367840543224763
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": 0.6207113560338873,
+      "ci95": [
+       0.046380861386244726,
+       1.3090908128565926
+      ],
+      "p": 0.0348
+     },
+     "det": "monodis",
+     "i": "Released greedy",
+     "j": "Kalman",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0348,
+     "p_holm": 0.7307999999999999,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 7.576052654487555,
+      "ci95": [
+       6.169086097568211,
+       8.808165784220462
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": 6.627017202559464,
+      "ci95": [
+       5.3183328403153345,
+       7.99297927999581
+      ],
+      "p": 0.0
+     },
+     "det": "monodis",
+     "i": "Released greedy",
+     "j": "Kalman + own gap boxes",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -8.447157198706615,
+      "ci95": [
+       -10.563011238162154,
+       -6.480918701106165
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -8.787473068207754,
+      "ci95": [
+       -10.670157741539194,
+       -6.880003576567024
+      ],
+      "p": 0.0
+     },
+     "det": "monodis",
+     "i": "Released greedy",
+     "j": "Fast-Poly",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -8.578524727790517,
+      "ci95": [
+       -10.591634140944404,
+       -6.679365869239669
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -9.354528861017467,
+      "ci95": [
+       -11.062536625615591,
+       -7.5266885429655765
+      ],
+      "p": 0.0
+     },
+     "det": "monodis",
+     "i": "Released greedy",
+     "j": "Poly-MOT",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -6.168375731713377,
+      "ci95": [
+       -7.541564410814723,
+       -4.774014944647947
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -7.166430284590327,
+      "ci95": [
+       -8.341211084921445,
+       -5.82511795164444
+      ],
+      "p": 0.0
+     },
+     "det": "monodis",
+     "i": "Released greedy",
+     "j": "SimpleTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -7.625951098376069,
+      "ci95": [
+       -9.830143475726526,
+       -5.564270933823968
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -10.339902181076862,
+      "ci95": [
+       -11.987695295593477,
+       -8.715938938127701
+      ],
+      "p": 0.0
+     },
+     "det": "monodis",
+     "i": "Released greedy",
+     "j": "MCTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 5.347107599479424,
+      "ci95": [
+       4.108944374624371,
+       6.338875143685586
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": 6.006305846525577,
+      "ci95": [
+       4.839034173468098,
+       7.098687147832883
+      ],
+      "p": 0.0
+     },
+     "det": "monodis",
+     "i": "Kalman",
+     "j": "Kalman + own gap boxes",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -10.676102253714745,
+      "ci95": [
+       -12.990672271688494,
+       -8.655326863277898
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -9.408184424241641,
+      "ci95": [
+       -11.374887750004406,
+       -7.533554899498911
+      ],
+      "p": 0.0
+     },
+     "det": "monodis",
+     "i": "Kalman",
+     "j": "Fast-Poly",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -10.807469782798648,
+      "ci95": [
+       -13.030300096525648,
+       -8.800651587206357
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -9.975240217051354,
+      "ci95": [
+       -11.789106087467513,
+       -8.147489518926914
+      ],
+      "p": 0.0
+     },
+     "det": "monodis",
+     "i": "Kalman",
+     "j": "Poly-MOT",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -8.397320786721508,
+      "ci95": [
+       -9.925726155510567,
+       -6.954787301708549
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -7.787141640624215,
+      "ci95": [
+       -9.009807561923473,
+       -6.512638900041869
+      ],
+      "p": 0.0
+     },
+     "det": "monodis",
+     "i": "Kalman",
+     "j": "SimpleTrack",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -9.8548961533842,
+      "ci95": [
+       -12.19338176274901,
+       -7.831757108118088
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -10.96061353711075,
+      "ci95": [
+       -12.648606662266143,
+       -9.413308467683505
+      ],
+      "p": 0.0
+     },
+     "det": "monodis",
+     "i": "Kalman",
+     "j": "MCTrack",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -16.02320985319417,
+      "ci95": [
+       -18.475852460981468,
+       -13.625213136878974
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -15.414490270767217,
+      "ci95": [
+       -17.64146587980873,
+       -13.228770658902375
+      ],
+      "p": 0.0
+     },
+     "det": "monodis",
+     "i": "Kalman + own gap boxes",
+     "j": "Fast-Poly",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -16.154577382278074,
+      "ci95": [
+       -18.365086147616296,
+       -13.762879873981928
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -15.981546063576928,
+      "ci95": [
+       -17.985306932724576,
+       -13.82345146912148
+      ],
+      "p": 0.0
+     },
+     "det": "monodis",
+     "i": "Kalman + own gap boxes",
+     "j": "Poly-MOT",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -13.74442838620093,
+      "ci95": [
+       -15.518277697201556,
+       -11.848414864998162
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -13.793447487149791,
+      "ci95": [
+       -15.583895778735775,
+       -11.887650069931944
+      ],
+      "p": 0.0
+     },
+     "det": "monodis",
+     "i": "Kalman + own gap boxes",
+     "j": "SimpleTrack",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -15.202003752863625,
+      "ci95": [
+       -17.84058222147841,
+       -12.582602261745325
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -16.966919383636323,
+      "ci95": [
+       -19.129151128811266,
+       -14.806100795505301
+      ],
+      "p": 0.0
+     },
+     "det": "monodis",
+     "i": "Kalman + own gap boxes",
+     "j": "MCTrack",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -0.13136752908390337,
+      "ci95": [
+       -1.5173848864949535,
+       1.3792222302640567
+      ],
+      "p": 0.869
+     },
+     "off": {
+      "delta": -0.567055792809712,
+      "ci95": [
+       -1.6885024025935302,
+       0.7171057675572494
+      ],
+      "p": 0.4098
+     },
+     "det": "monodis",
+     "i": "Fast-Poly",
+     "j": "Poly-MOT",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.869,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 2.278781466993238,
+      "ci95": [
+       0.2561366837707625,
+       4.443490588015785
+      ],
+      "p": 0.0274
+     },
+     "off": {
+      "delta": 1.6210427836174268,
+      "ci95": [
+       -0.17254156924568545,
+       3.5385848192722844
+      ],
+      "p": 0.0724
+     },
+     "det": "monodis",
+     "i": "Fast-Poly",
+     "j": "SimpleTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0724,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 0.821206100330546,
+      "ci95": [
+       -0.9390263546595747,
+       2.5263274044095563
+      ],
+      "p": 0.3792
+     },
+     "off": {
+      "delta": -1.5524291128691081,
+      "ci95": [
+       -3.0500031204078777,
+       -0.09630454909453336
+      ],
+      "p": 0.0362
+     },
+     "det": "monodis",
+     "i": "Fast-Poly",
+     "j": "MCTrack",
+     "published": true,
+     "reversal": true,
+     "ci_opposite": false,
+     "p_pair": 0.3792,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 2.410148996077141,
+      "ci95": [
+       0.541576020767307,
+       4.394724326370005
+      ],
+      "p": 0.0134
+     },
+     "off": {
+      "delta": 2.188098576427139,
+      "ci95": [
+       0.5299443637422494,
+       3.863218228209532
+      ],
+      "p": 0.0108
+     },
+     "det": "monodis",
+     "i": "Poly-MOT",
+     "j": "SimpleTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0134,
+     "p_holm": 0.2948,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 0.9525736294144493,
+      "ci95": [
+       -0.7444686992801273,
+       2.4238348377000314
+      ],
+      "p": 0.2704
+     },
+     "off": {
+      "delta": -0.9853733200593962,
+      "ci95": [
+       -2.352614897084366,
+       0.1499391901976675
+      ],
+      "p": 0.091
+     },
+     "det": "monodis",
+     "i": "Poly-MOT",
+     "j": "MCTrack",
+     "published": true,
+     "reversal": true,
+     "ci_opposite": false,
+     "p_pair": 0.2704,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -1.4575753666626916,
+      "ci95": [
+       -3.7717579822609126,
+       0.5838269021805695
+      ],
+      "p": 0.1536
+     },
+     "off": {
+      "delta": -3.173471896486535,
+      "ci95": [
+       -4.706824086495766,
+       -1.83967309494293
+      ],
+      "p": 0.0
+     },
+     "det": "monodis",
+     "i": "SimpleTrack",
+     "j": "MCTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.1536,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    }
+   ]
+  },
+  "streampetr": {
+   "K": 150,
+   "trackers": [
+    "Released greedy",
+    "Kalman",
+    "Kalman + own gap boxes",
+    "Fast-Poly",
+    "Poly-MOT",
+    "SimpleTrack",
+    "MCTrack"
+   ],
+   "point": {
+    "Released greedy": {
+     "on": 37.76958602905084,
+     "off": 38.7379772804238
+    },
+    "Kalman": {
+     "on": 36.00767898962635,
+     "off": 37.953611252223205
+    },
+    "Kalman + own gap boxes": {
+     "on": 31.446474789319804,
+     "off": 31.491138227056787
+    },
+    "Fast-Poly": {
+     "on": 53.12223069014055,
+     "off": 52.624810099760275
+    },
+    "Poly-MOT": {
+     "on": 52.844457443982705,
+     "off": 52.47407295861504
+    },
+    "SimpleTrack": {
+     "on": 45.9065458377731,
+     "off": 45.949027928387295
+    },
+    "MCTrack": {
+     "on": 53.59073497526835,
+     "off": 53.14373920415802
+    }
+   },
+   "kendall_tau": {
+    "point": 1.0,
+    "ci95": [
+     0.8095238095238095,
+     1.0
+    ]
+   },
+   "pairs": [
+    {
+     "on": {
+      "delta": 1.761907039424493,
+      "ci95": [
+       -0.09967541591129335,
+       3.6248459698897624
+      ],
+      "p": 0.065
+     },
+     "off": {
+      "delta": 0.7843660282006004,
+      "ci95": [
+       -0.588650507045414,
+       2.090649666039642
+      ],
+      "p": 0.2504
+     },
+     "det": "streampetr",
+     "i": "Released greedy",
+     "j": "Kalman",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.2504,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 6.323111239731033,
+      "ci95": [
+       4.259377791155374,
+       8.464381007836174
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": 7.246839053367015,
+      "ci95": [
+       5.3966120413560565,
+       9.244274983232767
+      ],
+      "p": 0.0
+     },
+     "det": "streampetr",
+     "i": "Released greedy",
+     "j": "Kalman + own gap boxes",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -15.352644661089709,
+      "ci95": [
+       -17.330134380434522,
+       -13.28201324681635
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -13.886832819336476,
+      "ci95": [
+       -15.754749914425659,
+       -12.08434767430244
+      ],
+      "p": 0.0
+     },
+     "det": "streampetr",
+     "i": "Released greedy",
+     "j": "Fast-Poly",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -15.074871414931867,
+      "ci95": [
+       -16.942915707091846,
+       -13.008961692259811
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -13.736095678191235,
+      "ci95": [
+       -15.473003694799182,
+       -11.968552873905448
+      ],
+      "p": 0.0
+     },
+     "det": "streampetr",
+     "i": "Released greedy",
+     "j": "Poly-MOT",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -8.136959808722267,
+      "ci95": [
+       -9.940467379590558,
+       -6.121954292760504
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -7.211050647963496,
+      "ci95": [
+       -8.81767179269596,
+       -5.303330844273388
+      ],
+      "p": 0.0
+     },
+     "det": "streampetr",
+     "i": "Released greedy",
+     "j": "SimpleTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -15.821148946217512,
+      "ci95": [
+       -17.78889238040757,
+       -13.852747930586395
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -14.405761923734211,
+      "ci95": [
+       -16.040540264287078,
+       -12.559938838503045
+      ],
+      "p": 0.0
+     },
+     "det": "streampetr",
+     "i": "Released greedy",
+     "j": "MCTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 4.56120420030654,
+      "ci95": [
+       3.6858113241496278,
+       5.440171183945013
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": 6.462473025166416,
+      "ci95": [
+       5.387460569104329,
+       7.599110871581927
+      ],
+      "p": 0.0
+     },
+     "det": "streampetr",
+     "i": "Kalman",
+     "j": "Kalman + own gap boxes",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -17.114551700514202,
+      "ci95": [
+       -19.385048212157336,
+       -14.888263740288735
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -14.671198847537076,
+      "ci95": [
+       -16.782007595358152,
+       -12.700460348950527
+      ],
+      "p": 0.0
+     },
+     "det": "streampetr",
+     "i": "Kalman",
+     "j": "Fast-Poly",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -16.83677845435636,
+      "ci95": [
+       -18.88145167207315,
+       -14.677265631316873
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -14.520461706391835,
+      "ci95": [
+       -16.427277723397932,
+       -12.679885674939868
+      ],
+      "p": 0.0
+     },
+     "det": "streampetr",
+     "i": "Kalman",
+     "j": "Poly-MOT",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -9.89886684814676,
+      "ci95": [
+       -11.753242882678196,
+       -7.850460226276983
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -7.995416676164097,
+      "ci95": [
+       -9.749771042680836,
+       -6.086903483689411
+      ],
+      "p": 0.0
+     },
+     "det": "streampetr",
+     "i": "Kalman",
+     "j": "SimpleTrack",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -17.583055985642005,
+      "ci95": [
+       -19.80098216908617,
+       -15.501716183675974
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -15.190127951934812,
+      "ci95": [
+       -17.058266081610203,
+       -13.203518350748865
+      ],
+      "p": 0.0
+     },
+     "det": "streampetr",
+     "i": "Kalman",
+     "j": "MCTrack",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -21.675755900820743,
+      "ci95": [
+       -24.299323311954858,
+       -19.138585599772597
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -21.13367187270349,
+      "ci95": [
+       -23.890557634479308,
+       -18.619711647047975
+      ],
+      "p": 0.0
+     },
+     "det": "streampetr",
+     "i": "Kalman + own gap boxes",
+     "j": "Fast-Poly",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -21.3979826546629,
+      "ci95": [
+       -23.854878297758326,
+       -18.933034778716085
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -20.98293473155825,
+      "ci95": [
+       -23.536915120493,
+       -18.61864368498631
+      ],
+      "p": 0.0
+     },
+     "det": "streampetr",
+     "i": "Kalman + own gap boxes",
+     "j": "Poly-MOT",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -14.4600710484533,
+      "ci95": [
+       -16.71207913827942,
+       -12.133327220911056
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -14.457889701330512,
+      "ci95": [
+       -16.71223118630728,
+       -12.106967147526538
+      ],
+      "p": 0.0
+     },
+     "det": "streampetr",
+     "i": "Kalman + own gap boxes",
+     "j": "SimpleTrack",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -22.144260185948543,
+      "ci95": [
+       -24.77659305768861,
+       -19.715734953657584
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -21.652600977101226,
+      "ci95": [
+       -24.189651001938095,
+       -19.141013574285605
+      ],
+      "p": 0.0
+     },
+     "det": "streampetr",
+     "i": "Kalman + own gap boxes",
+     "j": "MCTrack",
+     "published": false,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 0.27777324615784194,
+      "ci95": [
+       -0.4091083973924875,
+       1.096747385497649
+      ],
+      "p": 0.366
+     },
+     "off": {
+      "delta": 0.15073714114524073,
+      "ci95": [
+       -0.5033660602582629,
+       0.9046141519112024
+      ],
+      "p": 0.5852
+     },
+     "det": "streampetr",
+     "i": "Fast-Poly",
+     "j": "Poly-MOT",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.5852,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 7.215684852367444,
+      "ci95": [
+       6.116831633452003,
+       8.585219894730324
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": 6.67578217137298,
+      "ci95": [
+       5.585819670695616,
+       8.1980687472132
+      ],
+      "p": 0.0
+     },
+     "det": "streampetr",
+     "i": "Fast-Poly",
+     "j": "SimpleTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -0.46850428512780207,
+      "ci95": [
+       -1.2647300087643567,
+       0.325942026743675
+      ],
+      "p": 0.2088
+     },
+     "off": {
+      "delta": -0.5189291043977362,
+      "ci95": [
+       -1.0922612807431709,
+       0.3316083919134365
+      ],
+      "p": 0.267
+     },
+     "det": "streampetr",
+     "i": "Fast-Poly",
+     "j": "MCTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.267,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": 6.937911606209601,
+      "ci95": [
+       5.9177149643141105,
+       8.097305482852306
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": 6.525045030227739,
+      "ci95": [
+       5.626591332276505,
+       7.773615494049385
+      ],
+      "p": 0.0
+     },
+     "det": "streampetr",
+     "i": "Poly-MOT",
+     "j": "SimpleTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -0.746277531285644,
+      "ci95": [
+       -1.5204168827012399,
+       -0.12827505454860866
+      ],
+      "p": 0.0222
+     },
+     "off": {
+      "delta": -0.6696662455429769,
+      "ci95": [
+       -1.2026208855293175,
+       0.03520054587476527
+      ],
+      "p": 0.059
+     },
+     "det": "streampetr",
+     "i": "Poly-MOT",
+     "j": "MCTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.059,
+     "p_holm": 1.0,
+     "significant_reversal": false
+    },
+    {
+     "on": {
+      "delta": -7.684189137495245,
+      "ci95": [
+       -9.097362659533546,
+       -6.6194581190559205
+      ],
+      "p": 0.0
+     },
+     "off": {
+      "delta": -7.1947112757707155,
+      "ci95": [
+       -8.554497998263617,
+       -6.026161650358512
+      ],
+      "p": 0.0
+     },
+     "det": "streampetr",
+     "i": "SimpleTrack",
+     "j": "MCTrack",
+     "published": true,
+     "reversal": false,
+     "ci_opposite": false,
+     "p_pair": 0.0,
+     "p_holm": 0.0,
+     "significant_reversal": false
+    }
+   ]
+  }
+ }
+}

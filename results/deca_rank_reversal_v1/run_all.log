@@ -1,0 +1,104 @@
+VALIDATE centerpoint Released greedy          I1 max |official - recomputed| 2.22e-16
+VALIDATE centerpoint Released greedy          I0 max |official - recomputed| 1.11e-16
+VALIDATE centerpoint Kalman                   I1 max |official - recomputed| 1.11e-16
+VALIDATE centerpoint Kalman                   I0 max |official - recomputed| 1.11e-16
+VALIDATE centerpoint Kalman + own gap boxes   I1 max |official - recomputed| 3.33e-16
+VALIDATE centerpoint Kalman + own gap boxes   I0 max |official - recomputed| 0.00e+00
+VALIDATE centerpoint Fast-Poly                I1 max |official - recomputed| 4.44e-16
+VALIDATE centerpoint Fast-Poly                I0 max |official - recomputed| 2.22e-16
+VALIDATE centerpoint 3DMOTFormer              I1 max |official - recomputed| 2.22e-16
+VALIDATE centerpoint 3DMOTFormer              I0 max |official - recomputed| 0.00e+00
+VALIDATE centerpoint Poly-MOT                 I1 max |official - recomputed| 2.22e-16
+VALIDATE centerpoint Poly-MOT                 I0 max |official - recomputed| 1.11e-16
+VALIDATE centerpoint SimpleTrack              I1 max |official - recomputed| 1.11e-16
+VALIDATE centerpoint SimpleTrack              I0 max |official - recomputed| 2.22e-16
+VALIDATE centerpoint MCTrack                  I1 max |official - recomputed| 1.11e-16
+VALIDATE centerpoint MCTrack                  I0 max |official - recomputed| 2.22e-16
+centerpoint draw 1000
+centerpoint draw 2000
+centerpoint draw 3000
+centerpoint draw 4000
+centerpoint draw 5000
+centerpoint draw 6000
+centerpoint draw 7000
+centerpoint draw 8000
+centerpoint draw 9000
+centerpoint draw 10000
+VALIDATE pcpmv       Released greedy          I1 max |official - recomputed| 2.22e-16
+VALIDATE pcpmv       Released greedy          I0 max |official - recomputed| 2.22e-16
+VALIDATE pcpmv       Kalman                   I1 max |official - recomputed| 2.22e-16
+VALIDATE pcpmv       Kalman                   I0 max |official - recomputed| 1.11e-16
+VALIDATE pcpmv       Kalman + own gap boxes   I1 max |official - recomputed| 2.22e-16
+VALIDATE pcpmv       Kalman + own gap boxes   I0 max |official - recomputed| 2.22e-16
+pcpmv draw 1000
+pcpmv draw 2000
+pcpmv draw 3000
+pcpmv draw 4000
+pcpmv draw 5000
+pcpmv draw 6000
+pcpmv draw 7000
+pcpmv draw 8000
+pcpmv draw 9000
+pcpmv draw 10000
+VALIDATE monodis     Released greedy          I1 max |official - recomputed| 5.55e-17
+VALIDATE monodis     Released greedy          I0 max |official - recomputed| 5.55e-17
+VALIDATE monodis     Kalman                   I1 max |official - recomputed| 0.00e+00
+VALIDATE monodis     Kalman                   I0 max |official - recomputed| 0.00e+00
+VALIDATE monodis     Kalman + own gap boxes   I1 max |official - recomputed| 0.00e+00
+VALIDATE monodis     Kalman + own gap boxes   I0 max |official - recomputed| 0.00e+00
+VALIDATE monodis     Fast-Poly                I1 max |official - recomputed| 2.78e-17
+VALIDATE monodis     Fast-Poly                I0 max |official - recomputed| 1.11e-16
+VALIDATE monodis     Poly-MOT                 I1 max |official - recomputed| 5.55e-17
+VALIDATE monodis     Poly-MOT                 I0 max |official - recomputed| 5.55e-17
+VALIDATE monodis     SimpleTrack              I1 max |official - recomputed| 0.00e+00
+VALIDATE monodis     SimpleTrack              I0 max |official - recomputed| 0.00e+00
+VALIDATE monodis     MCTrack                  I1 max |official - recomputed| 1.11e-16
+VALIDATE monodis     MCTrack                  I0 max |official - recomputed| 5.55e-17
+monodis draw 1000
+monodis draw 2000
+monodis draw 3000
+monodis draw 4000
+monodis draw 5000
+monodis draw 6000
+monodis draw 7000
+monodis draw 8000
+monodis draw 9000
+monodis draw 10000
+VALIDATE streampetr  Released greedy          I1 max |official - recomputed| 0.00e+00
+VALIDATE streampetr  Released greedy          I0 max |official - recomputed| 1.11e-16
+VALIDATE streampetr  Kalman                   I1 max |official - recomputed| 0.00e+00
+VALIDATE streampetr  Kalman                   I0 max |official - recomputed| 1.11e-16
+VALIDATE streampetr  Kalman + own gap boxes   I1 max |official - recomputed| 0.00e+00
+VALIDATE streampetr  Kalman + own gap boxes   I0 max |official - recomputed| 0.00e+00
+VALIDATE streampetr  Fast-Poly                I1 max |official - recomputed| 1.11e-16
+VALIDATE streampetr  Fast-Poly                I0 max |official - recomputed| 1.11e-16
+VALIDATE streampetr  Poly-MOT                 I1 max |official - recomputed| 1.11e-16
+VALIDATE streampetr  Poly-MOT                 I0 max |official - recomputed| 1.11e-16
+VALIDATE streampetr  SimpleTrack              I1 max |official - recomputed| 1.11e-16
+VALIDATE streampetr  SimpleTrack              I0 max |official - recomputed| 1.11e-16
+VALIDATE streampetr  MCTrack                  I1 max |official - recomputed| 2.22e-16
+VALIDATE streampetr  MCTrack                  I0 max |official - recomputed| 1.11e-16
+streampetr draw 1000
+streampetr draw 2000
+streampetr draw 3000
+streampetr draw 4000
+streampetr draw 5000
+streampetr draw 6000
+streampetr draw 7000
+streampetr draw 8000
+streampetr draw 9000
+streampetr draw 10000
+== centerpoint  K=150  Kendall tau 0.857 [0.643, 1.000]
+  Fast-Poly                vs MCTrack                  on -0.24 [-0.72,+0.85]  off +0.37 [-0.29,+1.05]  p_holm 1.0000  sig False pub True
+  3DMOTFormer              vs MCTrack                  on -2.02 [-2.96,-1.22]  off +0.08 [-0.94,+0.46]  p_holm 1.0000  sig False pub True
+  reversals 2 / 28 pairs; significant 0; published-only significant 0
+== pcpmv  K=150  Kendall tau 0.333 [-1.000, 0.333]
+  Kalman                   vs Kalman + own gap boxes   on +0.54 [+0.01,+1.61]  off -2.33 [-3.11,-1.28]  p_holm 0.9600  sig False pub False
+  reversals 1 / 3 pairs; significant 0; published-only significant 0
+== monodis  K=150  Kendall tau 0.810 [0.619, 1.000]
+  Fast-Poly                vs MCTrack                  on +0.82 [-0.94,+2.53]  off -1.55 [-3.05,-0.10]  p_holm 1.0000  sig False pub True
+  Poly-MOT                 vs MCTrack                  on +0.95 [-0.74,+2.42]  off -0.99 [-2.35,+0.15]  p_holm 1.0000  sig False pub True
+  reversals 2 / 21 pairs; significant 0; published-only significant 0
+== streampetr  K=150  Kendall tau 1.000 [0.810, 1.000]
+  reversals 0 / 21 pairs; significant 0; published-only significant 0
+DONE
