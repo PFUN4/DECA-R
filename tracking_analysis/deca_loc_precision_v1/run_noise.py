@@ -27,7 +27,9 @@ REP = [("OUT = _out('deca_second_detector_v1')", "OUT = _out('deca_loc_precision
        ("ARMS = ('PUB', 'PUB_RULE', 'KF', 'KF_PRED', 'KF_RULE')", "ARMS = ('PUB', 'KF')"),
        ("""COMP = [('PUB_I1', 'PUB_I0'), ('PUB_RULE_I1', 'PUB_I1'), ('PUB_RULE_I0', 'PUB_I0'), ('KF_I1', 'PUB_I1'), ('KF_I1', 'KF_I0'),
         ('KF_RULE_I1', 'KF_I1'), ('KF_RULE_I0', 'KF_I0'), ('KF_PRED_I1', 'KF_I1'), ('KF_PRED_I1', 'KF_PRED_I0')]""",
-        "COMP = [('PUB_I1', 'PUB_I0'), ('KF_I1', 'KF_I0'), ('KF_I1', 'PUB_I1')]")]
+        "COMP = [('PUB_I1', 'PUB_I0'), ('KF_I1', 'KF_I0'), ('KF_I1', 'PUB_I1')]"),
+       # scheduling only (19 Dec 18:59, after pre-registration): sub-jobs one at a time so the run fits the memory gate
+       ("run_jobs(jobs, par=2)", "run_jobs(jobs, par=int(os.environ.get('NOISE_PAR', '1')))")]
 for a, b in REP:
     assert SRC.count(a) == 1, a; SRC = SRC.replace(a, b)
 exec(compile(SRC, str(HERE/'run_noise.py'), 'exec'))
