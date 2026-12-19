@@ -1,5 +1,5 @@
 {
- "checked": 151,
+ "checked": 184,
  "failed": 0,
  "entries": [
   {
@@ -753,6 +753,171 @@
    "source": "p_holm"
   },
   {
+   "written": "Nine",
+   "derived": 9,
+   "source": "camera gapfill sig raw (written \"Nine\", checked as 9)"
+  },
+  {
+   "written": "+0.45",
+   "derived": 0.4469957711103367,
+   "source": "camera gains min"
+  },
+  {
+   "written": "+0.81",
+   "derived": 0.8108339109864859,
+   "source": "max"
+  },
+  {
+   "written": "-0.04",
+   "derived": -0.04248209061419317,
+   "source": "camera losses smallest"
+  },
+  {
+   "written": "-1.95",
+   "derived": -1.9459322625968556,
+   "source": "largest"
+  },
+  {
+   "written": "-1.90",
+   "derived": -1.903117171714308,
+   "source": "MC MonoDIS"
+  },
+  {
+   "written": "-3.08",
+   "derived": -3.08351248121538,
+   "source": ""
+  },
+  {
+   "written": "-0.75",
+   "derived": -0.753972447957997,
+   "source": ""
+  },
+  {
+   "written": "-0.97",
+   "derived": -0.9683912513729631,
+   "source": "PUB SP"
+  },
+  {
+   "written": "-1.58",
+   "derived": -1.5784869963721642,
+   "source": ""
+  },
+  {
+   "written": "-0.44",
+   "derived": -0.44149228102081706,
+   "source": ""
+  },
+  {
+   "written": "-2.69",
+   "derived": -2.69314207999787,
+   "source": "KF SP"
+  },
+  {
+   "written": "-1.22",
+   "derived": -1.2237218242582701,
+   "source": ""
+  },
+  {
+   "written": "-0.09",
+   "derived": -0.08742064206646263,
+   "source": "ST SP"
+  },
+  {
+   "written": "-0.01",
+   "derived": -0.010981892425283446,
+   "source": ""
+  },
+  {
+   "written": "4",
+   "derived": 4,
+   "source": "camera Holm survivors (all negative)"
+  },
+  {
+   "written": "0",
+   "derived": 0,
+   "source": "camera Holm positive"
+  },
+  {
+   "written": "6",
+   "derived": 6,
+   "source": "LiDAR survivors over 21"
+  },
+  {
+   "written": "21",
+   "derived": 21,
+   "source": "all-detector family"
+  },
+  {
+   "written": "seven",
+   "derived": 7,
+   "source": "camera linker sig losses (checked as 7)"
+  },
+  {
+   "written": "0",
+   "derived": 0,
+   "source": "camera linker sig gains"
+  },
+  {
+   "written": "-1.72",
+   "derived": -1.7159793983128058,
+   "source": "linker PUB SP"
+  },
+  {
+   "written": "-2.34",
+   "derived": -2.3367699171646117,
+   "source": ""
+  },
+  {
+   "written": "-1.07",
+   "derived": -1.073889371229259,
+   "source": ""
+  },
+  {
+   "written": "-1.27",
+   "derived": -1.2727379934354854,
+   "source": "linker ST MD"
+  },
+  {
+   "written": "-1.94",
+   "derived": -1.9414932553549846,
+   "source": ""
+  },
+  {
+   "written": "-0.57",
+   "derived": -0.5652005755197532,
+   "source": ""
+  },
+  {
+   "written": "-1.28",
+   "derived": -1.2780445347391811,
+   "source": "linker ST SP"
+  },
+  {
+   "written": "-1.88",
+   "derived": -1.8849377697400649,
+   "source": ""
+  },
+  {
+   "written": "-0.73",
+   "derived": -0.7326243120766284,
+   "source": ""
+  },
+  {
+   "written": "-0.46",
+   "derived": -0.4617036408711167,
+   "source": "camera linker I0 worst"
+  },
+  {
+   "written": "20",
+   "derived": 19.938210770663293,
+   "source": "attribution 9 configs min"
+  },
+  {
+   "written": "67",
+   "derived": 67.10819162038977,
+   "source": "max"
+  },
+  {
    "written": "0.1",
    "derived": 0.1,
    "source": "PM/MC linker: bound test, passes iff max |delta| < 0.1"
@@ -767,6 +932,10 @@
   "66.8": "CenterPoint val detections (released file)",
   "0.637": "Dimitrievski 2022",
   "0.623": "Dimitrievski 2022",
-  "0.562": "Dimitrievski 2022"
+  "0.562": "Dimitrievski 2022",
+  "57.13": "our StreamPETR reproduction (DECA-R NOTES, deca_streampetr_v1)",
+  "48.18": "same",
+  "57.1": "StreamPETR README model zoo",
+  "48.2": "same"
  }
 }

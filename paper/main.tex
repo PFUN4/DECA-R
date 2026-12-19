@@ -158,9 +158,12 @@ where $r$ is the recall actually measured at that threshold, and
 \end{equation}
 where a recall level the tracker never reaches contributes $0$.
 
-\textbf{Trackers and detectors.} We use detections from two modalities: PCP-MV~\cite{li2025pcpmv}, a LiDAR--camera
+\textbf{Trackers and detectors.} We use four detectors. Two use LiDAR: PCP-MV~\cite{li2025pcpmv}, a LiDAR--camera
 fusion detector (its released camera+LiDAR configuration, nine past LiDAR sweeps), and CenterPoint's published
-LiDAR-only val detections~\cite{yin2021centerpoint} (66.8 NDS). Trackers are (i) the released greedy tracker of
+LiDAR-only val detections~\cite{yin2021centerpoint} (66.8 NDS). Two are camera-only: MonoDIS~\cite{simonelli2019monodis},
+whose val detections are the nuScenes organisers' released camera baseline and carry no velocity (set to 0), and
+StreamPETR~\cite{wang2023streampetr}, whose released V2-99 checkpoint we ran on val and which reproduces its published
+accuracy (NDS 57.13 and mAP 48.18, against 57.1 and 48.2). Trackers are (i) the released greedy tracker of
 CenterPoint/PCP-MV, which ends a track after three missed frames; (ii) a Kalman-filter tracker with two-stage
 association that keeps tracks for six frames, either leaving missed frames empty or writing its own predicted boxes
 into them; (iii) Fast-Poly~\cite{li2024fastpoly} with its authors' code and configuration, unchanged; (iv)
@@ -168,7 +171,8 @@ into them; (iii) Fast-Poly~\cite{li2024fastpoly} with its authors' code and conf
 trained it on CPU, which needed a one-line fix to its matching code (on CPU an in-place update made it reject every
 match); it reaches 70.6 AMOTA on val, against 71.2 reported; and (v) Poly-MOT~\cite{li2023polymot}, MCTrack~\cite{wang2024mctrack} and SimpleTrack~\cite{pang2022simpletrack}
 with their authors' code (commits 5fead68, a648ee2 and 05c96bb) and nuScenes configurations (SimpleTrack's 2\,Hz GIoU setting), on
-CenterPoint val detections (MCTrack's own converter, pointed at val instead of its hard-coded test set). All
+CenterPoint val detections (MCTrack's own converter, pointed at val instead of its hard-coded test set). On the
+camera detections every tracker keeps the settings it uses on CenterPoint; nothing is tuned. All
 settings were fixed before any val run.
 
 \textbf{Statistics.} We recompute AMOTA exactly from per-scene match tables, which reproduces every official
@@ -181,7 +185,8 @@ and
 \end{equation}
 intervals are the 2.5 and 97.5 percentiles of $\Delta^{*}_b$, and $p$ is the two-sided bootstrap proportion. We call
 an effect significant when its interval excludes 0. Within each family of tests behind one claim (gap-filling, nine
-pairs; own predicted boxes, 11 tests; rule linker, eight; linker interaction, six) we also apply Holm's adjustment and
+pairs on LiDAR detections, 12 on camera detections and 21 over all four detectors; own predicted boxes, 11 tests; rule
+linker, eight on LiDAR and 12 on camera detections; linker interaction, six) we also apply Holm's adjustment and
 state when a result does not survive it. Whether a linker's gain depends on interpolation is
 tested with the paired interaction
 \begin{equation}
@@ -219,7 +224,9 @@ track for a few frames and writes a constant-velocity forecast of it, at a tenth
 frame (49\% of its output boxes coincide with no detection), so almost no gaps are left for the evaluator to fill: counted inside the devkit, after its range and bike-rack
 filtering, it fills 518 boxes (0.08\% of the boxes it evaluates), against 6--29\% for the trackers that gain. SimpleTrack leaves gaps
 empty but ends a track at its second missed frame, so a gap lasts one frame at most: 425 boxes are filled (0.09\%). Neither result is evidence against the
-effect; both trackers leave the evaluator nothing to fill, the mechanism of Sec.~\ref{sec:ownpred}. Most filled boxes cannot become true positives: for the six trackers that gain, 39--46\% of the boxes filled on PCP-MV detections and 7--14\% on CenterPoint lie within 2\,m of a ground-truth box of their class (counted without score thresholds), and correcting the weights of Eq.~\eqref{eq:interp} changes these shares by under one point. These shares count every filled box once, but AMOTA does not: a filled box inherits its track's averaged score and is scored only at the recall levels whose score threshold it passes. Weighting each filled box by the share of AMOTA's 40 recall levels at which it is scored (a pre-registered replay of the devkit that reproduces its AMOTA to $10^{-12}$ and its reported TP, FP and IDS exactly), 35--46\% of the filled boxes on CenterPoint lie near a ground-truth box, and 27--42\% of the scored filled boxes are matched to one, for the four CenterPoint trackers that gain; 36--56\% of the filled boxes are never scored. The bonus thus comes from the minority of filled boxes in confident tracks, while most of the misplaced ones, in low-score tracks, fall below the thresholds. It is not specific to one detector or one tracker design: Fast-Poly, which already
+effect; both trackers leave the evaluator nothing to fill, the mechanism of Sec.~\ref{sec:ownpred}. Most filled boxes cannot become true positives: for the six trackers that gain, 39--46\% of the boxes filled on PCP-MV detections and 7--14\% on CenterPoint lie within 2\,m of a ground-truth box of their class (counted without score thresholds), and correcting the weights of Eq.~\eqref{eq:interp} changes these shares by under one point. These shares count every filled box once, but AMOTA does not: a filled box inherits its track's averaged score and is scored only at the recall levels whose score threshold it passes. Weighting each filled box by the share of AMOTA's 40 recall levels at which it is scored (a pre-registered replay of the devkit that reproduces its AMOTA to $10^{-12}$ and its reported TP, FP and IDS exactly), 35--46\% of the filled boxes on CenterPoint lie near a ground-truth box, and 27--42\% of the scored filled boxes are matched to one, for the four CenterPoint trackers that gain; 36--56\% of the filled boxes are never scored. Over all nine LiDAR
+configurations the matched share of scored filled boxes ranges from 20\% (Kalman, CenterPoint) to 67\% (released
+greedy, PCP-MV), higher on the more accurate PCP-MV detections. The bonus thus comes from the minority of filled boxes in confident tracks, while most of the misplaced ones, in low-score tracks, fall below the thresholds. It is not specific to one detector or one tracker design: Fast-Poly, which already
 outputs predicted boxes for short gaps, still gains $+1.69$, positive in all seven classes (bicycle $+1.17$ to bus
 $+2.30$), and Poly-MOT and MCTrack, on the same detections, gain $+1.63$ [$+1.06$, $+2.31$] and $+2.31$ [$+1.39$, $+2.76$],
 also positive in every class. The effect is as large as the differences between recently published trackers, so AMOTA comparisons that do
@@ -235,6 +242,32 @@ $+0.89$ vs.\ $+0.87$ and $+0.26$ vs.\ $+0.21$ on CenterPoint (point estimates; c
 therefore not an artefact of the weighting; the official numbers, if anything, understate it. Correcting one side
 alone is not a valid evaluator: ground truth and predictions then disagree about where a filled box lies, which
 moved 3DMOTFormer's bus AMOTA by $-2.05$.
+
+\subsection{Camera-only detections}\label{sec:camera}
+\begin{table*}[t]
+\centering\caption{Val AMOTA with evaluator interpolation on and off on camera-only detections, every tracker at its
+LiDAR settings. Bold: 95\% CI excludes 0; $^\dagger$: significant after Holm adjustment over the 12 pairs.}
+\label{tab:camera}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\input{tables/tab_camera}
+\end{table*}
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig_camera}
+\caption{AMOTA gained from evaluator gap-filling on camera-only detections, with 95\% paired-bootstrap intervals.
+Hollow: interval includes 0.}
+\label{fig:camera}
+\end{figure}
+Table~\ref{tab:camera} and Fig.~\ref{fig:camera} repeat the comparison on MonoDIS and StreamPETR detections. The bonus
+does not carry over. Nine of the 12 intervals exclude 0: four gains ($+0.45$ to $+0.81$) and five losses ($-0.04$
+to $-1.95$). After Holm adjustment over the 12 pairs only losses remain: MCTrack on MonoDIS ($-1.90$ [$-3.08$, $-0.75$]),
+and the released greedy tracker ($-0.97$ [$-1.58$, $-0.44$]), Kalman ($-1.95$ [$-2.69$, $-1.22$]) and SimpleTrack
+($-0.04$ [$-0.09$, $-0.01$]) on StreamPETR. On the LiDAR detections, by contrast, all six significant gains survive
+Holm adjustment, also over the 21 pairs of all four detectors. The sign changes with the detector for the same
+tracker, in both directions: the released greedy tracker gains $+0.81$ on MonoDIS and loses $-0.97$ on StreamPETR,
+while MCTrack loses $-1.90$ and gains $+0.45$. Gap-filling is therefore not an offset that a per-detector correction
+could remove: its size and sign depend on how a tracker's gaps meet a detector's errors. A likely reason, which we have
+not isolated, is that camera detections localise less precisely, so a straight-line box between two fragment ends
+lands more often outside the 2\,m match radius and counts as a false positive.
 
 \section{A Tracker's Own Predicted Boxes}\label{sec:ownpred}
 \begin{table}[t]
@@ -421,12 +454,20 @@ With interpolation on, joining can also cost: the evaluator fills each joined ga
 become false positives when low-score fragments are kept, so HOTA and IDF1 fall at low score thresholds
 (Fig.~\ref{fig:sweep}). Better gap boxes, for example from a learned motion model, are a direct target for future work.
 
+On camera-only detections the linker never helps. With interpolation on it lowers AMOTA significantly in seven of 12
+tracker/detector pairs, all seven surviving Holm adjustment, by up to $-1.72$ [$-2.34$, $-1.07$] (released greedy,
+StreamPETR); no pair gains significantly. SimpleTrack, which the linker helps most on CenterPoint ($+1.42$), loses
+$-1.27$ [$-1.94$, $-0.57$] on MonoDIS and $-1.28$ [$-1.88$, $-0.73$] on StreamPETR. With interpolation off the losses
+shrink to $-0.46$ at most, so most of the cost comes from the boxes the evaluator fills into the joined gaps, the
+mechanism above. A linker evaluated on one detector is therefore no evidence for another.
+
 \section{Limitations}\label{sec:limits}
 All results are on nuScenes val with one evaluator. Among the evaluators we read (TrackEval for KITTI, Argoverse~2
 and Waymo Open, at stated commits), none fills gaps in predicted tracks, so the gap-filling effect is specific to
 nuScenes; Argoverse~2 and Waymo instead choose their score threshold on the evaluated set, which we do not study. We use
-two detectors, both with LiDAR (LiDAR-only CenterPoint and LiDAR--camera PCP-MV); camera-only and radar detections are
-not tested. Published trackers are run with their authors' code on CenterPoint detections and reach 70.6 (3DMOTFormer,
+four detectors, two with LiDAR and two camera-only; radar is not tested. On camera detections every tracker keeps
+its LiDAR settings, and MonoDIS predicts no velocity, so the camera results show how the evaluator treats these
+trackers' outputs, not their best camera accuracy. Published trackers are run with their authors' code on CenterPoint detections and reach 70.6 (3DMOTFormer,
 71.2 reported), 72.96 (Poly-MOT, 73.1 reported), 72.67 (MCTrack, 74.0 reported) and 68.87 AMOTA (SimpleTrack at
 2\,Hz, 68.7 reported); the MCTrack gap is unexplained. The interior-only arm needs hindsight, and the train scenes used to choose $H$ have far
 fewer missed detections than val. Intervals are per comparison; Holm-adjusted conclusions are stated
@@ -434,7 +475,9 @@ where they differ.
 
 \section{Recommendations and Conclusion}
 The nuScenes evaluator's gap-filling is worth up to three AMOTA points (more with its interpolation weights corrected), depends on the tracker, and penalises
-predicted boxes after a track's last detection. We recommend that tracking papers (i) report AMOTA with evaluator interpolation
+predicted boxes after a track's last detection. On camera-only detections it costs up to two points instead, and its
+sign changes with the detector for the same tracker, so no per-detector offset can correct for it. Across 73 tracker
+pairs on four detectors it moved margins by up to two points without significantly reversing any order. We recommend that tracking papers (i) report AMOTA with evaluator interpolation
 disabled alongside the official score, (ii) report HOTA or IDF1 for any claimed association gain, and (iii) state
 whether the tracker outputs its own predicted boxes, and with what score. The reach/quality decomposition and oracles locate where a
 tracker can still improve; on all six trackers we decomposed, the largest open lever for trucks and

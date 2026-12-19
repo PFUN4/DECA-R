@@ -44,6 +44,14 @@ F['linker x interpolation interaction'] = [(k, dict(delta=v['mean']['interaction
 if (RES/pub('ST')/'summary.json').exists():
     F['gapfill (I1 - I0)'].append(('SimpleTrack / CP', bt(pub('ST'), 'ST_I1 - ST_I0')))
     F['rule linker (I1)'].append(('SimpleTrack / CP', bt(pub('ST'), 'ST_RULE_I1 - ST_I1')))
+CAM = [('Released greedy', '', 'PUB'), ('Kalman', '', 'KF'), ('Fast-Poly', '_fastpoly', 'FP'),
+       ('Poly-MOT', '_published_PM', 'PM'), ('MCTrack', '_published_MC', 'MC'), ('SimpleTrack', '_published_ST', 'ST')]
+if all((RES/('deca_camera_%s_v1' % d)).is_dir() for d in ('monodis', 'streampetr')):
+    F['gapfill camera (I1 - I0)'] = [(n_, bt(src, '%s_I1 - %s_I0' % (k, k))) for n_, src, k in
+         [('%s / %s' % (t, dn), 'deca_camera_%s_v1%s' % (d, sfx), k) for d, dn in (('monodis', 'MonoDIS'), ('streampetr', 'StreamPETR')) for t, sfx, k in CAM]]
+    F['gapfill all four detectors (I1 - I0)'] = F['gapfill (I1 - I0)'] + F['gapfill camera (I1 - I0)']
+    F['rule linker camera (I1)'] = [(n_, bt(src, '%s_RULE_I1 - %s_I1' % (k, k))) for n_, src, k in
+         [('%s / %s' % (t, dn), 'deca_camera_%s_v1%s' % (d, sfx), k) for d, dn in (('monodis', 'MonoDIS'), ('streampetr', 'StreamPETR')) for t, sfx, k in CAM]]
 out = {}; md = ['# Holm-adjusted paired-bootstrap tests (mean of 7 classes, AMOTA points)', '']
 for fam, rows in F.items():
     m = len(rows); order = sorted(range(m), key=lambda i: rows[i][1]['p']); adj = [0]*m; run = 0

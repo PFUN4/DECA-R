@@ -215,3 +215,36 @@ for k, n in names.items():
     t.append(r'%s & %d & %d & %d & %d & \textbf{%d} \\' % (n, tot, v['same'], v['diff_objects'], v['one_false'], v['both_false']))
 t += [r'\bottomrule', r'\end{tabular}']
 write_tab('tab_joins', '\n'.join(t) + '\n')
+
+# ================================================================ camera-only detections (MonoDIS, StreamPETR)
+CAMD = (('monodis', 'MonoDIS'), ('streampetr', 'StreamPETR'))
+CAMT = (('Released greedy', '', 'PUB'), ('Kalman', '', 'KF'), ('Fast-Poly', '_fastpoly', 'FP'),
+        ('Poly-MOT', '_published_PM', 'PM'), ('MCTrack', '_published_MC', 'MC'), ('SimpleTrack', '_published_ST', 'ST'))
+if all((RES/('deca_camera_%s_v1' % d)).is_dir() for d, _ in CAMD):
+    HC = {r['name']: r for r in json.load(open(RES/'holm_v1'/'summary.json'))['gapfill camera (I1 - I0)']}
+    CS = {(d, k): load('deca_camera_%s_v1%s' % (d, sfx)) for d, _ in CAMD for _, sfx, k in CAMT}
+    # Table: interpolation on/off on camera detections, both detectors side by side (table*)
+    t = [r'\begin{tabular}{l' + 'cccc'*2 + '}', r'\toprule',
+         r' & \multicolumn{4}{c}{MonoDIS} & \multicolumn{4}{c}{StreamPETR} \\',
+         r'\cmidrule(lr){2-5}\cmidrule(lr){6-9}',
+         r'Tracker & On & Off & $\Delta$ & 95\% CI & On & Off & $\Delta$ & 95\% CI \\', r'\midrule']
+    for n, _, k in CAMT:
+        cells = []
+        for d, dn in CAMD:
+            S = CS[(d, k)]; b = S['bootstrap']['%s_I1 - %s_I0' % (k, k)]['mean']
+            dl = sig(b, pm(b['delta'])) + (r'$^\dagger$' if HC['%s / %s' % (n, dn)]['sig_holm'] else '')
+            cells += [amota(S, k + '_I1'), amota(S, k + '_I0'), dl, cis(b)]
+        t.append(n + ' & ' + ' & '.join(cells) + r' \\')
+    t += [r'\bottomrule', r'\end{tabular}']
+    write_tab('tab_camera', '\n'.join(t) + '\n')
+    # Figure: gain from gap-filling on camera detections, one facet per detector
+    fig, axs = plt.subplots(1, 2, figsize=(COL, 1.75), sharey=True)
+    for ax, (d, dn) in zip(axs, CAMD):
+        for y, (n, _, k) in enumerate(CAMT[::-1]):
+            b = CS[(d, k)]['bootstrap']['%s_I1 - %s_I0' % (k, k)]['mean']; dd, lo, hi = ci(b); s_ = lo > 0 or hi < 0
+            ax.plot([lo, hi], [y, y], color=BLUE, lw=1.5, solid_capstyle='round', zorder=2)
+            ax.plot(dd, y, 'o', ms=4.5, mfc=BLUE if s_ else 'white', mec=BLUE, mew=1.1, zorder=3)
+        ax.set_title(dn); zero(ax); grid(ax); ax.set_xlim(-3.4, 1.6); ax.tick_params(axis='y', length=0)
+    axs[0].set_yticks(range(len(CAMT))); axs[0].set_yticklabels([n for n, _, _ in CAMT[::-1]])
+    fig.supxlabel(r'$\Delta$AMOTA, interpolation on $-$ off (points)', fontsize=8, y=-0.12)
+    save(fig, 'fig_camera')

@@ -54,3 +54,63 @@
 | 3DMOTFormer / CenterPoint, rule linker | +0.28 | [-0.10, +0.59] | 0.1628 | 0.6512 | no |
 | Released greedy / PCP-MV, learned linker (tau 0.2) | +0.87 | [+0.01, +1.22] | 0.0456 | 0.2280 | no |
 
+## gapfill camera (I1 - I0) (12 tests)
+
+| Comparison | Delta | 95% CI | p | p (Holm) | Holm sig. |
+|---|---|---|---|---|---|
+| Released greedy / MonoDIS | +0.81 | [+0.21, +1.27] | 0.0090 | 0.0720 | no |
+| Kalman / MonoDIS | -0.80 | [-1.57, -0.19] | 0.0120 | 0.0812 | no |
+| Fast-Poly / MonoDIS | +0.47 | [+0.00, +0.92] | 0.0480 | 0.1920 | no |
+| Poly-MOT / MonoDIS | +0.03 | [-0.47, +0.63] | 0.8444 | 0.8444 | no |
+| MCTrack / MonoDIS | -1.90 | [-3.08, -0.75] | 0.0004 | 0.0044 | yes |
+| SimpleTrack / MonoDIS | -0.19 | [-0.39, +0.01] | 0.0620 | 0.1920 | no |
+| Released greedy / StreamPETR | -0.97 | [-1.58, -0.44] | 0.0006 | 0.0060 | yes |
+| Kalman / StreamPETR | -1.95 | [-2.69, -1.22] | 0.0001 | 0.0012 | yes |
+| Fast-Poly / StreamPETR | +0.50 | [+0.09, +0.76] | 0.0128 | 0.0812 | no |
+| Poly-MOT / StreamPETR | +0.37 | [-0.10, +0.64] | 0.1490 | 0.2980 | no |
+| MCTrack / StreamPETR | +0.45 | [+0.12, +0.94] | 0.0116 | 0.0812 | no |
+| SimpleTrack / StreamPETR | -0.04 | [-0.09, -0.01] | 0.0010 | 0.0090 | yes |
+
+## gapfill all four detectors (I1 - I0) (21 tests)
+
+| Comparison | Delta | 95% CI | p | p (Holm) | Holm sig. |
+|---|---|---|---|---|---|
+| Released greedy / PCP-MV | +2.24 | [+1.76, +2.88] | 0.0001 | 0.0021 | yes |
+| Kalman / PCP-MV | +2.85 | [+2.08, +3.87] | 0.0001 | 0.0021 | yes |
+| Fast-Poly / CP | +1.69 | [+1.14, +2.34] | 0.0001 | 0.0021 | yes |
+| Released greedy / CP | +1.56 | [+0.79, +2.12] | 0.0001 | 0.0021 | yes |
+| Kalman / CP | +0.87 | [-0.16, +1.69] | 0.1114 | 0.5570 | no |
+| 3DMOTFormer / CP | +0.21 | [-0.08, +0.67] | 0.5098 | 1.0000 | no |
+| Poly-MOT / CP | +1.63 | [+1.06, +2.31] | 0.0001 | 0.0021 | yes |
+| MCTrack / CP | +2.31 | [+1.39, +2.76] | 0.0001 | 0.0021 | yes |
+| SimpleTrack / CP | +0.27 | [-0.03, +0.67] | 0.6134 | 1.0000 | no |
+| Released greedy / MonoDIS | +0.81 | [+0.21, +1.27] | 0.0090 | 0.0990 | no |
+| Kalman / MonoDIS | -0.80 | [-1.57, -0.19] | 0.0120 | 0.1160 | no |
+| Fast-Poly / MonoDIS | +0.47 | [+0.00, +0.92] | 0.0480 | 0.3360 | no |
+| Poly-MOT / MonoDIS | +0.03 | [-0.47, +0.63] | 0.8444 | 1.0000 | no |
+| MCTrack / MonoDIS | -1.90 | [-3.08, -0.75] | 0.0004 | 0.0056 | yes |
+| SimpleTrack / MonoDIS | -0.19 | [-0.39, +0.01] | 0.0620 | 0.3720 | no |
+| Released greedy / StreamPETR | -0.97 | [-1.58, -0.44] | 0.0006 | 0.0078 | yes |
+| Kalman / StreamPETR | -1.95 | [-2.69, -1.22] | 0.0001 | 0.0021 | yes |
+| Fast-Poly / StreamPETR | +0.50 | [+0.09, +0.76] | 0.0128 | 0.1160 | no |
+| Poly-MOT / StreamPETR | +0.37 | [-0.10, +0.64] | 0.1490 | 0.5960 | no |
+| MCTrack / StreamPETR | +0.45 | [+0.12, +0.94] | 0.0116 | 0.1160 | no |
+| SimpleTrack / StreamPETR | -0.04 | [-0.09, -0.01] | 0.0010 | 0.0120 | yes |
+
+## rule linker camera (I1) (12 tests)
+
+| Comparison | Delta | 95% CI | p | p (Holm) | Holm sig. |
+|---|---|---|---|---|---|
+| Released greedy / MonoDIS | -1.33 | [-1.66, -0.88] | 0.0001 | 0.0012 | yes |
+| Kalman / MonoDIS | -0.34 | [-0.45, -0.23] | 0.0001 | 0.0012 | yes |
+| Fast-Poly / MonoDIS | +0.07 | [-0.05, +0.21] | 0.5054 | 1.0000 | no |
+| Poly-MOT / MonoDIS | -0.02 | [-0.10, +0.04] | 0.4778 | 1.0000 | no |
+| MCTrack / MonoDIS | -0.15 | [-0.19, -0.05] | 0.0001 | 0.0012 | yes |
+| SimpleTrack / MonoDIS | -1.27 | [-1.94, -0.57] | 0.0006 | 0.0036 | yes |
+| Released greedy / StreamPETR | -1.72 | [-2.34, -1.07] | 0.0001 | 0.0012 | yes |
+| Kalman / StreamPETR | -0.40 | [-0.52, -0.31] | 0.0001 | 0.0012 | yes |
+| Fast-Poly / StreamPETR | -0.05 | [-0.14, +0.14] | 0.5280 | 1.0000 | no |
+| Poly-MOT / StreamPETR | -0.07 | [-0.14, +0.02] | 0.1120 | 0.5600 | no |
+| MCTrack / StreamPETR | +0.11 | [-0.04, +0.11] | 0.4926 | 1.0000 | no |
+| SimpleTrack / StreamPETR | -1.28 | [-1.88, -0.73] | 0.0001 | 0.0012 | yes |
+

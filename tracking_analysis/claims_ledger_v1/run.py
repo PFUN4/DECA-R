@@ -15,6 +15,10 @@ HI, JK, LI = L('deca_hota_idf1_v1/summary.json'), L('deca_hota_idf1_v1/join_kind
 HT = L('deca_horizon_train_v1/summary.json')['train']
 GV, HO = L('deca_gapfill_v2/summary.json'), L('holm_v1/summary.json')
 FF = L('deca_filled_fate_v1/summary.json')
+HO = L('holm_v1/summary.json'); HCG = {r['name']: r for r in HO['gapfill camera (I1 - I0)']}; HCL = {r['name']: r for r in HO['rule linker camera (I1)']}
+HA = HO['gapfill all four detectors (I1 - I0)']
+FA9 = L('deca_filled_amota_v1/summary.json')
+CAMI0 = lambda d, sfx, k: L('deca_camera_%s_v1%s/summary.json' % (d, sfx))['bootstrap']['%s_RULE_I0 - %s_I0' % (k, k)]['mean']['delta']
 RR = L('deca_rank_reversal_v1/summary_centerpoint_pcpmv_monodis_streampetr.json')
 rrp = [q for q in RR['results']['pcpmv']['pairs'] if {q['i'], q['j']} == {'Kalman', 'Kalman + own gap boxes'}][0]
 if rrp['i'] != 'Kalman': rrp = dict(rrp, on={'delta': -rrp['on']['delta'], 'ci95': [-rrp['on']['ci95'][1], -rrp['on']['ci95'][0]]}, off={'delta': -rrp['off']['delta'], 'ci95': [-rrp['off']['ci95'][1], -rrp['off']['ci95'][0]]})
@@ -112,16 +116,33 @@ LEDGER = [  # (as written, value, source)
  ('73', RR['family_pairs'], 'rank reversal family size'), ('0', sum(q['significant_reversal'] for dd in RR['results'].values() for q in dd['pairs']), 'significant reversals'),
  ('+0.54', rrp['on']['delta'], 'PCP-MV KF vs KF_PRED on'), ('+0.01', rrp['on']['ci95'][0], ''), ('+1.61', rrp['on']['ci95'][1], ''),
  ('-2.33', rrp['off']['delta'], 'off'), ('-3.11', rrp['off']['ci95'][0], ''), ('-1.28', rrp['off']['ci95'][1], ''), ('0.96', rrp['p_holm'], 'p_holm'),
+
+ ('Nine', sum((r['ci95'][0] > 0 or r['ci95'][1] < 0) for r in HCG.values()), 'camera gapfill sig raw (written "Nine", checked as 9)'),
+ ('+0.45', min(r['delta'] for r in HCG.values() if r['ci95'][0] > 0), 'camera gains min'), ('+0.81', max(r['delta'] for r in HCG.values() if r['ci95'][0] > 0), 'max'),
+ ('-0.04', max(r['delta'] for r in HCG.values() if r['ci95'][1] < 0), 'camera losses smallest'), ('-1.95', min(r['delta'] for r in HCG.values() if r['ci95'][1] < 0), 'largest'),
+ ('-1.90', HCG['MCTrack / MonoDIS']['delta'], 'MC MonoDIS'), ('-3.08', HCG['MCTrack / MonoDIS']['ci95'][0], ''), ('-0.75', HCG['MCTrack / MonoDIS']['ci95'][1], ''),
+ ('-0.97', HCG['Released greedy / StreamPETR']['delta'], 'PUB SP'), ('-1.58', HCG['Released greedy / StreamPETR']['ci95'][0], ''), ('-0.44', HCG['Released greedy / StreamPETR']['ci95'][1], ''),
+ ('-2.69', HCG['Kalman / StreamPETR']['ci95'][0], 'KF SP'), ('-1.22', HCG['Kalman / StreamPETR']['ci95'][1], ''),
+ ('-0.09', HCG['SimpleTrack / StreamPETR']['ci95'][0], 'ST SP'), ('-0.01', HCG['SimpleTrack / StreamPETR']['ci95'][1], ''),
+ ('4', sum(r['sig_holm'] for r in HCG.values()), 'camera Holm survivors (all negative)'), ('0', sum(r['sig_holm'] and r['delta'] > 0 for r in HCG.values()), 'camera Holm positive'),
+ ('6', sum(r['sig_holm'] for r in HA[:9]), 'LiDAR survivors over 21'), ('21', len(HA), 'all-detector family'),
+ ('seven', sum((r['ci95'][1] < 0) for r in HCL.values()), 'camera linker sig losses (checked as 7)'), ('0', sum((r['ci95'][0] > 0) for r in HCL.values()), 'camera linker sig gains'),
+ ('-1.72', HCL['Released greedy / StreamPETR']['delta'], 'linker PUB SP'), ('-2.34', HCL['Released greedy / StreamPETR']['ci95'][0], ''), ('-1.07', HCL['Released greedy / StreamPETR']['ci95'][1], ''),
+ ('-1.27', HCL['SimpleTrack / MonoDIS']['delta'], 'linker ST MD'), ('-1.94', HCL['SimpleTrack / MonoDIS']['ci95'][0], ''), ('-0.57', HCL['SimpleTrack / MonoDIS']['ci95'][1], ''),
+ ('-1.28', HCL['SimpleTrack / StreamPETR']['delta'], 'linker ST SP'), ('-1.88', HCL['SimpleTrack / StreamPETR']['ci95'][0], ''), ('-0.73', HCL['SimpleTrack / StreamPETR']['ci95'][1], ''),
+ ('-0.46', min(CAMI0(d, sfx, k) for d in ('monodis', 'streampetr') for sfx, k in (('', 'PUB'), ('', 'KF'), ('_fastpoly', 'FP'), ('_published_PM', 'PM'), ('_published_MC', 'MC'), ('_published_ST', 'ST'))), 'camera linker I0 worst'),
+ ('20', 100*min(v['pooled']['Q2'] for v in FA9.values()), 'attribution 9 configs min'), ('67', 100*max(v['pooled']['Q2'] for v in FA9.values()), 'max'),
  ('0.1', (lambda m: 0.1 if m < 0.1 else m)(max(abs(d(PM, 'PM_RULE_I1 - PM_I1')), abs(d(MC, 'MC_RULE_I1 - MC_I1')))), 'PM/MC linker: bound test, passes iff max |delta| < 0.1'),
 ]
 EXTERNAL = {'66.7': 'SimpleTrack Table 10', '68.7': 'SimpleTrack Table 9 (2 Hz)', '71.2': '3DMOTFormer paper', '73.1': 'Poly-MOT README val',
             '74.0': 'MCTrack README val', '66.8': 'CenterPoint val detections (released file)', '0.637': 'Dimitrievski 2022',
-            '0.623': 'Dimitrievski 2022', '0.562': 'Dimitrievski 2022'}
+            '0.623': 'Dimitrievski 2022', '0.562': 'Dimitrievski 2022', '57.13': 'our StreamPETR reproduction (DECA-R NOTES, deca_streampetr_v1)', '48.18': 'same', '57.1': 'StreamPETR README model zoo', '48.2': 'same'}
 flat = TEX.replace('{,}', '').replace('$', '')
 flat = re.sub(r'(?<=\d),(?=\d{3})', '', flat)
 bad = 0
 for w, v, src in LEDGER:
-    dec = len(w.split('.')[1]) if '.' in w else 0; ok_val = abs(round(v, dec) - float(w)) < 1e-9 or abs(v - float(w)) <= 0.5*10**-dec + 1e-9
+    WN = {'Nine': '9', 'seven': '7'}; wv = WN.get(w, w)
+    dec = len(wv.split('.')[1]) if '.' in wv else 0; ok_val = abs(round(v, dec) - float(wv)) < 1e-9 or abs(v - float(wv)) <= 0.5*10**-dec + 1e-9
     ok_txt = re.search(r'(?<![\d.])' + re.escape(w) + r'(?![\d])', flat) is not None
     if not (ok_val and ok_txt): bad += 1; print('FAIL %-7s derived %.4f  in_text=%s  (%s)' % (w, v, ok_txt, src))
 for w, s in EXTERNAL.items():
