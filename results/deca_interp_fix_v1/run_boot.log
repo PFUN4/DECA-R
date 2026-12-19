@@ -1,0 +1,65 @@
+JOB extract PUB_PCP I1c exit 0
+JOB extract PUB_PCP I0c exit 0
+JOB extract KF_PCP I1c exit 0
+JOB extract KF_PCP I0c exit 0
+JOB extract FP_CP I1c exit 0
+JOB extract FP_CP I0c exit 0
+JOB extract PUB_CP I1c exit 0
+JOB extract PUB_CP I0c exit 0
+JOB extract MF_CP I1c exit 0
+JOB extract MF_CP I0c exit 0
+JOB extract KF_CP I1c exit 0
+JOB extract KF_CP I0c exit 0
+JOB extract PM_CP I1c exit 0
+JOB extract PM_CP I0c exit 0
+JOB extract MC_CP I1c exit 0
+JOB extract MC_CP I0c exit 0
+JOB extract ST_CP I1c exit 0
+JOB extract ST_CP I0c exit 0
+VALIDATE PUB_PCP  I1   max |official - recomputed| 2.22e-16
+VALIDATE PUB_PCP  I0   max |official - recomputed| 2.22e-16
+VALIDATE PUB_PCP  I1c  max |official - recomputed| 2.22e-16
+VALIDATE PUB_PCP  I0c  max |official - recomputed| 2.22e-16
+PUB_PCP  gain official +2.24 [+1.77, +2.88]  corrected +2.35 [+1.89, +3.02]  diff +0.11 [-0.12, +0.43]  holds True
+VALIDATE KF_PCP   I1   max |official - recomputed| 2.22e-16
+VALIDATE KF_PCP   I0   max |official - recomputed| 1.11e-16
+VALIDATE KF_PCP   I1c  max |official - recomputed| 2.22e-16
+VALIDATE KF_PCP   I0c  max |official - recomputed| 1.11e-16
+KF_PCP   gain official +2.85 [+2.09, +3.85]  corrected +3.30 [+2.51, +4.29]  diff +0.45 [+0.07, +0.93]  holds True
+VALIDATE FP_CP    I1   max |official - recomputed| 4.44e-16
+VALIDATE FP_CP    I0   max |official - recomputed| 2.22e-16
+VALIDATE FP_CP    I1c  max |official - recomputed| 2.22e-16
+VALIDATE FP_CP    I0c  max |official - recomputed| 2.22e-16
+FP_CP    gain official +1.69 [+1.13, +2.33]  corrected +1.85 [+1.22, +2.48]  diff +0.15 [-0.06, +0.33]  holds True
+VALIDATE PUB_CP   I1   max |official - recomputed| 2.22e-16
+VALIDATE PUB_CP   I0   max |official - recomputed| 1.11e-16
+VALIDATE PUB_CP   I1c  max |official - recomputed| 1.11e-16
+VALIDATE PUB_CP   I0c  max |official - recomputed| 2.22e-16
+PUB_CP   gain official +1.56 [+0.80, +2.13]  corrected +1.64 [+0.90, +2.27]  diff +0.08 [-0.00, +0.33]  holds True
+VALIDATE MF_CP    I1   max |official - recomputed| 2.22e-16
+VALIDATE MF_CP    I0   max |official - recomputed| 0.00e+00
+VALIDATE MF_CP    I1c  max |official - recomputed| 2.22e-16
+VALIDATE MF_CP    I0c  max |official - recomputed| 1.11e-16
+MF_CP    gain official +0.21 [-0.08, +0.66]  corrected +0.26 [-0.08, +0.71]  diff +0.05 [-0.03, +0.18]  holds True
+VALIDATE KF_CP    I1   max |official - recomputed| 1.11e-16
+VALIDATE KF_CP    I0   max |official - recomputed| 1.11e-16
+VALIDATE KF_CP    I1c  max |official - recomputed| 2.22e-16
+VALIDATE KF_CP    I0c  max |official - recomputed| 1.11e-16
+KF_CP    gain official +0.87 [-0.19, +1.70]  corrected +0.89 [-0.12, +1.81]  diff +0.01 [-0.15, +0.36]  holds True
+VALIDATE PM_CP    I1   max |official - recomputed| 2.22e-16
+VALIDATE PM_CP    I0   max |official - recomputed| 1.11e-16
+VALIDATE PM_CP    I1c  max |official - recomputed| 2.22e-16
+VALIDATE PM_CP    I0c  max |official - recomputed| 1.11e-16
+PM_CP    gain official +1.63 [+1.06, +2.31]  corrected +1.66 [+1.14, +2.45]  diff +0.03 [-0.07, +0.38]  holds True
+VALIDATE MC_CP    I1   max |official - recomputed| 1.11e-16
+VALIDATE MC_CP    I0   max |official - recomputed| 2.22e-16
+VALIDATE MC_CP    I1c  max |official - recomputed| 1.11e-16
+VALIDATE MC_CP    I0c  max |official - recomputed| 4.44e-16
+MC_CP    gain official +2.31 [+1.37, +2.75]  corrected +2.42 [+1.51, +2.93]  diff +0.11 [-0.02, +0.46]  holds True
+VALIDATE ST_CP    I1   max |official - recomputed| 1.11e-16
+VALIDATE ST_CP    I0   max |official - recomputed| 2.22e-16
+VALIDATE ST_CP    I1c  max |official - recomputed| 2.22e-16
+VALIDATE ST_CP    I0c  max |official - recomputed| 2.22e-16
+ST_CP    gain official +0.27 [-0.03, +0.67]  corrected +0.30 [-0.02, +0.72]  diff +0.03 [-0.00, +0.17]  holds True
+ROBUSTNESS: 6 of 6 submissions with an official gain interval excluding 0 keep it under corrected weights
+DONE

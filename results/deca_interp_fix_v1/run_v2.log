@@ -1,0 +1,13 @@
+PUB_PCP  I1c - I1: mean +0.169  bicy +0.10 bus +0.00 car +0.15 moto +0.60 pede +0.03 trai +0.08 truc +0.22
+KF_PCP   I1c - I1: mean +0.478  bicy +0.81 bus +0.15 car +1.71 moto +0.06 pede +0.13 trai +0.19 truc +0.30
+FP_CP    I1c - I1: mean +0.384  bicy +0.11 bus +1.53 car +0.53 moto +0.06 pede +0.39 trai +0.00 truc +0.06
+PUB_CP   I1c - I1: mean +0.148  bicy +0.22 bus +0.35 car +0.16 moto +0.04 pede +0.21 trai +0.00 truc +0.05
+MF_CP    I1c - I1: mean +0.132  bicy +0.00 bus +0.38 car +0.10 moto +0.00 pede +0.41 trai +0.00 truc +0.04
+KF_CP    I1c - I1: mean +0.063  bicy -0.39 bus +0.32 car +0.23 moto +0.12 pede +0.14 trai -0.00 truc +0.03
+JOB PM_CP exit 0
+PM_CP    I1c - I1: mean +0.121  bicy -0.32 bus +0.11 car +0.36 moto -0.00 pede +0.63 trai +0.00 truc +0.08
+JOB MC_CP exit 0
+MC_CP    I1c - I1: mean +0.181  bicy +0.38 bus +0.12 car +0.31 moto +0.01 pede +0.41 trai +0.02 truc +0.01
+JOB ST_CP exit 0
+ST_CP    I1c - I1: mean +0.105  bicy +0.07 bus +0.09 car +0.28 moto +0.00 pede +0.27 trai +0.01 truc +0.01
+DONE

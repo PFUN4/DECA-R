@@ -18,6 +18,7 @@ FF = L('deca_filled_fate_v1/summary.json')
 HO = L('holm_v1/summary.json'); HCG = {r['name']: r for r in HO['gapfill camera (I1 - I0)']}; HCL = {r['name']: r for r in HO['rule linker camera (I1)']}
 HA = HO['gapfill all four detectors (I1 - I0)']
 FA9 = L('deca_filled_amota_v1/summary.json')
+IB = L('deca_interp_fix_v1/summary_boot.json')
 CAMI0 = lambda d, sfx, k: L('deca_camera_%s_v1%s/summary.json' % (d, sfx))['bootstrap']['%s_RULE_I0 - %s_I0' % (k, k)]['mean']['delta']
 RR = L('deca_rank_reversal_v1/summary_centerpoint_pcpmv_monodis_streampetr.json')
 rrp = [q for q in RR['results']['pcpmv']['pairs'] if {q['i'], q['j']} == {'Kalman', 'Kalman + own gap boxes'}][0]
@@ -59,9 +60,15 @@ LEDGER = [  # (as written, value, source)
  ('+1.63', d(PM, 'PM_I1 - PM_I0'), 'PM'), ('+1.06', ci(PM, 'PM_I1 - PM_I0', 0), 'PM lo'), ('+2.31', d(MC, 'MC_I1 - MC_I0'), 'MC'),
  ('+1.39', ci(MC, 'MC_I1 - MC_I0', 0), 'MC lo'), ('+2.76', ci(MC, 'MC_I1 - MC_I0', 1), 'MC hi'),
  ('+0.06', min(v['delta']['mean'] for v in IF.values()), 'interp_fix min I1c-I1'), ('+0.48', max(v['delta']['mean'] for v in IF.values()), 'interp_fix max'),
- ('+2.35', IG['PUB_PCP']['corrected'], 'gain corrected PUB_PCP'), ('+3.30', IG['KF_PCP']['corrected'], 'gain corrected KF_PCP'),
- ('+1.85', IG['FP_CP']['corrected'], 'FP corrected'), ('+1.64', IG['PUB_CP']['corrected'], 'PUB_CP corrected'),
- ('+0.89', IG['KF_CP']['corrected'], 'KF_CP corrected'), ('+0.26', IG['MF_CP']['corrected'], 'MF corrected'),
+ ('+2.35', IB['PUB_PCP']['gain_corrected']['delta'], 'boot PUB_PCP corrected'), ('+2.24', IB['PUB_PCP']['gain_official']['delta'], 'boot PUB_PCP official'),
+ ('+3.30', IB['KF_PCP']['gain_corrected']['delta'], 'boot KF_PCP corrected'), ('+2.85', IB['KF_PCP']['gain_official']['delta'], 'boot KF_PCP official'),
+ ('+0.01', min(v['diff']['delta'] for v in IB.values()), 'boot min diff'), ('+0.45', max(v['diff']['delta'] for v in IB.values()), 'boot max diff'),
+ ('+0.07', IB['KF_PCP']['diff']['ci95'][0], 'boot KF_PCP diff lo'), ('+0.93', IB['KF_PCP']['diff']['ci95'][1], 'boot KF_PCP diff hi'),
+ ('All six', sum(v['official_excludes0'] for v in IB.values()), 'boot n official excl 0'), ('All six', sum(v['official_excludes0'] and v['holds'] for v in IB.values()), 'boot n hold'),
+ ('all nine', len(IB), 'boot n configs'), ('all nine', len(IF), 'interp_fix n submissions'),
+('three that include', sum(not v['official_excludes0'] and not (v['gain_corrected']['ci95'][0] > 0 or v['gain_corrected']['ci95'][1] < 0) for v in IB.values()), 'boot n non-sig stay'),
+ ('1', sum(v['diff']['ci95'][0] > 0 or v['diff']['ci95'][1] < 0 for v in IB.values()), 'boot n diff excl 0'),
+ ('0', sum(v['diff']['delta'] < 0 for v in IB.values()), 'boot n corrected smaller'),
  ('-2.05', ISP['MF_CP']['p']['bus'], 'split MF p bus'),
  ('-0.54', d(A, 'KF_PRED_I1 - KF_I1'), 'KF_PRED-KF PCP'), ('-1.62', ci(A, 'KF_PRED_I1 - KF_I1', 0), ''), ('-0.01', ci(A, 'KF_PRED_I1 - KF_I1', 1), ''),
  ('-1.12', d(Bd, 'KF_PRED_I1 - KF_I1'), 'KF_PRED-KF CP'), ('-2.07', ci(Bd, 'KF_PRED_I1 - KF_I1', 0), ''), ('-0.34', ci(Bd, 'KF_PRED_I1 - KF_I1', 1), ''),
@@ -141,7 +148,7 @@ flat = TEX.replace('{,}', '').replace('$', '')
 flat = re.sub(r'(?<=\d),(?=\d{3})', '', flat)
 bad = 0
 for w, v, src in LEDGER:
-    WN = {'Nine': '9', 'seven': '7'}; wv = WN.get(w, w)
+    WN = {'Nine': '9', 'seven': '7', 'all nine': '9', 'All six': '6', 'three that include': '3'}; wv = WN.get(w, w)
     dec = len(wv.split('.')[1]) if '.' in wv else 0; ok_val = abs(round(v, dec) - float(wv)) < 1e-9 or abs(v - float(wv)) <= 0.5*10**-dec + 1e-9
     ok_txt = re.search(r'(?<![\d.])' + re.escape(w) + r'(?![\d])', flat) is not None
     if not (ok_val and ok_txt): bad += 1; print('FAIL %-7s derived %.4f  in_text=%s  (%s)' % (w, v, ok_txt, src))

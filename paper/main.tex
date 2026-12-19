@@ -235,11 +235,14 @@ not control for it can attribute to a method what is in part the evaluator's gap
 
 \textbf{The devkit's interpolation weights.} As written, Eq.~\eqref{eq:interp} gives each endpoint the other's
 weight, so boxes filled into gaps of two or more frames are mirrored in time, in ground truth and predictions alike.
-Correcting the weight on both sides raises AMOTA by $+0.06$ to $+0.48$ on six submissions, and the gain from
-gap-filling, recomputed with corrected ground truth in both settings, is the same or larger in every pair: $+2.35$
-vs.\ $+2.24$ and $+3.30$ vs.\ $+2.85$ on PCP-MV detections; $+1.85$ vs.\ $+1.69$ (Fast-Poly), $+1.64$ vs.\ $+1.56$,
-$+0.89$ vs.\ $+0.87$ and $+0.26$ vs.\ $+0.21$ on CenterPoint (point estimates; corrected vs.\ official). The effect is
-therefore not an artefact of the weighting; the official numbers, if anything, understate it. Correcting one side
+Correcting the weight on both sides raises AMOTA by $+0.06$ to $+0.48$ on all nine LiDAR submissions. We recomputed
+the gain from gap-filling with corrected ground truth in both settings and bootstrapped it over the same scenes,
+against one criterion registered before the run: every gain whose interval excludes 0 under the official weights must
+still exclude 0, with the same sign, under corrected weights. All six do, and the three that include 0 still include
+it. The corrected gain is the same or larger at the point estimate in all nine, by $+0.01$ to $+0.45$ (e.g.\ $+2.35$
+vs.\ $+2.24$ and $+3.30$ vs.\ $+2.85$ on PCP-MV detections); the interval of the difference excludes 0 only for
+Kalman on PCP-MV detections, [$+0.07$, $+0.93$], without adjustment for multiplicity. The effect is therefore not an
+artefact of the weighting; the official numbers, if anything, understate it. Correcting one side
 alone is not a valid evaluator: ground truth and predictions then disagree about where a filled box lies, which
 moved 3DMOTFormer's bus AMOTA by $-2.05$.
 

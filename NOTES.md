@@ -1591,3 +1591,26 @@ Paired scene bootstrap, B = 10,000:
 - Rule linker, interpolation on: released greedy −1.72 [−2.34, −1.07], Kalman −0.40 [−0.52, −0.31]; off −0.29 and −0.12.
 - Kalman with own gap boxes vs Kalman (I1) −4.56 [−5.43, −3.72]; own gain −0.04 [−0.11, −0.00].
 Camera summary of the evaluator gain (I1 − I0): MonoDIS — released greedy +0.81*, Fast-Poly +0.47, Poly-MOT +0.03, SimpleTrack −0.19, Kalman −0.80*, MCTrack −1.90*; StreamPETR — Fast-Poly +0.50*, MCTrack +0.45*, SimpleTrack −0.04*, released greedy −0.97*, Kalman −1.95* (* interval excludes 0). Sign varies within each detector; the rule linker with interpolation on is negative for every camera tracker tested except MCTrack/StreamPETR (n.s.).
+
+## 59. Stage C: time-correct weights, bootstrap over all 9 LiDAR configurations (2026-12-19)
+
+`deca_interp_fix_v1/boot_c.py` (pre-registered criterion, committed before the run), finished 13:42, rc 0, no new OOM (oom_kill 16).
+All 36 arm tables (9 configs x I1/I0/I1c/I0c) recompute their official metrics_summary.json to <= 4.4e-16.
+
+| config | gain official | gain corrected | diff (corr - off) |
+|---|---|---|---|
+| Released greedy / PCP-MV | +2.24 [+1.77, +2.88] | +2.35 [+1.89, +3.02] | +0.11 [-0.12, +0.43] |
+| Kalman / PCP-MV | +2.85 [+2.09, +3.85] | +3.30 [+2.51, +4.29] | +0.45 [+0.07, +0.93] |
+| Fast-Poly / CP | +1.69 [+1.13, +2.33] | +1.85 [+1.22, +2.48] | +0.15 [-0.06, +0.33] |
+| Released greedy / CP | +1.56 [+0.80, +2.13] | +1.64 [+0.90, +2.27] | +0.08 [-0.00, +0.33] |
+| 3DMOTFormer / CP | +0.21 [-0.08, +0.66] | +0.26 [-0.08, +0.71] | +0.05 [-0.03, +0.18] |
+| Kalman / CP | +0.87 [-0.19, +1.70] | +0.89 [-0.12, +1.81] | +0.01 [-0.15, +0.36] |
+| Poly-MOT / CP | +1.63 [+1.06, +2.31] | +1.66 [+1.14, +2.45] | +0.03 [-0.07, +0.38] |
+| MCTrack / CP | +2.31 [+1.37, +2.75] | +2.42 [+1.51, +2.93] | +0.11 [-0.02, +0.46] |
+| SimpleTrack / CP | +0.27 [-0.03, +0.67] | +0.30 [-0.02, +0.72] | +0.03 [-0.00, +0.17] |
+
+ROBUSTNESS (pre-registered): 6 of 6 gains whose official interval excludes 0 keep it, same sign, under corrected weights;
+the 3 that include 0 still include it. Corrected >= official at the point estimate in 9/9 (+0.01 to +0.45); the
+difference interval excludes 0 only for Kalman / PCP-MV (unadjusted). I1c - I1 shift: +0.06 to +0.48 on all 9.
+Paper: weight paragraph updated from six to nine submissions. Ledger 193 checked, 0 failed (it also caught a stale
+6-entry copy of results/deca_interp_fix_v1/summary.json, now refreshed).
