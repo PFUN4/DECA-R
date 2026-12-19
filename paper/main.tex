@@ -25,25 +25,26 @@ Aberdeen, U.K. (e-mail: f.nkume@rgu.ac.uk; ms.mekala@rgu.ac.uk; e.elyan@rgu.ac.u
 \maketitle
 
 \begin{abstract}
-Three-dimensional multi-object trackers for automated driving are compared on the nuScenes benchmark by AMOTA, which
-the official evaluator computes only after filling every gap in a predicted track with linearly interpolated boxes.
-We isolate this step by scoring each submission twice, with the evaluator's interpolation on and off for predictions
-alone, for seven trackers on four detectors (LiDAR, LiDAR--camera and two camera-only; 21 tracker/detector pairs).
-The effect depends on the detector. On LiDAR-based detections, interpolation adds 1.6 to 2.9 AMOTA in six of nine
-pairs, all significant after Holm adjustment; on camera-only detections, the only effects that survive adjustment are
-losses, of up to 1.95 points. The same tracker can gain on one detector and lose on another: MCTrack's effect is
-$+2.31$ on CenterPoint and $-1.90$ on MonoDIS, a difference of 4.21 points. Interpolation also moves margins between
-trackers: MCTrack's lead over 3DMOTFormer changes by 2.10 points, from 2.02 to $-0.08$, the size of published
-improvements, although a pre-registered test over 73 tracker pairs finds no statistically significant ranking
-reversal. We explain the effect by replaying the evaluator box by box and by an exact decomposition of AMOTA, and
-derive consequences for tracker design: forecasting through gaps is penalised, by up to 5.6 points for
-pedestrians, and fragment-linking gains do not
-transfer across detectors. All results use paired scene-bootstrap intervals. We recommend reporting official AMOTA,
-interpolation-disabled AMOTA and their difference, and release code to do so.
+Three-dimensional multi-object trackers for automated driving are compared on the nuScenes benchmark by average
+multi-object tracking accuracy, which the official evaluator computes only after filling every gap in a predicted
+track with linearly interpolated boxes. We isolate this step by scoring each submission twice, with the evaluator's
+interpolation on and off for predictions alone, for seven trackers on four detectors that span lidar, lidar--camera
+and camera-only sensing (21 tracker--detector pairs). The effect depends on the detector. On lidar-based
+detections interpolation adds 1.6 to 2.9 points in six of nine pairs, all significant after correction for multiple
+comparisons; on camera-only detections the only effects that survive correction are losses, of up to 1.95 points. For
+the same tracker the sign changes between detectors, in both directions: MCTrack gains 2.31 points on CenterPoint
+detections and loses 1.90 on MonoDIS detections. Interpolation also moves margins between trackers as much as published
+improvements, by 2.10 points between MCTrack and 3DMOTFormer\todo{E2: interval and adjusted
+p over 73 pairs; keep only if it survives}, although a pre-registered test over 73 tracker pairs finds no
+statistically significant ranking reversal. We explain the effect by replaying the evaluator box by box and by an
+exact decomposition of the metric, and derive consequences for tracker design: forecasting through gaps is
+penalised, by up to 5.6 points for pedestrians, and fragment-linking gains do not transfer across detectors. All
+results use paired scene-bootstrap intervals. We recommend reporting the official score, the score with
+interpolation disabled and their difference, and release code to do so.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Multi-object tracking, performance evaluation, benchmarking, autonomous vehicles, 3D object detection, nuScenes.
+Computer vision, sensor technology, autonomous driving, road transportation, multi-object tracking, performance evaluation.
 \end{IEEEkeywords}
 
 
@@ -60,20 +61,27 @@ future information into an online evaluation, and Dimitrievski et al.~\cite{dimi
 disabling the two together reverses the order of two trackers. What has not been measured is the second step on its
 own: how many AMOTA points it contributes on a fixed submission, for which trackers, detectors and classes, and why.
 It matters because it changes what a tracker is rewarded for: a track that stops for three frames and resumes is
-credited with three boxes it never produced. For an automated-driving developer choosing a tracker for a given sensor
-set-up, the question is practical: does a reported AMOTA lead reflect better tracking, or a better fit to the
-evaluator's interpolation on that detector?
+credited with three boxes it never produced. The question is practical for automated driving. Benchmark scores guide which tracker a developer
+deploys, and the choice depends on the sensor set-up: camera-only stacks are cheaper than LiDAR-based ones, and a
+tracker that leads on LiDAR detections is often assumed to lead on camera detections too. A deployed tracker,
+however, never receives the evaluator's interpolated boxes. Filling a gap needs the detection that ends it, which an
+online system does not yet have, so prediction and planning consume the tracker's raw output. A score that includes
+the evaluator's interpolation therefore measures something the vehicle does not get, and if that share differs by
+detector, a lead measured on one sensor set-up is weak evidence for another.
 
 We answer it with a controlled comparison: the same evaluation with interpolation disabled for predicted tracks only,
 applied to seven trackers, six of them published, on four detectors that span LiDAR, LiDAR--camera and camera-only
 sensing. Our contributions are:
 \begin{enumerate}
-\item \emph{Controlled evaluator isolation.} A control that changes one evaluator step and nothing else, with every
-recomputed score validated against the official evaluator (Sec.~\ref{sec:gapfill}).
+\item \emph{Controlled evaluator isolation.} A control that changes one evaluator step, the interpolation of
+predicted tracks, and holds everything else fixed, including the interpolation of ground truth, with every recomputed
+score validated against the official evaluator (Secs.~\ref{sec:protocol}, \ref{sec:gapfill}).
 \item \emph{Cross-detector attribution.} The effect is detector-dependent: 1.6--2.9 AMOTA on LiDAR-based detections,
-only significant losses on camera-only ones, and a 4.21-point difference for the same tracker across detectors. It
-moves margins between trackers by up to 2.10 points, without a statistically significant ranking reversal over 73
-pairs (Secs.~\ref{sec:gapfill}, \ref{sec:camera}).
+only significant losses on camera-only ones, and a sign that flips between detectors for the same tracker, in both
+directions (clearest case: MCTrack, 4.21 points between CenterPoint and MonoDIS\todo{E2: interval, Holm over 30
+contrasts}). It moves margins between trackers by up to the size of published leads (e.g.\ 2.10 points, MCTrack
+vs.\ 3DMOTFormer\todo{E2: interval, Holm over 73; and how many of the 73 margin changes are significant}), without a
+statistically significant ranking reversal over 73 pairs (Secs.~\ref{sec:gapfill}, \ref{sec:camera}).
 \item \emph{Mechanistic explanation.} A box-level replay of the evaluator shows which filled boxes AMOTA scores and
 matches, and an exact reach/quality decomposition with ground-truth oracles separates missing recall levels from
 accuracy at the levels reached (Secs.~\ref{sec:gapfill}, \ref{sec:decomp}).
@@ -104,8 +112,9 @@ filters~\cite{weng2020ab3dmot} remains strong. Learning-free trackers with class
 association~\cite{pang2022simpletrack,li2024fastpoly} lead among online methods, and learned association, such as the
 graph transformer of 3DMOTFormer~\cite{ding20233dmotformer}, has been proposed as an alternative. These works report
 AMOTA as computed by the official evaluator, as do recent learned LiDAR
-trackers~\cite{kim2025grae,cheong2024jdt3d} and end-to-end camera trackers~\cite{li2023dqtrack,ding2024adatrack}; we
-found none that reports results with the evaluator's interpolation disabled.
+trackers~\cite{kim2025grae,cheong2024jdt3d,zhang2025dsctrack}, camera--LiDAR fusion
+trackers~\cite{teye2026futrtrack} and end-to-end camera trackers~\cite{li2023dqtrack,ding2024adatrack}; we found none
+that reports results with the evaluator's interpolation disabled.
 
 \textbf{Offline tracking and track completion.} Offboard pipelines link fragmented tracks and complete them as an
 explicit goal~\cite{ma2023detzero,fan2023ctrl}, and offline tracking with object permanence re-identifies objects across
@@ -132,6 +141,9 @@ it to how each tracker emits boxes during misses, and locate the remaining headr
 \textbf{Data and metric.} All results are on nuScenes val (150 scenes) with the official devkit
 (\texttt{tracking\_nips\_2019}); AMOTA is the mean over seven classes, in points. \emph{Interpolation off} (I0) runs the
 devkit unchanged except that its gap interpolation is skipped for predicted tracks; ground truth is built as usual.
+The devkit also fills gaps in ground-truth tracks by the same routine. That step runs in both settings, so the I1$-$I0
+difference isolates the interpolation of predictions, not of ground truth; how often a filled prediction is matched
+to a filled ground-truth box is measured separately (Sec.~\ref{sec:gapfill})\todo{E4: S\_ff vs S\_of}.
 \emph{Interpolation on} (I1) is the official setting.
 
 \textbf{What the evaluator computes.} We state the steps as implemented in the devkit we
@@ -475,7 +487,9 @@ and Waymo Open, at stated commits), none fills gaps in predicted tracks, so the 
 nuScenes; Argoverse~2 and Waymo instead choose their score threshold on the evaluated set, which we do not study. We use
 four detectors, two with LiDAR and two camera-only; radar is not tested. On camera detections every tracker keeps
 its LiDAR settings, and MonoDIS predicts no velocity, so the camera results show how the evaluator treats these
-trackers' outputs, not their best camera accuracy. Published trackers are run with their authors' code on CenterPoint detections and reach 70.6 (3DMOTFormer,
+trackers' outputs, not their best camera accuracy. Retuning each tracker for camera detections would change the
+trackers rather than the evaluator, so we do not; instead, a controlled experiment adds camera-like localisation error
+to LiDAR detections and keeps every tracker fixed (Sec.~\ref{sec:camera})\todo{E5: result and reading}. Published trackers are run with their authors' code on CenterPoint detections and reach 70.6 (3DMOTFormer,
 71.2 reported), 72.96 (Poly-MOT, 73.1 reported), 72.67 (MCTrack, 74.0 reported) and 68.87 AMOTA (SimpleTrack at
 2\,Hz, 68.7 reported); the MCTrack gap is unexplained. The interior-only arm needs hindsight, and the train scenes used to choose $H$ have far
 fewer missed detections than val. Intervals are per comparison; Holm-adjusted conclusions are stated
