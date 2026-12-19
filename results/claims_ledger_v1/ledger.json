@@ -1,5 +1,5 @@
 {
- "checked": 197,
+ "checked": 215,
  "failed": 0,
  "entries": [
   {
@@ -866,6 +866,96 @@
    "written": "4.21",
    "derived": 4.208310449726715,
    "source": "abstract: MC gain CenterPoint minus MonoDIS"
+  },
+  {
+   "written": "30",
+   "derived": 30,
+   "source": "E2 margin changes significant (Holm)"
+  },
+  {
+   "written": "73",
+   "derived": 73,
+   "source": "E2 family M size"
+  },
+  {
+   "written": "2.86",
+   "derived": 2.8614624674182494,
+   "source": "E2 max sig margin change"
+  },
+  {
+   "written": "0.92",
+   "derived": 0.9237278136359741,
+   "source": "E2 min"
+  },
+  {
+   "written": "12",
+   "derived": 12,
+   "source": "E2 CP sig"
+  },
+  {
+   "written": "28",
+   "derived": 28,
+   "source": "E2 CP pairs"
+  },
+  {
+   "written": "2",
+   "derived": 2,
+   "source": "E2 PCP sig"
+  },
+  {
+   "written": "6",
+   "derived": 6,
+   "source": "E2 MD sig"
+  },
+  {
+   "written": "10",
+   "derived": 10,
+   "source": "E2 SP sig"
+  },
+  {
+   "written": "16",
+   "derived": 16,
+   "source": "E2 published-pair sig"
+  },
+  {
+   "written": "35",
+   "derived": 35,
+   "source": "E2 published pairs"
+  },
+  {
+   "written": "1.25",
+   "derived": 1.2522228375315774,
+   "source": "E2 MC-MF lo"
+  },
+  {
+   "written": "2.46",
+   "derived": 2.4630285707000144,
+   "source": "E2 MC-MF hi"
+  },
+  {
+   "written": "2.10",
+   "derived": 2.0990448246228937,
+   "source": "E2 MC-MF point (sign: MF vs MC stored)"
+  },
+  {
+   "written": "2.59",
+   "derived": 2.592730198747312,
+   "source": "E2 X MC lo"
+  },
+  {
+   "written": "5.40",
+   "derived": 5.396220966554234,
+   "source": "E2 X MC hi"
+  },
+  {
+   "written": "15",
+   "derived": 15,
+   "source": "E2 X sig"
+  },
+  {
+   "written": "30",
+   "derived": 30,
+   "source": "E2 X size"
   },
   {
    "written": "2.10",
