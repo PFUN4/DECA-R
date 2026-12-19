@@ -1,5 +1,5 @@
 {
- "checked": 193,
+ "checked": 197,
  "failed": 0,
  "entries": [
   {
@@ -861,6 +861,26 @@
    "written": "-1.22",
    "derived": -1.2237218242582701,
    "source": ""
+  },
+  {
+   "written": "4.21",
+   "derived": 4.208310449726715,
+   "source": "abstract: MC gain CenterPoint minus MonoDIS"
+  },
+  {
+   "written": "2.10",
+   "derived": 2.0990448246228937,
+   "source": "abstract: MC-MF margin change on - off"
+  },
+  {
+   "written": "1.95",
+   "derived": 1.9459322625968556,
+   "source": "abstract: largest Holm-significant camera loss"
+  },
+  {
+   "written": "21",
+   "derived": 21,
+   "source": "abstract: tracker/detector pairs"
   },
   {
    "written": "-0.09",

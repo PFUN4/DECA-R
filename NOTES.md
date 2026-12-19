@@ -1614,3 +1614,8 @@ the 3 that include 0 still include it. Corrected >= official at the point estima
 difference interval excludes 0 only for Kalman / PCP-MV (unadjusted). I1c - I1 shift: +0.06 to +0.48 on all 9.
 Paper: weight paragraph updated from six to nine submissions. Ledger 193 checked, 0 failed (it also caught a stale
 6-entry copy of results/deca_interp_fix_v1/summary.json, now refreshed).
+
+## 60. T-ITS decision and pre-registered E1-E5 (2026-12-19)
+
+The user chose IEEE T-ITS, title "How Evaluator Interpolation Changes 3D Tracking Comparisons on nuScenes", with F1 as the main framing and F2 in support. T-ITS rules (ieee-itss.org/pub/t-its): 10 pages, up to +6 at $175 each, single-anonymous review, abstract 150-250 words, at most 6 keywords. Paper: title, abstract (237 words), keywords, contributions (5) and the three-number reporting protocol rewritten; ledger 197/0.
+Pre-registered in 787885f (report/preregistration_tits_2026-12-19.md): E1 camera scoring, E2 margin change (73) and cross-detector (30) with Holm, E3 corrected weights on camera, E4 matches to original vs interpolated GT, E5a localisation error, E5b radial-noise dose response on CenterPoint. Running from 15:46 as run_guard/tits_lanes.sh (4 lanes, heavy gate), guard8.
