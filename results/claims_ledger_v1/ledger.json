@@ -1,5 +1,5 @@
 {
- "checked": 184,
+ "checked": 193,
  "failed": 0,
  "entries": [
   {
@@ -135,32 +135,77 @@
   {
    "written": "+2.35",
    "derived": 2.346274978173568,
-   "source": "gain corrected PUB_PCP"
+   "source": "boot PUB_PCP corrected"
+  },
+  {
+   "written": "+2.24",
+   "derived": 2.2383394376495716,
+   "source": "boot PUB_PCP official"
   },
   {
    "written": "+3.30",
    "derived": 3.303437332276758,
-   "source": "gain corrected KF_PCP"
+   "source": "boot KF_PCP corrected"
   },
   {
-   "written": "+1.85",
-   "derived": 1.846900465774425,
-   "source": "FP corrected"
+   "written": "+2.85",
+   "derived": 2.8520316325377735,
+   "source": "boot KF_PCP official"
   },
   {
-   "written": "+1.64",
-   "derived": 1.6390736809007933,
-   "source": "PUB_CP corrected"
+   "written": "+0.01",
+   "derived": 0.014063831894944201,
+   "source": "boot min diff"
   },
   {
-   "written": "+0.89",
-   "derived": 0.8866993623096562,
-   "source": "KF_CP corrected"
+   "written": "+0.45",
+   "derived": 0.45140569973898437,
+   "source": "boot max diff"
   },
   {
-   "written": "+0.26",
-   "derived": 0.2565961087969981,
-   "source": "MF corrected"
+   "written": "+0.07",
+   "derived": 0.07007545575647713,
+   "source": "boot KF_PCP diff lo"
+  },
+  {
+   "written": "+0.93",
+   "derived": 0.9297926069115241,
+   "source": "boot KF_PCP diff hi"
+  },
+  {
+   "written": "All six",
+   "derived": 6,
+   "source": "boot n official excl 0"
+  },
+  {
+   "written": "All six",
+   "derived": 6,
+   "source": "boot n hold"
+  },
+  {
+   "written": "all nine",
+   "derived": 9,
+   "source": "boot n configs"
+  },
+  {
+   "written": "all nine",
+   "derived": 9,
+   "source": "interp_fix n submissions"
+  },
+  {
+   "written": "three that include",
+   "derived": 3,
+   "source": "boot n non-sig stay"
+  },
+  {
+   "written": "1",
+   "derived": 1,
+   "source": "boot n diff excl 0"
+  },
+  {
+   "written": "0",
+   "derived": 0,
+   "source": "boot n corrected smaller"
   },
   {
    "written": "-2.05",
