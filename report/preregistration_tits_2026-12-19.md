@@ -16,3 +16,9 @@ tracker is modified. All runs are CPU-only on the workspace, behind run_guard/he
 
 Outcomes are reported whatever they are; a failed prediction is reported as such. The localisation hypothesis is stated in
 the paper as supported only if the E5b reading rule says "reproduces"; otherwise as "not explained by localisation alone".
+
+## Addendum (19 Dec 2026, user request): #10, the evaluator's score averaging
+
+| ID | Question | Script | Test / output |
+|---|---|---|---|
+| E6 | How much does the evaluator's other step, per-track score averaging, contribute, alone and together with interpolation? | `deca_score_avg_v1/run.py` (9 LiDAR submissions) | Exact devkit point estimates for A0I1 and A0I0 (averaging off; interpolation on/off) against the official I1/I0: averaging effect, interpolation gain with averaging off, both steps together, interaction. Pre-stated: N of 6 significant gains keep their sign with averaging off. Harness control: wrapper with averaging on reproduces official I1 to 1e-12. No intervals: without averaging every box has its own score (measured: ~50x more distinct thresholds per scene, e.g. car 140,255 box scores vs 1,993 tracks), which makes the per-scene bootstrap extraction infeasible. |
