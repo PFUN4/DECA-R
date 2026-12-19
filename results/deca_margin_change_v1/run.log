@@ -1,0 +1,167 @@
+arms 50 common scenes 150
+VALIDATE centerpoint Released greedy          I1 2.22e-16
+VALIDATE centerpoint Released greedy          I0 1.11e-16
+VALIDATE centerpoint Kalman                   I1 1.11e-16
+VALIDATE centerpoint Kalman                   I0 1.11e-16
+VALIDATE centerpoint Kalman + own gap boxes   I1 3.33e-16
+VALIDATE centerpoint Kalman + own gap boxes   I0 0.00e+00
+VALIDATE centerpoint Fast-Poly                I1 4.44e-16
+VALIDATE centerpoint Fast-Poly                I0 2.22e-16
+VALIDATE centerpoint 3DMOTFormer              I1 2.22e-16
+VALIDATE centerpoint 3DMOTFormer              I0 0.00e+00
+VALIDATE centerpoint Poly-MOT                 I1 2.22e-16
+VALIDATE centerpoint Poly-MOT                 I0 1.11e-16
+VALIDATE centerpoint SimpleTrack              I1 1.11e-16
+VALIDATE centerpoint SimpleTrack              I0 2.22e-16
+VALIDATE centerpoint MCTrack                  I1 1.11e-16
+VALIDATE centerpoint MCTrack                  I0 2.22e-16
+VALIDATE pcpmv       Released greedy          I1 2.22e-16
+VALIDATE pcpmv       Released greedy          I0 2.22e-16
+VALIDATE pcpmv       Kalman                   I1 2.22e-16
+VALIDATE pcpmv       Kalman                   I0 1.11e-16
+VALIDATE pcpmv       Kalman + own gap boxes   I1 2.22e-16
+VALIDATE pcpmv       Kalman + own gap boxes   I0 2.22e-16
+VALIDATE monodis     Released greedy          I1 5.55e-17
+VALIDATE monodis     Released greedy          I0 5.55e-17
+VALIDATE monodis     Kalman                   I1 0.00e+00
+VALIDATE monodis     Kalman                   I0 0.00e+00
+VALIDATE monodis     Kalman + own gap boxes   I1 0.00e+00
+VALIDATE monodis     Kalman + own gap boxes   I0 0.00e+00
+VALIDATE monodis     Fast-Poly                I1 2.78e-17
+VALIDATE monodis     Fast-Poly                I0 1.11e-16
+VALIDATE monodis     Poly-MOT                 I1 5.55e-17
+VALIDATE monodis     Poly-MOT                 I0 5.55e-17
+VALIDATE monodis     SimpleTrack              I1 0.00e+00
+VALIDATE monodis     SimpleTrack              I0 0.00e+00
+VALIDATE monodis     MCTrack                  I1 1.11e-16
+VALIDATE monodis     MCTrack                  I0 5.55e-17
+VALIDATE streampetr  Released greedy          I1 0.00e+00
+VALIDATE streampetr  Released greedy          I0 1.11e-16
+VALIDATE streampetr  Kalman                   I1 0.00e+00
+VALIDATE streampetr  Kalman                   I0 1.11e-16
+VALIDATE streampetr  Kalman + own gap boxes   I1 0.00e+00
+VALIDATE streampetr  Kalman + own gap boxes   I0 0.00e+00
+VALIDATE streampetr  Fast-Poly                I1 1.11e-16
+VALIDATE streampetr  Fast-Poly                I0 1.11e-16
+VALIDATE streampetr  Poly-MOT                 I1 1.11e-16
+VALIDATE streampetr  Poly-MOT                 I0 1.11e-16
+VALIDATE streampetr  SimpleTrack              I1 1.11e-16
+VALIDATE streampetr  SimpleTrack              I0 1.11e-16
+VALIDATE streampetr  MCTrack                  I1 2.22e-16
+VALIDATE streampetr  MCTrack                  I0 1.11e-16
+draw 1000
+draw 2000
+draw 3000
+draw 4000
+draw 5000
+draw 6000
+draw 7000
+draw 8000
+draw 9000
+draw 10000
+== Family M: 73 pairs, 30 significant after Holm
+  centerpoint Released greedy          vs Kalman + own gap boxes   on +2.05 off +0.50  dM +1.55 [+0.85, +2.10] p 0.0001 holm 0.0073 *
+  centerpoint Released greedy          vs 3DMOTFormer              on -3.90 off -5.25  dM +1.35 [+0.70, +1.85] p 0.0001 holm 0.0073 *
+  centerpoint Released greedy          vs SimpleTrack              on -2.12 off -3.41  dM +1.28 [+0.70, +1.84] p 0.0001 holm 0.0073 *
+  centerpoint Kalman + own gap boxes   vs Fast-Poly                on -7.73 off -6.05  dM -1.68 [-2.28, -1.20] p 0.0001 holm 0.0073 *
+  centerpoint Kalman + own gap boxes   vs Poly-MOT                 on -8.26 off -6.64  dM -1.62 [-2.26, -1.13] p 0.0001 holm 0.0073 *
+  centerpoint Kalman + own gap boxes   vs MCTrack                  on -7.97 off -5.68  dM -2.29 [-2.72, -1.41] p 0.0001 holm 0.0073 *
+  centerpoint Fast-Poly                vs 3DMOTFormer              on +1.78 off +0.29  dM +1.49 [+1.04, +2.02] p 0.0001 holm 0.0073 *
+  centerpoint Fast-Poly                vs SimpleTrack              on +3.55 off +2.14  dM +1.42 [+1.04, +2.00] p 0.0001 holm 0.0073 *
+  centerpoint 3DMOTFormer              vs Poly-MOT                 on -2.31 off -0.89  dM -1.43 [-2.00, -0.96] p 0.0001 holm 0.0073 *
+  centerpoint 3DMOTFormer              vs MCTrack                  on -2.02 off +0.08  dM -2.10 [-2.46, -1.25] p 0.0001 holm 0.0073 *
+  centerpoint Poly-MOT                 vs SimpleTrack              on +4.09 off +2.73  dM +1.36 [+0.96, +2.00] p 0.0001 holm 0.0073 *
+  centerpoint SimpleTrack              vs MCTrack                  on -3.80 off -1.77  dM -2.03 [-2.45, -1.26] p 0.0001 holm 0.0073 *
+  pcpmv      Released greedy          vs Kalman + own gap boxes   on -0.40 off -2.65  dM +2.25 [+1.78, +2.89] p 0.0001 holm 0.0073 *
+  pcpmv      Kalman                   vs Kalman + own gap boxes   on +0.54 off -2.33  dM +2.86 [+2.08, +3.86] p 0.0001 holm 0.0073 *
+  monodis    Released greedy          vs Kalman                   on +2.23 off +0.62  dM +1.61 [+1.09, +2.19] p 0.0001 holm 0.0073 *
+  monodis    Released greedy          vs MCTrack                  on -7.63 off -10.34  dM +2.71 [+1.48, +3.84] p 0.0001 holm 0.0073 *
+  monodis    Fast-Poly                vs MCTrack                  on +0.82 off -1.55  dM +2.37 [+1.41, +3.34] p 0.0001 holm 0.0073 *
+  streampetr Released greedy          vs Kalman + own gap boxes   on +6.32 off +7.25  dM -0.92 [-1.55, -0.39] p 0.0001 holm 0.0073 *
+  streampetr Released greedy          vs Fast-Poly                on -15.35 off -13.89  dM -1.47 [-2.15, -0.74] p 0.0001 holm 0.0073 *
+  streampetr Released greedy          vs SimpleTrack              on -8.14 off -7.21  dM -0.93 [-1.55, -0.41] p 0.0001 holm 0.0073 *
+  streampetr Released greedy          vs MCTrack                  on -15.82 off -14.41  dM -1.42 [-2.30, -0.80] p 0.0001 holm 0.0073 *
+  streampetr Kalman                   vs Kalman + own gap boxes   on +4.56 off +6.46  dM -1.90 [-2.66, -1.19] p 0.0001 holm 0.0073 *
+  streampetr Kalman                   vs Fast-Poly                on -17.11 off -14.67  dM -2.44 [-3.20, -1.56] p 0.0001 holm 0.0073 *
+  streampetr Kalman                   vs Poly-MOT                 on -16.84 off -14.52  dM -2.32 [-3.06, -1.43] p 0.0001 holm 0.0073 *
+  streampetr Kalman                   vs SimpleTrack              on -9.90 off -8.00  dM -1.90 [-2.66, -1.20] p 0.0001 holm 0.0073 *
+  streampetr Kalman                   vs MCTrack                  on -17.58 off -15.19  dM -2.39 [-3.30, -1.65] p 0.0001 holm 0.0073 *
+  monodis    Kalman                   vs Fast-Poly                on -10.68 off -9.41  dM -1.27 [-2.08, -0.65] p 0.0002 holm 0.0094 *
+  monodis    Poly-MOT                 vs MCTrack                  on +0.95 off -0.99  dM +1.94 [+0.94, +3.01] p 0.0002 holm 0.0094 *
+  streampetr Released greedy          vs Poly-MOT                 on -15.07 off -13.74  dM -1.34 [-1.97, -0.61] p 0.0002 holm 0.0094 *
+  monodis    Released greedy          vs SimpleTrack              on -6.17 off -7.17  dM +1.00 [+0.40, +1.47] p 0.0010 holm 0.0440 *
+  monodis    Released greedy          vs Kalman + own gap boxes   on +7.58 off +6.63  dM +0.95 [+0.36, +1.39] p 0.0014 holm 0.0602 
+  monodis    Kalman + own gap boxes   vs MCTrack                  on -15.20 off -16.97  dM +1.76 [+0.62, +2.95] p 0.0016 holm 0.0672 
+  monodis    SimpleTrack              vs MCTrack                  on -1.46 off -3.17  dM +1.72 [+0.51, +2.92] p 0.0038 holm 0.1558 
+  streampetr Kalman + own gap boxes   vs MCTrack                  on -22.14 off -21.65  dM -0.49 [-0.99, -0.16] p 0.0056 holm 0.2240 
+  centerpoint Kalman                   vs MCTrack                  on -6.85 off -5.41  dM -1.43 [-2.19, -0.39] p 0.0062 holm 0.2418 
+  streampetr Fast-Poly                vs SimpleTrack              on +7.22 off +6.68  dM +0.54 [+0.12, +0.80] p 0.0062 holm 0.2418 
+  streampetr SimpleTrack              vs MCTrack                  on -7.68 off -7.19  dM -0.49 [-0.98, -0.16] p 0.0066 holm 0.2442 
+  streampetr Kalman + own gap boxes   vs Fast-Poly                on -21.68 off -21.13  dM -0.54 [-0.81, -0.13] p 0.0072 holm 0.2592 
+  monodis    Kalman + own gap boxes   vs Fast-Poly                on -16.02 off -15.41  dM -0.61 [-1.08, -0.13] p 0.0094 holm 0.3290 
+  monodis    Fast-Poly                vs SimpleTrack              on +2.28 off +1.62  dM +0.66 [+0.14, +1.18] p 0.0116 holm 0.3944 
+  centerpoint Kalman                   vs Fast-Poly                on -6.60 off -5.78  dM -0.82 [-1.74, -0.18] p 0.0160 holm 0.5280 
+  centerpoint Kalman                   vs Poly-MOT                 on -7.14 off -6.38  dM -0.76 [-1.70, -0.13] p 0.0220 holm 0.7040 
+  monodis    Kalman                   vs Poly-MOT                 on -10.81 off -9.98  dM -0.83 [-1.78, -0.11] p 0.0234 holm 0.7254 
+  monodis    Kalman                   vs Kalman + own gap boxes   on +5.35 off +6.01  dM -0.66 [-1.44, -0.08] p 0.0278 holm 0.8340 
+  streampetr Released greedy          vs Kalman                   on +1.76 off +0.78  dM +0.98 [+0.05, +1.87] p 0.0400 holm 1.0000 
+  monodis    Kalman                   vs SimpleTrack              on -8.40 off -7.79  dM -0.61 [-1.41, -0.01] p 0.0446 holm 1.0000 
+  monodis    Released greedy          vs Poly-MOT                 on -8.58 off -9.35  dM +0.78 [+0.01, +1.35] p 0.0468 holm 1.0000 
+  centerpoint Kalman                   vs Kalman + own gap boxes   on +1.12 off +0.26  dM +0.86 [-0.10, +1.62] p 0.0812 holm 1.0000 
+  centerpoint Released greedy          vs MCTrack                  on -5.92 off -5.17  dM -0.75 [-1.31, +0.10] p 0.0822 holm 1.0000 
+  streampetr Kalman + own gap boxes   vs Poly-MOT                 on -21.40 off -20.98  dM -0.42 [-0.70, +0.07] p 0.1060 holm 1.0000 
+  streampetr Poly-MOT                 vs SimpleTrack              on +6.94 off +6.53  dM +0.41 [-0.07, +0.69] p 0.1104 holm 1.0000 
+  monodis    Kalman                   vs MCTrack                  on -9.85 off -10.96  dM +1.11 [-0.22, +2.28] p 0.1108 holm 1.0000 
+  pcpmv      Released greedy          vs Kalman                   on -0.93 off -0.32  dM -0.61 [-1.50, +0.18] p 0.1152 holm 1.0000 
+  centerpoint Kalman + own gap boxes   vs SimpleTrack              on -4.17 off -3.91  dM -0.26 [-0.54, +0.07] p 0.1338 holm 1.0000 
+  monodis    Fast-Poly                vs Poly-MOT                 on -0.13 off -0.57  dM +0.44 [-0.13, +0.99] p 0.1428 holm 1.0000 
+  centerpoint Kalman + own gap boxes   vs 3DMOTFormer              on -5.95 off -5.75  dM -0.19 [-0.54, +0.07] p 0.1554 holm 1.0000 
+  centerpoint Released greedy          vs Kalman                   on +0.93 off +0.24  dM +0.69 [-0.25, +1.69] p 0.1584 holm 1.0000 
+  centerpoint Kalman                   vs 3DMOTFormer              on -4.82 off -5.49  dM +0.67 [-0.30, +1.43] p 0.1934 holm 1.0000 
+  centerpoint Kalman                   vs SimpleTrack              on -3.05 off -3.65  dM +0.60 [-0.32, +1.44] p 0.2044 holm 1.0000 
+  centerpoint Poly-MOT                 vs MCTrack                  on +0.29 off +0.96  dM -0.67 [-0.98, +0.23] p 0.2220 holm 1.0000 
+  centerpoint Fast-Poly                vs MCTrack                  on -0.24 off +0.37  dM -0.61 [-0.89, +0.22] p 0.2358 holm 1.0000 
+  streampetr Poly-MOT                 vs MCTrack                  on -0.75 off -0.67  dM -0.08 [-0.71, +0.20] p 0.2566 holm 1.0000 
+  monodis    Released greedy          vs Fast-Poly                on -8.45 off -8.79  dM +0.34 [-0.33, +0.85] p 0.3560 holm 1.0000 
+  streampetr Fast-Poly                vs Poly-MOT                 on +0.28 off +0.15  dM +0.13 [-0.19, +0.49] p 0.3816 holm 1.0000 
+  centerpoint Released greedy          vs Fast-Poly                on -5.68 off -5.54  dM -0.14 [-0.92, +0.41] p 0.4066 holm 1.0000 
+  monodis    Poly-MOT                 vs SimpleTrack              on +2.41 off +2.19  dM +0.22 [-0.33, +0.85] p 0.4354 holm 1.0000 
+  centerpoint Released greedy          vs Poly-MOT                 on -6.21 off -6.14  dM -0.08 [-0.90, +0.46] p 0.4942 holm 1.0000 
+  monodis    Kalman + own gap boxes   vs Poly-MOT                 on -16.15 off -15.98  dM -0.17 [-0.76, +0.33] p 0.5190 holm 1.0000 
+  streampetr Fast-Poly                vs MCTrack                  on -0.47 off -0.52  dM +0.05 [-0.50, +0.28] p 0.5912 holm 1.0000 
+  monodis    Kalman + own gap boxes   vs SimpleTrack              on -13.74 off -13.79  dM +0.05 [-0.19, +0.27] p 0.6594 holm 1.0000 
+  streampetr Kalman + own gap boxes   vs SimpleTrack              on -14.46 off -14.46  dM -0.00 [-0.07, +0.06] p 0.8550 holm 1.0000 
+  centerpoint Fast-Poly                vs Poly-MOT                 on -0.53 off -0.59  dM +0.06 [-0.44, +0.54] p 0.8834 holm 1.0000 
+  centerpoint 3DMOTFormer              vs SimpleTrack              on +1.77 off +1.84  dM -0.07 [-0.23, +0.22] p 0.9714 holm 1.0000 
+== Family X: 30 contrasts, 15 significant after Holm
+  Kalman                   centerpoint +0.87 vs pcpmv       +2.85  dX -1.98 [-3.36, -1.11] p 0.0001 holm 0.0030 *
+  Kalman                   centerpoint +0.87 vs streampetr  -1.95  dX +2.82 [+1.48, +3.96] p 0.0001 holm 0.0030 *
+  Kalman                   pcpmv       +2.85 vs monodis     -0.80  dX +3.65 [+2.74, +4.95] p 0.0001 holm 0.0030 *
+  Kalman                   pcpmv       +2.85 vs streampetr  -1.95  dX +4.80 [+3.71, +6.18] p 0.0001 holm 0.0030 *
+  MCTrack                  centerpoint +2.31 vs monodis     -1.90  dX +4.21 [+2.59, +5.40] p 0.0001 holm 0.0030 *
+  MCTrack                  centerpoint +2.31 vs streampetr  +0.45  dX +1.86 [+0.75, +2.30] p 0.0001 holm 0.0030 *
+  MCTrack                  monodis     -1.90 vs streampetr  +0.45  dX -2.35 [-3.64, -1.24] p 0.0001 holm 0.0030 *
+  Poly-MOT                 centerpoint +1.63 vs monodis     +0.03  dX +1.60 [+0.81, +2.42] p 0.0001 holm 0.0030 *
+  Poly-MOT                 centerpoint +1.63 vs streampetr  +0.37  dX +1.26 [+0.71, +2.13] p 0.0001 holm 0.0030 *
+  Released greedy          centerpoint +1.56 vs streampetr  -0.97  dX +2.53 [+1.55, +3.33] p 0.0001 holm 0.0030 *
+  Released greedy          pcpmv       +2.24 vs monodis     +0.81  dX +1.43 [+0.81, +2.31] p 0.0001 holm 0.0030 *
+  Released greedy          pcpmv       +2.24 vs streampetr  -0.97  dX +3.21 [+2.49, +4.18] p 0.0001 holm 0.0030 *
+  Released greedy          monodis     +0.81 vs streampetr  -0.97  dX +1.78 [+0.93, +2.56] p 0.0001 holm 0.0030 *
+  Fast-Poly                centerpoint +1.69 vs monodis     +0.47  dX +1.22 [+0.50, +2.01] p 0.0004 holm 0.0068 *
+  Fast-Poly                centerpoint +1.69 vs streampetr  +0.50  dX +1.20 [+0.63, +1.99] p 0.0004 holm 0.0068 *
+  Kalman                   centerpoint +0.87 vs monodis     -0.80  dX +1.67 [+0.52, +2.76] p 0.0038 holm 0.0570 
+  SimpleTrack              centerpoint +0.27 vs monodis     -0.19  dX +0.46 [+0.06, +0.81] p 0.0144 holm 0.2016 
+  Kalman                   monodis     -0.80 vs streampetr  -1.95  dX +1.15 [+0.10, +2.03] p 0.0282 holm 0.3666 
+  Released greedy          centerpoint +1.56 vs pcpmv       +2.24  dX -0.68 [-1.65, -0.08] p 0.0318 holm 0.3816 
+  Kalman + own gap boxes   pcpmv       -0.01 vs monodis     -0.14  dX +0.13 [-0.00, +0.29] p 0.0600 holm 0.6600 
+  Released greedy          centerpoint +1.56 vs monodis     +0.81  dX +0.75 [-0.13, +1.52] p 0.1020 holm 1.0000 
+  SimpleTrack              centerpoint +0.27 vs streampetr  -0.04  dX +0.32 [-0.01, +0.70] p 0.1162 holm 1.0000 
+  SimpleTrack              monodis     -0.19 vs streampetr  -0.04  dX -0.14 [-0.33, +0.04] p 0.1290 holm 1.0000 
+  Kalman + own gap boxes   monodis     -0.14 vs streampetr  -0.04  dX -0.09 [-0.25, +0.04] p 0.1942 holm 1.0000 
+  Kalman + own gap boxes   pcpmv       -0.01 vs streampetr  -0.04  dX +0.04 [-0.01, +0.10] p 0.1948 holm 1.0000 
+  Poly-MOT                 monodis     +0.03 vs streampetr  +0.37  dX -0.34 [-0.76, +0.36] p 0.4502 holm 1.0000 
+  Kalman + own gap boxes   centerpoint +0.01 vs monodis     -0.14  dX +0.15 [-0.35, +0.63] p 0.6926 holm 1.0000 
+  Kalman + own gap boxes   centerpoint +0.01 vs pcpmv       -0.01  dX +0.02 [-0.44, +0.50] p 0.8800 holm 1.0000 
+  Fast-Poly                monodis     +0.47 vs streampetr  +0.50  dX -0.03 [-0.51, +0.62] p 0.8872 holm 1.0000 
+  Kalman + own gap boxes   centerpoint +0.01 vs streampetr  -0.04  dX +0.06 [-0.41, +0.54] p 0.9898 holm 1.0000 
+DONE

@@ -31,16 +31,15 @@ track with linearly interpolated boxes. We isolate this step by scoring each sub
 interpolation on and off for predictions alone, for seven trackers on four detectors that span lidar, lidar--camera
 and camera-only sensing (21 tracker--detector pairs). The effect depends on the detector. On lidar-based
 detections interpolation adds 1.6 to 2.9 points in six of nine pairs, all significant after correction for multiple
-comparisons; on camera-only detections the only effects that survive correction are losses, of up to 1.95 points. For
+comparisons; on camera-only detections the only effects that survive correction are losses, up to 1.95 points. For
 the same tracker the sign changes between detectors, in both directions: MCTrack gains 2.31 points on CenterPoint
-detections and loses 1.90 on MonoDIS detections. Interpolation also moves margins between trackers as much as published
-improvements, by 2.10 points between MCTrack and 3DMOTFormer\todo{E2: interval and adjusted
-p over 73 pairs; keep only if it survives}, although a pre-registered test over 73 tracker pairs finds no
-statistically significant ranking reversal. We explain the effect by replaying the evaluator box by box and by an
+detections and loses 1.90 on MonoDIS detections. Interpolation also changes the margin between two trackers significantly in 30 of 73
+pairs, by up to 2.86 points (2.10 between MCTrack and 3DMOTFormer), as much as published improvements, although
+a pre-registered test finds no statistically significant ranking reversal. We explain the effect by replaying the evaluator box by box and by an
 exact decomposition of the metric, and derive consequences for tracker design: forecasting through gaps is
 penalised, by up to 5.6 points for pedestrians, and fragment-linking gains do not transfer across detectors. All
 results use paired scene-bootstrap intervals. We recommend reporting the official score, the score with
-interpolation disabled and their difference, and release code to do so.
+interpolation disabled and their difference, and release the code.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -78,10 +77,10 @@ predicted tracks, and holds everything else fixed, including the interpolation o
 score validated against the official evaluator (Secs.~\ref{sec:protocol}, \ref{sec:gapfill}).
 \item \emph{Cross-detector attribution.} The effect is detector-dependent: 1.6--2.9 AMOTA on LiDAR-based detections,
 only significant losses on camera-only ones, and a sign that flips between detectors for the same tracker, in both
-directions (clearest case: MCTrack, 4.21 points between CenterPoint and MonoDIS\todo{E2: interval, Holm over 30
-contrasts}). It moves margins between trackers by up to the size of published leads (e.g.\ 2.10 points, MCTrack
-vs.\ 3DMOTFormer\todo{E2: interval, Holm over 73; and how many of the 73 margin changes are significant}), without a
-statistically significant ranking reversal over 73 pairs (Secs.~\ref{sec:gapfill}, \ref{sec:camera}).
+directions (clearest case: MCTrack, 4.21 points [$2.59$, $5.40$] between CenterPoint and MonoDIS; 15 of 30 such contrasts
+are significant after Holm adjustment). It changes the margin between two trackers significantly in 30 of 73 pairs,
+by up to the size of published leads (e.g.\ 2.10 points [$1.25$, $2.46$], MCTrack vs.\ 3DMOTFormer), without a
+statistically significant ranking reversal over the same 73 pairs (Secs.~\ref{sec:gapfill}, \ref{sec:camera}).
 \item \emph{Mechanistic explanation.} A box-level replay of the evaluator shows which filled boxes AMOTA scores and
 matches, and an exact reach/quality decomposition with ground-truth oracles separates missing recall levels from
 accuracy at the levels reached (Secs.~\ref{sec:gapfill}, \ref{sec:decomp}).
@@ -203,7 +202,8 @@ and
 intervals are the 2.5 and 97.5 percentiles of $\Delta^{*}_b$, and $p$ is the two-sided bootstrap proportion. We call
 an effect significant when its interval excludes 0. Within each family of tests behind one claim (gap-filling, nine
 pairs on LiDAR detections, 12 on camera detections and 21 over all four detectors; own predicted boxes, 11 tests; rule
-linker, eight on LiDAR and 12 on camera detections; linker interaction, six) we also apply Holm's adjustment and
+linker, eight on LiDAR and 12 on camera detections; linker interaction, six; margin change between two trackers,
+73 pairs; the same tracker's gain on two detectors, 30 contrasts) we also apply Holm's adjustment and
 state when a result does not survive it. Whether a linker's gain depends on interpolation is
 tested with the paired interaction
 \begin{equation}
@@ -368,7 +368,12 @@ in one family. A pair counts as reversed only if the 95\% intervals of its diffe
 both exclude 0 with opposite signs and it survives Holm correction. No pair does. The tracker that writes its own gap
 boxes comes closest on PCP-MV detections ($+0.54$ [$+0.01$, $+1.61$] against Kalman with interpolation on, $-2.33$
 [$-3.11$, $-1.28$] off), but not after correction ($p=0.96$). Gap-filling moves margins between trackers by up to two
-points, the size of published leads, without detectably changing their order.
+points, the size of published leads, without detectably changing their order. Testing the margin changes directly,
+in a second pre-registered family with one bootstrap shared by all four detectors (so contrasts across detectors are
+paired by scene), 30 of the 73 margins change significantly after Holm adjustment (12 of 28 on CenterPoint, 2 of 3
+on PCP-MV, 6 of 21 on MonoDIS and 10 of 21 on StreamPETR), by 0.92 to 2.86 points; among pairs of published trackers,
+16 of 35. MCTrack's lead over 3DMOTFormer changes by 2.10 [$1.25$, $2.46$] points. Interpolation thus changes how far
+apart trackers are far more often than which one is ahead.
 
 \section{Exact Reach/Quality Decomposition}\label{sec:decomp}
 \begin{table}[t]
@@ -482,18 +487,19 @@ shrink to $-0.46$ at most, so most of the cost comes from the boxes the evaluato
 mechanism above. A linker evaluated on one detector is therefore no evidence for another.
 
 \section{Limitations}\label{sec:limits}
-All results are on nuScenes val with one evaluator. Among the evaluators we read (TrackEval for KITTI, Argoverse~2
+All results are on nuScenes val with one evaluator; the test labels are not public and the test server always
+interpolates, so the control cannot be run on test. Among the evaluators we read (TrackEval for KITTI, Argoverse~2
 and Waymo Open, at stated commits), none fills gaps in predicted tracks, so the gap-filling effect is specific to
 nuScenes; Argoverse~2 and Waymo instead choose their score threshold on the evaluated set, which we do not study. We use
 four detectors, two with LiDAR and two camera-only; radar is not tested. On camera detections every tracker keeps
-its LiDAR settings, and MonoDIS predicts no velocity, so the camera results show how the evaluator treats these
+its LiDAR settings, and MonoDIS predicts no velocity (StreamPETR does, and shows the same pattern), so the camera results show how the evaluator treats these
 trackers' outputs, not their best camera accuracy. Retuning each tracker for camera detections would change the
 trackers rather than the evaluator, so we do not; instead, a controlled experiment adds camera-like localisation error
 to LiDAR detections and keeps every tracker fixed (Sec.~\ref{sec:camera})\todo{E5: result and reading}. Published trackers are run with their authors' code on CenterPoint detections and reach 70.6 (3DMOTFormer,
 71.2 reported), 72.96 (Poly-MOT, 73.1 reported), 72.67 (MCTrack, 74.0 reported) and 68.87 AMOTA (SimpleTrack at
 2\,Hz, 68.7 reported); the MCTrack gap is unexplained. The interior-only arm needs hindsight, and the train scenes used to choose $H$ have far
-fewer missed detections than val. Intervals are per comparison; Holm-adjusted conclusions are stated
-where they differ.
+fewer missed detections than val. Intervals are per comparison, and every claim that rests on a family of tests is also stated after Holm
+adjustment within that family.
 
 \section{Recommendations and Conclusion}\label{sec:recommend}
 The nuScenes evaluator's gap-filling is worth up to three AMOTA points (more with its interpolation weights corrected), depends on the tracker, and penalises

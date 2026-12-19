@@ -19,6 +19,10 @@ HO = L('holm_v1/summary.json'); HCG = {r['name']: r for r in HO['gapfill camera 
 HA = HO['gapfill all four detectors (I1 - I0)']
 FA9 = L('deca_filled_amota_v1/summary.json')
 IB = L('deca_interp_fix_v1/summary_boot.json')
+MG = L('deca_margin_change_v1/summary.json'); MGM, MGX = MG['family_M'], MG['family_X']
+def mgm(i, j, det='centerpoint'): return [r for r in MGM if r['det'] == det and {r['i'], r['j']} == {i, j}][0]
+def mgx(t, a, b): return [r for r in MGX if r['tracker'] == t and {r['a'], r['b']} == {a, b}][0]
+def nsig(det): return sum(r['significant'] for r in MGM if r['det'] == det)
 CAMI0 = lambda d, sfx, k: L('deca_camera_%s_v1%s/summary.json' % (d, sfx))['bootstrap']['%s_RULE_I0 - %s_I0' % (k, k)]['mean']['delta']
 RR = L('deca_rank_reversal_v1/summary_centerpoint_pcpmv_monodis_streampetr.json')
 rrp = [q for q in RR['results']['pcpmv']['pairs'] if {q['i'], q['j']} == {'Kalman', 'Kalman + own gap boxes'}][0]
@@ -131,6 +135,15 @@ LEDGER = [  # (as written, value, source)
  ('-0.97', HCG['Released greedy / StreamPETR']['delta'], 'PUB SP'), ('-1.58', HCG['Released greedy / StreamPETR']['ci95'][0], ''), ('-0.44', HCG['Released greedy / StreamPETR']['ci95'][1], ''),
  ('-2.69', HCG['Kalman / StreamPETR']['ci95'][0], 'KF SP'), ('-1.22', HCG['Kalman / StreamPETR']['ci95'][1], ''),
  ('4.21', d(MC, 'MC_I1 - MC_I0') - HCG['MCTrack / MonoDIS']['delta'], 'abstract: MC gain CenterPoint minus MonoDIS'),
+ ('30', sum(r['significant'] for r in MGM), 'E2 margin changes significant (Holm)'), ('73', len(MGM), 'E2 family M size'),
+ ('2.86', max(abs(r['delta']) for r in MGM if r['significant']), 'E2 max sig margin change'), ('0.92', min(abs(r['delta']) for r in MGM if r['significant']), 'E2 min'),
+ ('12', nsig('centerpoint'), 'E2 CP sig'), ('28', sum(r['det'] == 'centerpoint' for r in MGM), 'E2 CP pairs'),
+ ('2', nsig('pcpmv'), 'E2 PCP sig'), ('6', nsig('monodis'), 'E2 MD sig'), ('10', nsig('streampetr'), 'E2 SP sig'),
+ ('16', sum(r['significant'] and 'Kalman' not in r['i'] + r['j'] for r in MGM), 'E2 published-pair sig'), ('35', sum('Kalman' not in r['i'] + r['j'] for r in MGM), 'E2 published pairs'),
+ ('1.25', -mgm('3DMOTFormer', 'MCTrack')['ci95'][1], 'E2 MC-MF lo'), ('2.46', -mgm('3DMOTFormer', 'MCTrack')['ci95'][0], 'E2 MC-MF hi'),
+ ('2.10', -mgm('3DMOTFormer', 'MCTrack')['delta'], 'E2 MC-MF point (sign: MF vs MC stored)'),
+ ('2.59', mgx('MCTrack', 'centerpoint', 'monodis')['ci95'][0], 'E2 X MC lo'), ('5.40', mgx('MCTrack', 'centerpoint', 'monodis')['ci95'][1], 'E2 X MC hi'),
+ ('15', sum(r['significant'] for r in MGX), 'E2 X sig'), ('30', len(MGX), 'E2 X size'),
  ('2.10', (pt(MC, 'MC_I1') - pt(MF, 'MF_I1')) - (pt(MC, 'MC_I0') - pt(MF, 'MF_I0')), 'abstract: MC-MF margin change on - off'),
  ('1.95', -min(r['delta'] for r in HCG.values() if r['sig_holm']), 'abstract: largest Holm-significant camera loss'),
  ('21', len(HA), 'abstract: tracker/detector pairs'),

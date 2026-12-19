@@ -1619,3 +1619,12 @@ Paper: weight paragraph updated from six to nine submissions. Ledger 193 checked
 
 The user chose IEEE T-ITS, title "How Evaluator Interpolation Changes 3D Tracking Comparisons on nuScenes", with F1 as the main framing and F2 in support. T-ITS rules (ieee-itss.org/pub/t-its): 10 pages, up to +6 at $175 each, single-anonymous review, abstract 150-250 words, at most 6 keywords. Paper: title, abstract (237 words), keywords, contributions (5) and the three-number reporting protocol rewritten; ledger 197/0.
 Pre-registered in 787885f (report/preregistration_tits_2026-12-19.md): E1 camera scoring, E2 margin change (73) and cross-detector (30) with Holm, E3 corrected weights on camera, E4 matches to original vs interpolated GT, E5a localisation error, E5b radial-noise dose response on CenterPoint. Running from 15:46 as run_guard/tits_lanes.sh (4 lanes, heavy gate), guard8.
+
+## 61. E2 margin change (pre-registered 787885f), finished 16:29 (2026-12-19)
+
+One bootstrap shared by 50 arms over 4 detectors (K=150, B=10,000, seed 20261219); all arms validated.
+Family M (73 margin changes, Holm): 30 significant (CP 12/28, PCP-MV 2/3, MonoDIS 6/21, StreamPETR 10/21), |dM| 0.92-2.86; published-only pairs 16/35.
+MCTrack vs 3DMOTFormer (CP): +2.10 [+1.25, +2.46], p_holm < 0.01 (p floored at 1e-4).
+Family X (30 cross-detector contrasts, Holm): 15 significant, 8 of them with opposite-sign gains; MCTrack CP vs MonoDIS +4.21 [+2.59, +5.40]; max 4.80 (Kalman PCP-MV vs StreamPETR).
+Reading: interpolation changes how far apart trackers are (30/73) far more often than their order (0/73 significant reversals).
+Paper: abstract (246 words), contribution 2, ranking section, Holm families; limitation wording (test set private; StreamPETR has velocity; Holm per family). E6 (score averaging, point estimates; bootstrap infeasible: ~50x distinct thresholds) pre-registered 7f2c452 and queued. Ledger 215/0.
