@@ -1,5 +1,5 @@
 {
- "checked": 142,
+ "checked": 151,
  "failed": 0,
  "entries": [
   {
@@ -706,6 +706,51 @@
    "written": "56",
    "derived": 56.25139932832241,
    "source": "max"
+  },
+  {
+   "written": "73",
+   "derived": 73,
+   "source": "rank reversal family size"
+  },
+  {
+   "written": "0",
+   "derived": 0,
+   "source": "significant reversals"
+  },
+  {
+   "written": "+0.54",
+   "derived": 0.5351665547093432,
+   "source": "PCP-MV KF vs KF_PRED on"
+  },
+  {
+   "written": "+0.01",
+   "derived": 0.006381017729890924,
+   "source": ""
+  },
+  {
+   "written": "+1.61",
+   "derived": 1.6092656158404521,
+   "source": ""
+  },
+  {
+   "written": "-2.33",
+   "derived": -2.326295912708898,
+   "source": "off"
+  },
+  {
+   "written": "-3.11",
+   "derived": -3.1071669372877992,
+   "source": ""
+  },
+  {
+   "written": "-1.28",
+   "derived": -1.279332554931211,
+   "source": ""
+  },
+  {
+   "written": "0.96",
+   "derived": 0.96,
+   "source": "p_holm"
   },
   {
    "written": "0.1",

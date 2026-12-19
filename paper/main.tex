@@ -69,7 +69,7 @@ MCTrack~\cite{wang2024mctrack}, for each of which it is positive in every class
 (Sec.~\ref{sec:gapfill}).
 \item \emph{Where a tracker's own predicted boxes are penalised.} A tracker that predicts boxes through gaps
 scores lower than the same tracker leaving them empty, and turning interpolation off reverses the
-ranking. The penalty comes from boxes after a track's last detection, and its size depends on their score; boxes
+ranking at the point estimate (not significant after correction over 73 pairs). The penalty comes from boxes after a track's last detection, and its size depends on their score; boxes
 inside gaps are not penalised (Sec.~\ref{sec:ownpred}).
 \item \emph{An exact reach/quality decomposition of AMOTA} with ground-truth oracles, which separates missing recall
 levels from accuracy at the levels reached and shows that identity headroom is fragmentation, while truck and
@@ -309,6 +309,13 @@ boxes ranks third of four with interpolation on and first with it off. On Center
 fourth of fifteen with interpolation on and eighth with it off: its lead over 3DMOTFormer is $2.02$ points with
 interpolation and $-0.08$ without. The change is the difference in their gains from gap-filling ($+2.31$ and $+0.21$),
 whose intervals do not overlap; the ranks themselves are point estimates.
+A pre-registered test asks whether any reordering is real. It covers every pair of trackers on four detectors, the two
+above and two camera-only ones, MonoDIS~\cite{simonelli2019monodis} and StreamPETR~\cite{wang2023streampetr}: 73 pairs
+in one family. A pair counts as reversed only if the 95\% intervals of its difference with interpolation on and off
+both exclude 0 with opposite signs and it survives Holm correction. No pair does. The tracker that writes its own gap
+boxes comes closest on PCP-MV detections ($+0.54$ [$+0.01$, $+1.61$] against Kalman with interpolation on, $-2.33$
+[$-3.11$, $-1.28$] off), but not after correction ($p=0.96$). Gap-filling moves margins between trackers by up to two
+points, the size of published leads, without detectably changing their order.
 
 \section{Exact Reach/Quality Decomposition}\label{sec:decomp}
 \begin{table}[t]

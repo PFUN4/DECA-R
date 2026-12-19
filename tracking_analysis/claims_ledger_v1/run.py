@@ -15,6 +15,9 @@ HI, JK, LI = L('deca_hota_idf1_v1/summary.json'), L('deca_hota_idf1_v1/join_kind
 HT = L('deca_horizon_train_v1/summary.json')['train']
 GV, HO = L('deca_gapfill_v2/summary.json'), L('holm_v1/summary.json')
 FF = L('deca_filled_fate_v1/summary.json')
+RR = L('deca_rank_reversal_v1/summary_centerpoint_pcpmv_monodis_streampetr.json')
+rrp = [q for q in RR['results']['pcpmv']['pairs'] if {q['i'], q['j']} == {'Kalman', 'Kalman + own gap boxes'}][0]
+if rrp['i'] != 'Kalman': rrp = dict(rrp, on={'delta': -rrp['on']['delta'], 'ci95': [-rrp['on']['ci95'][1], -rrp['on']['ci95'][0]]}, off={'delta': -rrp['off']['delta'], 'ci95': [-rrp['off']['ci95'][1], -rrp['off']['ci95'][0]]})
 FA = L('deca_filled_amota_v1/summary.json'); FAK = ['Released greedy / CenterPoint', 'Fast-Poly / CenterPoint', 'Poly-MOT / CenterPoint', 'MCTrack / CenterPoint']
 assert all(FA[k]['validated'] for k in FAK)
 fa = lambda f: [100*f(FA[k]) for k in FAK]
@@ -106,6 +109,9 @@ LEDGER = [  # (as written, value, source)
  ('35', min(fa(lambda r: r['pooled']['Q3'])), 'filled_amota AMOTA-weighted near, min'), ('46', max(fa(lambda r: r['pooled']['Q3'])), 'max'),
  ('27', min(fa(lambda r: r['pooled']['Q2'])), 'filled_amota correct among scored, min'), ('42', max(fa(lambda r: r['pooled']['Q2'])), 'max'),
  ('36', min(fa(lambda r: r['by_wbin']['0']['n']/r['pooled']['n'])), 'filled_amota never scored, min'), ('56', max(fa(lambda r: r['by_wbin']['0']['n']/r['pooled']['n'])), 'max'),
+ ('73', RR['family_pairs'], 'rank reversal family size'), ('0', sum(q['significant_reversal'] for dd in RR['results'].values() for q in dd['pairs']), 'significant reversals'),
+ ('+0.54', rrp['on']['delta'], 'PCP-MV KF vs KF_PRED on'), ('+0.01', rrp['on']['ci95'][0], ''), ('+1.61', rrp['on']['ci95'][1], ''),
+ ('-2.33', rrp['off']['delta'], 'off'), ('-3.11', rrp['off']['ci95'][0], ''), ('-1.28', rrp['off']['ci95'][1], ''), ('0.96', rrp['p_holm'], 'p_holm'),
  ('0.1', (lambda m: 0.1 if m < 0.1 else m)(max(abs(d(PM, 'PM_RULE_I1 - PM_I1')), abs(d(MC, 'MC_RULE_I1 - MC_I1')))), 'PM/MC linker: bound test, passes iff max |delta| < 0.1'),
 ]
 EXTERNAL = {'66.7': 'SimpleTrack Table 10', '68.7': 'SimpleTrack Table 9 (2 Hz)', '71.2': '3DMOTFormer paper', '73.1': 'Poly-MOT README val',
