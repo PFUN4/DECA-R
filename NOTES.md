@@ -1581,3 +1581,13 @@ Script unchanged since pre-registration. Run on centerpoint, pcpmv, monodis, str
 | StreamPETR | 21 | 0 | 0 | 1.000 [0.810, 1.000] |
 Point reversals: CP Fast-Poly vs MCTrack (on −0.24, off +0.37) and 3DMOTFormer vs MCTrack (on −2.02 [−2.96, −1.22], off +0.08 [−0.94, +0.46]); PCP-MV Kalman vs Kalman + own gap boxes (on +0.54 [+0.01, +1.61], off −2.33 [−3.11, −1.28]: both intervals exclude 0 with opposite signs, but p_holm 0.96, so not significant under the pre-registered rule; this pair is not two published trackers); MonoDIS Fast-Poly vs MCTrack (on +0.82, off −1.55 [−3.05, −0.10]) and Poly-MOT vs MCTrack (on +0.95, off −0.99).
 Conclusion (pre-registered criterion): **no significant rank reversal on any detector**, camera included. The evaluator changes margins (by up to ~2 points) but not, detectably, the order of published trackers. Venue: the "camera reversals" condition for ICCV is not met; decision is the user's.
+
+## 58. StreamPETR complete: released greedy, Kalman, own-boxes Kalman, rule linker (19 Dec 2026, 04:22 UTC)
+fix_SP2 repair reran only the OOM-killed KF_RULE I1 eval, then the bootstrap; track files unchanged (sha256). All ten arms recompute official AMOTA to ≤ 1.1e-16. StreamPETR is 6 of 6; **all camera runs are complete.**
+(The lanes.sh line "S simple exit 0" at 02:54 was wrong: `$?` inside `echo "$(date …) … $?"` reports date's status. The driver had stopped on the assertion for the killed job, as expected.)
+Paired scene bootstrap, B = 10,000:
+- Released greedy: I1 37.77, I0 38.74, gain **−0.97 [−1.58, −0.44]** (on MonoDIS +0.81).
+- Kalman: I1 − I0 **−1.95 [−2.69, −1.22]**; Kalman vs released greedy at I1 −1.76 [−3.65, +0.13].
+- Rule linker, interpolation on: released greedy −1.72 [−2.34, −1.07], Kalman −0.40 [−0.52, −0.31]; off −0.29 and −0.12.
+- Kalman with own gap boxes vs Kalman (I1) −4.56 [−5.43, −3.72]; own gain −0.04 [−0.11, −0.00].
+Camera summary of the evaluator gain (I1 − I0): MonoDIS — released greedy +0.81*, Fast-Poly +0.47, Poly-MOT +0.03, SimpleTrack −0.19, Kalman −0.80*, MCTrack −1.90*; StreamPETR — Fast-Poly +0.50*, MCTrack +0.45*, SimpleTrack −0.04*, released greedy −0.97*, Kalman −1.95* (* interval excludes 0). Sign varies within each detector; the rule linker with interpolation on is negative for every camera tracker tested except MCTrack/StreamPETR (n.s.).
